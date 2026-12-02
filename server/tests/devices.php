@@ -20,8 +20,8 @@ $dsn = getenv('ANTIN_TEST_MYSQL_DSN') ?: 'sqlite::memory:';
 if ($dsn !== 'sqlite::memory:' && !preg_match('/(?:^|[;:])dbname=antin_ladut_test(?:;|$)/D', $dsn)) { throw new RuntimeException('Refusing to use a non-test database'); }
 $pdo = new PDO($dsn, getenv('ANTIN_TEST_MYSQL_USER') ?: null, getenv('ANTIN_TEST_MYSQL_PASSWORD') ?: null);
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-foreach (['pairing_limits', 'pairing_codes', 'devices'] as $table) { $pdo->exec("DROP TABLE IF EXISTS $table"); }
-$sql = file_get_contents(dirname(__DIR__) . '/migrations/001_devices.sql');
+foreach (['auth_limits', 'pairing_limits', 'pairing_codes', 'devices', 'accounts'] as $table) { $pdo->exec("DROP TABLE IF EXISTS $table"); }
+$sql = file_get_contents(dirname(__DIR__) . '/migrations/001_devices.sql') . "\n" . file_get_contents(dirname(__DIR__) . '/migrations/002_google_accounts.sql');
 if ($dsn === 'sqlite::memory:') { $sql = str_replace(' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4', '', $sql); }
 foreach (explode(';', $sql) as $statement) { if (trim($statement) !== '') $pdo->exec($statement); }
 $store = new DeviceStore($pdo);
@@ -37,31 +37,34 @@ $tests = 0;
 function test(string $name, Closure $run): void { global $tests; $run(); ++$tests; echo "PASS $name\n"; }
 
 test('unauthenticated requests cannot read preferences, subscribe or send push', function () use ($invoke): void {
-    check($invoke('device','GET')['body'] === ['ready'=>true,'paired'=>false]);
+    check($invoke('device','GET')['body'] === ['ready'=>true,'signedIn'=>false]);
     rejected(fn () => $invoke('device','PUT'),401);
     rejected(fn () => $invoke('subscription','POST'),401);
     rejected(fn () => $invoke('test','POST'),401);
 });
+test('legacy anonymous device tokens cannot authenticate in the account release', function () use ($pdo,$store,$now,$preferences): void {
+    $token=bin2hex(random_bytes(32));
+    $pdo->prepare('INSERT INTO devices (id, token_hash, preferences, created_at) VALUES (?, ?, ?, ?)')->execute([bin2hex(random_bytes(16)),hash('sha256',$token),json_encode($preferences),$now]);
+    check($store->authenticate($token,$now)===null);
+    $pdo->prepare('DELETE FROM devices WHERE token_hash = ?')->execute([hash('sha256',$token)]);
+});
 test('state changes require exact origin and JSON content type', function () use ($invoke): void {
-    rejected(fn () => $invoke('device','POST',[],null,null,'https://evil.example'),403);
+    rejected(fn () => $invoke('device','PUT',[],null,null,'https://evil.example'),403);
     rejected(fn () => DeviceApi::assertOrigin(null,'https://ladut.wheino.com','application/json'),403);
     rejected(fn () => DeviceApi::assertOrigin('https://ladut.wheino.com','https://ladut.wheino.com','text/plain'),403);
 });
 $created = null;
-test('pairing consumes a hashed one-use code and stores only a hashed device token', function () use ($store,$pdo,$invoke,$now,$preferences,&$created): void {
-    $code = $store->issueCode($now);
-    $created = $invoke('device','POST',['code'=>strtolower($code),'preferences'=>$preferences]);
-    check($created['body']['paired'] && isset($created['cookie']) && !isset($created['body']['token']));
+test('Google sign-in creates a private account and stores only a hashed device token', function () use ($store,$pdo,$invoke,$now,$preferences,&$created): void {
+    $session = $store->signIn(['sub'=>'google-user-one','email'=>'one@example.com'], $preferences, $now);
+    $created = ['cookie'=>$session['token']];
+    $status = $invoke('device','GET',[],$created['cookie'])['body'];
+    check($status['signedIn'] && $status['email'] === 'one@example.com' && !isset($status['token']));
     $row = $pdo->query('SELECT * FROM devices')->fetch(PDO::FETCH_ASSOC);
     check($row['token_hash'] === hash('sha256',$created['cookie']) && $row['token_hash'] !== $created['cookie']);
-    check((int)$pdo->query('SELECT COUNT(*) FROM pairing_codes')->fetchColumn() === 0);
-    rejected(fn () => $invoke('device','POST',['code'=>$code,'preferences'=>$preferences]),403);
 });
 $token = $created['cookie'];
-test('pairing expiry and paired-device replacement cannot silently create sessions', function () use ($store,$invoke,$now,$preferences,$token): void {
-    $code = $store->issueCode($now);
-    rejected(fn () => $invoke('device','POST',['code'=>$code,'preferences'=>$preferences],null,$now+901),403);
-    rejected(fn () => $invoke('device','POST',['code'=>$code,'preferences'=>$preferences],$token),409);
+test('legacy pairing endpoint is disabled even for a valid-looking code', function () use ($invoke,$preferences): void {
+    rejected(fn () => $invoke('device','POST',['code'=>'ABCD-EFGH-IJKL-MNOP','preferences'=>$preferences]),405);
 });
 test('preferences round-trip with independent toggles and strict trail validation', function () use ($invoke,$preferences,$token): void {
     $next = $preferences; $next['morningTime']='08:15'; $next['trails'][0]['notifications']['enabled']=false;
@@ -72,16 +75,38 @@ test('preferences round-trip with independent toggles and strict trail validatio
     $bad=$next; $bad['trails'][0]['trailId']='unknown';
     rejected(fn () => $invoke('device','PUT',['preferences'=>$bad],$token),400);
 });
-test('a second paired device cannot read or overwrite the first device preferences', function () use ($store,$invoke,$now,$preferences,$token): void {
-    $otherPreferences = $preferences;
-    $otherPreferences['morningTime'] = '09:30';
-    $code = DeviceInput::pairingCode($store->issueCode($now));
-    $other = $store->pair($code, $otherPreferences, $now);
+test('accounts are isolated and a second phone restores the account preferences', function () use ($store,$invoke,$now,$preferences,$token): void {
+    $other = $store->signIn(['sub'=>'google-user-two','email'=>'two@example.com'], $preferences, $now);
+    $otherPreferences=$preferences; $otherPreferences['morningTime']='09:30';
     $first = $invoke('device','GET',[],$token)['body'];
     $invoke('device','PUT',['deviceId'=>$first['deviceId'],'preferences'=>$otherPreferences],$other['token']);
     check($invoke('device','GET',[],$token)['body']['preferences']['morningTime'] === '08:15');
     check($invoke('device','GET',[],$other['token'])['body']['preferences']['morningTime'] === '09:30');
-    $store->revoke($other['id']);
+    $secondPhone=$store->signIn(['sub'=>'google-user-one','email'=>'updated@example.com'], $preferences, $now);
+    check($invoke('device','GET',[],$secondPhone['token'])['body']['preferences']['morningTime'] === '08:15');
+    check($invoke('device','GET',[],$token)['body']['email'] === 'updated@example.com');
+    $invoke('device','PUT',['preferences'=>$otherPreferences],$secondPhone['token']);
+    check($invoke('device','GET',[],$token)['body']['preferences']['morningTime'] === '09:30');
+    $store->revoke($other['id']); $store->revoke($secondPhone['id']);
+});
+test('account switching revokes the browser previous session and push subscription', function () use ($store,$invoke,$now,$preferences,$subscription): void {
+    $old=$store->signIn(['sub'=>'switch-one','email'=>'switch1@example.com'],$preferences,$now);
+    $store->saveSubscription($old['id'],$subscription);
+    $next=$store->signIn(['sub'=>'switch-two','email'=>'switch2@example.com'],$preferences,$now,$old['token']);
+    check($store->authenticate($old['token'],$now)===null);
+    $status=$invoke('device','GET',[],$next['token'])['body'];
+    check($status['email']==='switch2@example.com' && !$status['subscribed']);
+    $store->revoke($next['id']);
+});
+test('same account phones keep independent push subscriptions and logout preserves account choices', function () use ($store,$invoke,$now,$preferences,$subscription,$token): void {
+    $phone=$store->signIn(['sub'=>'google-user-one','email'=>'one@example.com'],$preferences,$now);
+    $invoke('subscription','POST',['subscription'=>$subscription],$phone['token']);
+    check($invoke('device','GET',[],$phone['token'])['body']['subscribed']);
+    check(!$invoke('device','GET',[],$token)['body']['subscribed']);
+    $invoke('device','DELETE',[],$phone['token']);
+    $again=$store->signIn(['sub'=>'google-user-one','email'=>'one@example.com'],$preferences,$now);
+    check($invoke('device','GET',[],$again['token'])['body']['preferences']['morningTime']==='09:30');
+    $store->revoke($again['id']);
 });
 test('subscription destinations cannot access arbitrary hosts, ports or embedded credentials', function () use ($subscription): void {
     foreach (['http://web.push.apple.com/a','https://127.0.0.1/a','https://web.push.apple.com.evil.example/a','https://user@web.push.apple.com/a','https://web.push.apple.com:444/a','https://web.push.apple.com/a#fragment'] as $endpoint) {
@@ -107,7 +132,7 @@ test('expired push subscriptions are removed without deleting a replacement', fu
     $store->removeExpiredSubscription($id,json_encode($old,JSON_THROW_ON_ERROR));
     check($store->authenticate($token,$now)['subscription']===json_encode($new,JSON_THROW_ON_ERROR));
 });
-test('pairing brute-force attempts have an atomic per-address limit', function () use ($store,$now): void {
+test('Google login attempts have an atomic per-address limit', function () use ($store,$now): void {
     for($i=0;$i<8;++$i) $store->attempt('another-ip',$now);
     rejected(fn () => $store->attempt('another-ip',$now),429);
     $store->attempt('another-ip',$now+60);
@@ -116,6 +141,6 @@ test('revocation and session expiry remove access', function () use ($invoke,$st
     check($store->authenticate($token,$now+365*86400)===null);
     $invoke('device','DELETE',[],$token);
     rejected(fn () => $invoke('test','POST',[],$token),401);
-    check(!$invoke('device','GET',[],$token)['body']['paired']);
+    check(!$invoke('device','GET',[],$token)['body']['signedIn']);
 });
 echo "$tests device tests passed on ".$pdo->getAttribute(PDO::ATTR_DRIVER_NAME)."\n";

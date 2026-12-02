@@ -3,12 +3,13 @@ import { parsePreferences } from '../trails/model';
 import type { Preferences } from '../trails/model';
 
 export type DeviceStatus =
-  | { ready: false; paired: false }
-  | { ready: true; paired: false }
+  | { ready: false; signedIn: false }
+  | { ready: true; signedIn: false }
   | {
       ready: true;
-      paired: true;
+      signedIn: true;
       deviceId: string;
+      email: string;
       preferences: Preferences;
       publicKey: string;
       subscribed: boolean;
@@ -55,19 +56,21 @@ export function parseDeviceStatus(value: unknown): DeviceStatus {
     typeof value !== 'object' ||
     !('ready' in value) ||
     typeof value.ready !== 'boolean' ||
-    !('paired' in value) ||
-    typeof value.paired !== 'boolean'
+    !('signedIn' in value) ||
+    typeof value.signedIn !== 'boolean'
   )
     throw new Error('Virheellinen laitepalvelun vastaus.');
   if (!value.ready) {
-    if (value.paired) throw new Error('Virheellinen laitetila.');
-    return { ready: false, paired: false };
+    if (value.signedIn) throw new Error('Virheellinen laitetila.');
+    return { ready: false, signedIn: false };
   }
-  if (!value.paired) return { ready: true, paired: false };
+  if (!value.signedIn) return { ready: true, signedIn: false };
   if (
     !('deviceId' in value) ||
     typeof value.deviceId !== 'string' ||
     !/^[a-f0-9]{32}$/.test(value.deviceId) ||
+    !('email' in value) ||
+    typeof value.email !== 'string' ||
     !('publicKey' in value) ||
     typeof value.publicKey !== 'string' ||
     !/^[A-Za-z0-9_-]{87}$/.test(value.publicKey) ||
@@ -78,8 +81,9 @@ export function parseDeviceStatus(value: unknown): DeviceStatus {
     throw new Error('Virheellinen laitepalvelun vastaus.');
   return {
     ready: true,
-    paired: true,
+    signedIn: true,
     deviceId: value.deviceId,
+    email: value.email,
     publicKey: value.publicKey,
     subscribed: value.subscribed,
     preferences: parsePreferences(

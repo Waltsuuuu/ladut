@@ -28,9 +28,9 @@ export function App() {
     device,
     sync,
     deviceError,
-    pairing,
-    pair,
-    unpair,
+    signingIn,
+    signIn,
+    signOut,
     retrySync,
   } = useDevicePreferences();
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -65,8 +65,8 @@ export function App() {
       <aside className="setup-notice">
         <strong>Latutilanne lähteen viimeisimmän raportin mukaan.</strong>
         <p>
-          Näet raportin ajankohdan jokaisella ladulla. Yhdistä tämä puhelin alla
-          ottaaksesi testi-ilmoitukset käyttöön. Automaattiset ilmoitukset
+          Näet raportin ajankohdan jokaisella ladulla. Kirjaudu Google-tilillä
+          alla ottaaksesi testi-ilmoitukset käyttöön. Automaattiset ilmoitukset
           otetaan käyttöön myöhemmin.
         </p>
       </aside>
@@ -79,9 +79,9 @@ export function App() {
         device={device}
         sync={sync}
         error={deviceError}
-        pairing={pairing}
-        pair={pair}
-        unpair={unpair}
+        signingIn={signingIn}
+        signIn={signIn}
+        signOut={signOut}
         retrySync={retrySync}
       />
       <section className="morning-summary" aria-labelledby="morning-heading">
@@ -219,9 +219,9 @@ export function App() {
       </section>
       <footer>
         <p>
-          {device?.paired
-            ? 'Valinnat tallennetaan tälle yhdistetylle laitteelle. Jokaisella puhelimella on omat valintansa.'
-            : 'Valinnat tallennetaan tähän selaimeen. Yhdistä laite tallentaaksesi ne myös palvelimelle.'}
+          {device?.signedIn
+            ? 'Latuvalinnat tallennetaan Google-tiliisi liitetylle Ladut-tilille. Ilmoituslupa annetaan erikseen jokaisella puhelimella.'
+            : 'Valinnat tallennetaan tähän selaimeen. Kirjaudu Googlella tallentaaksesi ne tilillesi.'}
         </p>
         <p>
           Lähde:{' '}

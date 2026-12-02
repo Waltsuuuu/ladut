@@ -20,7 +20,7 @@ final class DeviceApi
     public function handle(string $resource, string $method, ?string $origin, string $contentType, array $body, ?string $token, string $address, int $now): array
     {
         $allowed = match ($resource) {
-            'device' => ['GET', 'POST', 'PUT', 'DELETE'],
+            'device' => ['GET', 'PUT', 'DELETE'],
             'subscription' => ['POST', 'DELETE'],
             'test' => ['POST'],
             default => [],
@@ -35,18 +35,8 @@ final class DeviceApi
         if ($resource === 'device' && $method === 'GET') {
             return ['body' => $this->status($device)];
         }
-        if ($resource === 'device' && $method === 'POST') {
-            if ($device !== null) {
-                throw new ApiError(409, 'Tämä laite on jo yhdistetty.');
-            }
-            $this->store->attempt($address, $now);
-            $code = DeviceInput::pairingCode($body['code'] ?? null);
-            $preferences = DeviceInput::preferences($body['preferences'] ?? null, $this->knownIds);
-            $created = $this->store->pair($code, $preferences, $now);
-            return ['body' => $this->status($this->store->authenticate($created['token'], $now)), 'cookie' => $created['token']];
-        }
         if ($device === null) {
-            throw new ApiError(401, 'Yhdistä tämä laite ensin.');
+            throw new ApiError(401, 'Kirjaudu ensin Google-tilillä.');
         }
         if ($resource === 'device' && $method === 'PUT') {
             $preferences = DeviceInput::preferences($body['preferences'] ?? null, $this->knownIds);
@@ -94,13 +84,14 @@ final class DeviceApi
     private function status(?array $device): array
     {
         if ($device === null) {
-            return ['ready' => true, 'paired' => false];
+            return ['ready' => true, 'signedIn' => false];
         }
         return [
             'ready' => true,
-            'paired' => true,
+            'signedIn' => true,
             'deviceId' => $device['id'],
-            'preferences' => json_decode($device['preferences'], true, 32, JSON_THROW_ON_ERROR),
+            'email' => $device['email'],
+            'preferences' => json_decode($device['account_preferences'], true, 32, JSON_THROW_ON_ERROR),
             'publicKey' => $this->publicKey,
             'subscribed' => $device['subscription'] !== null,
             'scheduledDelivery' => false,

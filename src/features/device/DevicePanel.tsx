@@ -7,9 +7,9 @@ interface Props {
   device: DeviceStatus | null;
   sync: 'local' | 'pending' | 'saved' | 'error';
   error: string | null;
-  pairing: boolean;
-  pair: (code: string) => Promise<void>;
-  unpair: () => Promise<void>;
+  signingIn: boolean;
+  signIn: () => Promise<void>;
+  signOut: () => Promise<void>;
   retrySync: () => void;
 }
 
@@ -17,12 +17,11 @@ export function DevicePanel({
   device,
   sync,
   error,
-  pairing,
-  pair,
-  unpair,
+  signingIn,
+  signIn,
+  signOut,
   retrySync,
 }: Props) {
-  const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [enabled, setEnabled] = useState(false);
   const [notice, setNotice] = useState('');
@@ -30,7 +29,7 @@ export function DevicePanel({
   useEffect(() => {
     let cancelled = false;
     setEnabled(false);
-    if (device?.paired && device.subscribed && support === 'supported') {
+    if (device?.signedIn && device.subscribed && support === 'supported') {
       void navigator.serviceWorker
         .getRegistration('/')
         .then((registration) => registration?.pushManager.getSubscription())
@@ -48,7 +47,7 @@ export function DevicePanel({
   }, [device, support]);
 
   async function enable() {
-    if (!device?.paired || support !== 'supported') return;
+    if (!device?.signedIn || support !== 'supported') return;
     setBusy(true);
     setNotice('');
     try {
@@ -118,7 +117,7 @@ export function DevicePanel({
   return (
     <section className="device-panel" aria-labelledby="device-title">
       <p className="eyebrow">Tämä puhelin</p>
-      <h2 id="device-title">Laitteen yhdistäminen ja ilmoitukset</h2>
+      <h2 id="device-title">Oma tili ja ilmoitukset</h2>
       {device === null ? (
         <div>
           <p>
@@ -138,52 +137,41 @@ export function DevicePanel({
         </div>
       ) : !device.ready ? (
         <p>
-          Palvelimen laiteasetuksia valmistellaan. Latujen seuraaminen toimii
-          jo.
+          Google-kirjautumista valmistellaan. Voit jo valita ja seurata latuja
+          tässä selaimessa.
         </p>
-      ) : !device.paired ? (
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            void pair(code);
-          }}
-        >
+      ) : !device.signedIn ? (
+        <div>
           <p>
-            Yhdistä tämä laite kertakäyttöisellä koodilla. Nykyiset
-            latuvalintasi tallentuvat samalla palvelimelle.
+            Kirjaudu Google-tilillä tallentaaksesi ladut ja ilmoitusvalinnat.
+            Uusi tili syntyy automaattisesti ensimmäisellä kirjautumisella.
           </p>
-          <label className="field-label" htmlFor="pair-code">
-            Yhdistämiskoodi
-          </label>
-          <input
-            id="pair-code"
-            value={code}
-            onChange={(event) => setCode(event.target.value)}
-            placeholder="ABCD-EFGH-JKLM-NPQR"
-            autoComplete="one-time-code"
-            autoCapitalize="characters"
-            spellCheck={false}
-            maxLength={40}
-            required
-          />
           <button
             className="button button-primary"
-            disabled={pairing}
-            type="submit"
+            type="button"
+            disabled={signingIn}
+            onClick={() => {
+              void signIn();
+            }}
           >
-            {pairing ? 'Yhdistetään…' : 'Yhdistä tämä laite'}
+            {signingIn ? 'Siirrytään Googleen…' : 'Kirjaudu Googlella'}
           </button>
           <p className="meta">
-            Avaa iPhonessa ensin kotivalikon Ladut-kuvake ja syötä koodi siellä.
-            Koodi toimii vain kerran ja on voimassa 15 minuuttia.
+            Ensimmäisellä kirjautumisella nykyiset latuvalintasi tallentuvat
+            tilillesi. Jos sinulla on jo tili, sen tallennetut valinnat
+            palautetaan.
           </p>
-        </form>
+          <p className="meta">
+            Avaa iPhonessa kotivalikon Ladut-kuvake ja kirjaudu siellä, jotta
+            voit ottaa ilmoitukset käyttöön samalla puhelimella.
+          </p>
+        </div>
       ) : (
         <>
-          <p className="device-connected">Laite yhdistetty</p>
+          <p className="device-connected">Kirjautunut: {device.email}</p>
           <p className="meta" role="status">
             {sync === 'saved'
-              ? 'Latu- ja ilmoitusvalinnat tallennettu palvelimelle.'
+              ? 'Latu- ja ilmoitusvalinnat tallennettu tilillesi.'
               : sync === 'pending'
                 ? 'Tallennetaan valintoja palvelimelle…'
                 : sync === 'error'
@@ -238,7 +226,7 @@ export function DevicePanel({
             muutosilmoitukset otetaan käyttöön seuraavassa vaiheessa.
           </p>
           <details className="device-disconnect">
-            <summary>Katkaise tämän laitteen yhteys</summary>
+            <summary>Kirjaudu ulos tältä laitteelta</summary>
             <p>
               Ilmoitusten lähetys tälle laitteelle loppuu. Latuvalinnat säilyvät
               tässä selaimessa.
@@ -248,10 +236,10 @@ export function DevicePanel({
               type="button"
               disabled={busy || sync === 'pending'}
               onClick={() => {
-                void unpair();
+                void signOut();
               }}
             >
-              Katkaise yhteys
+              Kirjaudu ulos
             </button>
           </details>
         </>

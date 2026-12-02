@@ -1,11 +1,13 @@
 {
   "name": "wheino/antin-ladut-backend",
-  "description": "Private device pairing and Web Push for Antin ladut",
+  "description": "Google account sign-in and private Web Push for Antin ladut",
   "type": "project",
   "require": {
     "php": "^8.2",
     "ext-pdo": "*",
-    "minishlink/web-push": "^10.0"
+    "google/auth": "^1.55",
+    "minishlink/web-push": "^10.0",
+    "phpseclib/phpseclib": "^3.0"
   },
   "config": {
     "platform": {

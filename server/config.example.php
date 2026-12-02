@@ -10,5 +10,9 @@ return [
         'user' => 'YOUR_DATABASE_USER',
         'password' => 'YOUR_DATABASE_PASSWORD',
     ],
+    'google' => [
+        'clientId' => 'YOUR_CLIENT_ID.apps.googleusercontent.com',
+        'clientSecret' => 'YOUR_CLIENT_SECRET',
+    ],
     'vapidSubject' => 'https://ladut.wheino.com',
 ];

@@ -12,7 +12,7 @@ export function useDevicePreferences() {
     'local',
   );
   const [deviceError, setDeviceError] = useState<string | null>(null);
-  const [pairing, setPairing] = useState(false);
+  const [signingIn, setSigningIn] = useState(false);
   const preferences = useRef(local.preferences);
   const saveLocal = useRef(local.save);
   saveLocal.current = local.save;
@@ -26,7 +26,7 @@ export function useDevicePreferences() {
 
   function writeDraft(pending: boolean) {
     const current = deviceRef.current;
-    if (!current?.paired) return;
+    if (!current?.signedIn) return;
     try {
       localStorage.setItem(
         SYNC_KEY,
@@ -45,7 +45,7 @@ export function useDevicePreferences() {
   }
 
   flush.current = async () => {
-    if (!deviceRef.current?.paired || !dirty.current || inFlight.current)
+    if (!deviceRef.current?.signedIn || !dirty.current || inFlight.current)
       return;
     inFlight.current = true;
     const sent = JSON.stringify(preferences.current);
@@ -80,13 +80,26 @@ export function useDevicePreferences() {
     mounted.current = true;
     let cancelled = false;
     const startEdits = edits.current;
+    const login = new URL(window.location.href);
+    if (login.searchParams.has('login')) {
+      if (login.searchParams.get('login') === 'failed')
+        setDeviceError(
+          'Google-kirjautuminen ei onnistunut tai se peruutettiin. Yritä uudelleen.',
+        );
+      login.searchParams.delete('login');
+      window.history.replaceState(
+        null,
+        '',
+        login.pathname + login.search + login.hash,
+      );
+    }
     void deviceRequest('device')
       .then(parseDeviceStatus)
       .then((status) => {
         if (cancelled) return;
         deviceRef.current = status;
         setDevice(status);
-        if (status.paired) {
+        if (status.signedIn) {
           let draft = null;
           try {
             draft = parseSyncDraft(localStorage.getItem(SYNC_KEY));
@@ -129,7 +142,7 @@ export function useDevicePreferences() {
     preferences.current = next;
     ++edits.current;
     local.save(next);
-    if (deviceRef.current?.paired) {
+    if (deviceRef.current?.signedIn) {
       dirty.current = true;
       writeDraft(true);
       setSync('pending');
@@ -137,40 +150,40 @@ export function useDevicePreferences() {
     }
   }
 
-  async function pair(code: string) {
-    setPairing(true);
+  async function signIn() {
+    setSigningIn(true);
     setDeviceError(null);
     try {
-      const initial = JSON.stringify(preferences.current);
-      const status = parseDeviceStatus(
-        await deviceRequest('device', 'POST', {
-          code,
-          preferences: preferences.current,
-        }),
-      );
-      if (!status.paired) throw new Error('Laitteen yhdistäminen epäonnistui.');
-      deviceRef.current = status;
-      setDevice(status);
-      dirty.current = JSON.stringify(preferences.current) !== initial;
-      writeDraft(dirty.current);
-      setSync(dirty.current ? 'pending' : 'saved');
-      if (dirty.current) schedule();
+      const response = await deviceRequest('auth', 'POST', {
+        preferences: preferences.current,
+      });
+      if (
+        !response ||
+        typeof response !== 'object' ||
+        !('url' in response) ||
+        typeof response.url !== 'string'
+      )
+        throw new Error('Kirjautumista ei voitu aloittaa.');
+      const url = new URL(response.url);
+      if (
+        url.origin !== 'https://accounts.google.com' ||
+        url.pathname !== '/o/oauth2/v2/auth'
+      )
+        throw new Error('Virheellinen kirjautumisosoite.');
+      window.location.assign(url.href);
     } catch (error) {
       setDeviceError(
-        error instanceof Error
-          ? error.message
-          : 'Laitteen yhdistäminen epäonnistui.',
+        error instanceof Error ? error.message : 'Kirjautuminen epäonnistui.',
       );
-    } finally {
-      setPairing(false);
+      setSigningIn(false);
     }
   }
 
-  async function unpair() {
+  async function signOut() {
     if (inFlight.current) return;
     try {
       await deviceRequest('device', 'DELETE');
-      deviceRef.current = { ready: true, paired: false };
+      deviceRef.current = { ready: true, signedIn: false };
       setDevice(deviceRef.current);
       dirty.current = false;
       if (timer.current !== null) window.clearTimeout(timer.current);
@@ -180,9 +193,18 @@ export function useDevicePreferences() {
         /* No authentication secrets are in storage. */
       }
       setSync('local');
+      // Server subscription is already removed. Browser cleanup is best effort.
+      void navigator.serviceWorker
+        ?.getRegistration('/')
+        .then(async (registration) => {
+          await (
+            await registration?.pushManager.getSubscription()
+          )?.unsubscribe();
+        })
+        .catch(() => {});
       setDeviceError(null);
     } catch {
-      setDeviceError('Yhteyden katkaisu ei onnistunut. Yritä uudelleen.');
+      setDeviceError('Uloskirjautuminen ei onnistunut. Yritä uudelleen.');
     }
   }
 
@@ -193,9 +215,9 @@ export function useDevicePreferences() {
     device,
     sync,
     deviceError,
-    pairing,
-    pair,
-    unpair,
+    signingIn,
+    signIn,
+    signOut,
     retrySync: () => {
       void flush.current();
     },

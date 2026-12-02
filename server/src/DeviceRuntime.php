@@ -43,12 +43,12 @@ final class DeviceRuntime
         $method = $_SERVER['REQUEST_METHOD'] ?? '';
         try {
             $config = self::config($directory);
-            if ($config === null || !is_file($directory . '/storage/vapid.json')) {
+            if ($config === null || !GoogleLogin::configured($config) || !is_file($directory . '/storage/vapid.json')) {
                 if ($resource === 'device' && $method === 'GET') {
-                    self::json(['ready' => false, 'paired' => false]);
+                    self::json(['ready' => false, 'signedIn' => false]);
                     return;
                 }
-                throw new ApiError(503, 'Laitteiden yhdistämistä ei ole vielä otettu käyttöön.');
+                throw new ApiError(503, 'Google-kirjautumista ei ole vielä otettu käyttöön.');
             }
             require_once $directory . '/vendor/autoload.php';
             $keys = json_decode(file_get_contents($directory . '/storage/vapid.json'), true, 16, JSON_THROW_ON_ERROR);
@@ -67,14 +67,10 @@ final class DeviceRuntime
             if (!is_array($body)) {
                 throw new ApiError(400, 'Virheellinen pyyntö.');
             }
-            $secure = str_starts_with($config['origin'], 'https://');
-            $cookieName = $secure ? '__Host-antin_device' : 'antin_device_local';
+            $cookieName = self::cookieName($config['origin']);
             $result = $api->handle($resource, $method, $_SERVER['HTTP_ORIGIN'] ?? null, $_SERVER['CONTENT_TYPE'] ?? '', $body, $_COOKIE[$cookieName] ?? null, $_SERVER['REMOTE_ADDR'] ?? 'unknown', time());
             if (array_key_exists('cookie', $result)) {
-                setcookie($cookieName, $result['cookie'], [
-                    'expires' => $result['cookie'] === '' ? 1 : time() + 365 * 86400,
-                    'path' => '/', 'secure' => $secure, 'httponly' => true, 'samesite' => 'Strict',
-                ]);
+                self::cookie($config['origin'], $result['cookie']);
             }
             self::json($result['body']);
         } catch (ApiError $error) {
@@ -91,6 +87,19 @@ final class DeviceRuntime
             http_response_code(503);
             self::json(['error' => 'Laitepalvelu ei ole juuri nyt käytettävissä. Valinnat säilyvät tässä selaimessa.']);
         }
+    }
+
+    public static function cookieName(string $origin): string
+    {
+        return str_starts_with($origin, 'https://') ? '__Host-antin_device' : 'antin_device_local';
+    }
+
+    public static function cookie(string $origin, string $token): void
+    {
+        setcookie(self::cookieName($origin), $token, [
+            'expires' => $token === '' ? 1 : time() + 365 * 86400,
+            'path' => '/', 'secure' => str_starts_with($origin, 'https://'), 'httponly' => true, 'samesite' => 'Lax',
+        ]);
     }
 
     private static function json(array $data): void

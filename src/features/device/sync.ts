@@ -30,7 +30,7 @@ export function keepLocalDraft(
   deviceId: string,
   editedDuringLoad: boolean,
 ): boolean {
-  return (
-    editedDuringLoad || Boolean(draft?.deviceId === deviceId && draft.pending)
+  return Boolean(
+    draft?.deviceId === deviceId && (draft.pending || editedDuringLoad),
   );
 }

@@ -52,7 +52,13 @@ await writeFile(
 
 const original =
   "$serverDirectory = getenv('ANTIN_LADUT_SERVER_DIR') ?: dirname(__DIR__, 2);";
-for (const file of ['trails.php', 'device.php', 'push.php', 'push-test.php']) {
+for (const file of [
+  'trails.php',
+  'device.php',
+  'push.php',
+  'push-test.php',
+  'auth.php',
+]) {
   const entry = await readFile(
     new URL(`../server/public/api/${file}`, import.meta.url),
     'utf8',

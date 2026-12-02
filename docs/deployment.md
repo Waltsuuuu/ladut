@@ -2,6 +2,8 @@
 
 The app and private device/push backend are deployed at **https://ladut.wheino.com/** as of 2026-12-03. The production database schema and private configuration are installed. `/api/device.php` returns `ready: true`, trail reports return HTTP 200, and a private credential URL returns 404. The private backend directory has owner-only access (700); password and VAPID files have owner-only read/write access (600). Actual iPhone pairing and push delivery remain unverified. Automatic morning/change notifications are not implemented yet.
 
+The Google account replacement is implemented locally and is not included in the live deployment described above. Before deploying it, follow [Google setup](notifications-setup.md): create the OAuth client, apply migration 002 once, preserve all existing private runtime files, and install the new dependencies and auth callback. Code-based registration is removed in that release.
+
 ## Preflight
 
 - Confirm actual hosting plan supports custom PHP files, a database and cron jobs.
@@ -42,6 +44,6 @@ Cron will invoke a PHP CLI script by its absolute path. Its actual command is to
 
 ## Release gate
 
-The current release exposes public trail reports only; preferences stay in each browser. Before deploying server-side personal preferences or subscriptions, implement private pairing/access control and migrations. Before enabling notifications, add the PWA manifest, service worker, notification handling and an explicit update/cache strategy. Never cache personalized API responses or an HTML SPA fallback as a service worker script. Confirm API/service-worker paths are excluded from any SPA rewrites.
+Personal preference/subscription endpoints require authentication. The Google account replacement requires migration 002 and private OAuth configuration before activation. Never cache personalized API responses or an HTML SPA fallback as a service worker script. Confirm API/service-worker paths are excluded from any SPA rewrites.
 
 Deployment currently uses a reviewed ZIP through File Manager. No hosting credentials are committed. Automated deployment is not configured.

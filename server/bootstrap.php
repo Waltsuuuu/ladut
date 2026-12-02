@@ -10,3 +10,5 @@ require_once __DIR__ . '/src/DeviceStore.php';
 require_once __DIR__ . '/src/DeviceApi.php';
 require_once __DIR__ . '/src/PushSender.php';
 require_once __DIR__ . '/src/DeviceRuntime.php';
+require_once __DIR__ . '/src/GoogleLogin.php';
+require_once __DIR__ . '/src/AuthRuntime.php';

@@ -5,7 +5,7 @@ import { runInNewContext } from 'node:vm';
 import { keepLocalDraft, parseSyncDraft } from './sync.ts';
 
 const id = 'a'.repeat(32);
-test('pending local edits survive reconnect only for the same paired device', () => {
+test('pending local edits survive reconnect only for the same signed-in device', () => {
   assert.equal(
     keepLocalDraft({ deviceId: id, pending: true }, id, false),
     true,
@@ -19,6 +19,11 @@ test('pending local edits survive reconnect only for the same paired device', ()
     true,
   );
   assert.equal(keepLocalDraft(null, id, false), false);
+  assert.equal(keepLocalDraft(null, id, true), false);
+  assert.equal(
+    keepLocalDraft({ deviceId: 'b'.repeat(32), pending: true }, id, true),
+    false,
+  );
 });
 test('corrupt sync metadata is ignored without exposing any authentication material', () => {
   for (const raw of [

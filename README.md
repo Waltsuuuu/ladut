@@ -4,19 +4,19 @@ A personal ski trail app for Helsinki and Vantaa. Built for an iPhone user who w
 
 ## Status
 
-Trail management and live conditions are deployed. Private device pairing, server-saved preferences, install metadata and a test Web Push flow are implemented locally and ready for Hostinger database/configuration setup. A real iPhone push has not yet been verified. Automated morning/change delivery is still a later milestone. The earlier visual exploration stays locally in ignored `output/`.
+Trail management and live conditions are deployed. The earlier device/test-push backend is configured on Hostinger. Its replacement, Google sign-in with account-saved preferences and separate phone subscriptions, is implemented locally and awaiting Google OAuth setup and deployment. Real Google login and iPhone push delivery remain unverified. Automated morning/change delivery is still a later milestone.
 
 ## Stack
 
 - React + TypeScript + Vite for the frontend.
 - PHP 8.2+ for the API, source fetching, and Web Push delivery.
-- A private file cache for public condition reports; MySQL/MariaDB for paired devices, preferences and subscriptions. Scheduled delivery state is still planned.
+- A private file cache for public condition reports; MySQL/MariaDB for Google accounts, preferences and device subscriptions. Scheduled delivery state is still planned.
 - Hostinger cron for source refreshes, morning summaries, and change alerts.
 - Production frontend is static: no Node server or VPS required.
 
 ## Development
 
-Use Node 24 LTS (`nvm use` if available), npm, and PHP 8.2+ with curl, mbstring, OpenSSL and PDO. On macOS, PHP can be installed with `brew install php@8.4`. Composer installs the locked Web Push library; Hostinger PHP 8.3 is the dependency target.
+Use Node 24 LTS (`nvm use` if available), npm, and PHP 8.2+ with curl, mbstring, OpenSSL and PDO. On macOS, PHP can be installed with `brew install php@8.4`. Composer installs the locked Google authentication, RSA and Web Push libraries; Hostinger PHP 8.3 is the dependency target.
 
 ```sh
 npm ci
@@ -38,6 +38,7 @@ npm test
 npm run check:php
 npm run test:php
 npm run test:devices
+npm run test:auth
 npm run build
 npm run format:check
 ```
@@ -51,7 +52,7 @@ src/app/          Application entry, composition, and global styles
 src/features/trails/ Catalogue, preference model, storage hook, picker, and trail cards
 scripts/          Catalogue refresh and PHP syntax/requirements checks
 server/           PHP APIs, private device storage, source adapter, cache and tests
-src/features/device/ Pairing, preference sync, and test push controls
+src/features/device/ Google sign-in, account preference sync, and test push controls
 public/           PWA manifest, app icons, push-only service worker
 docs/             Architecture, deployment notes, and implementation roadmap
 .github/          CI and pull request template
@@ -70,7 +71,7 @@ As features land, keep their components, data mapping, and types together under 
 
 The picker uses a compact snapshot of 154 source entries retrieved on 2026-12-02 from the city's [Service Map API](https://api.hel.fi/servicemap/v2/unit/?service=191&municipality=helsinki,vantaa&page_size=1000). It includes source IDs, Finnish names, and municipality only. Municipal service ownership can include trails outside city boundaries. `npm run catalogue:update` refreshes the picker snapshot explicitly; review changes before committing. The separate condition endpoint fetches current reports at runtime.
 
-Unpaired choices stay local. Once the device is privately paired, its current choices are saved to MySQL and future edits sync with a local pending-draft fallback. The device panel can request notification permission, save a browser push subscription, send a rate-limited test and revoke the device. Automatic delivery is not scheduled yet. See [private notification setup](docs/notifications-setup.md).
+Signed-out choices stay local. Google sign-in automatically creates a new account from current choices or restores an existing account's saved choices. Preferences belong to accounts; notification subscriptions belong to each signed-in device. Saves retain a local pending-draft fallback. The account panel can request notification permission, send a rate-limited test and log out. Automatic delivery is not scheduled yet. See [Google and notification setup](docs/notifications-setup.md).
 
 ## Planned behaviour
 
@@ -80,7 +81,7 @@ Unpaired choices stay local. Once the device is privately paired, its current ch
 - Quiet hours, duplicate suppression, and clear stale/unavailable states.
 - iPhone home-screen installation and explicit notification permission.
 
-The read-only app is live at [ladut.wheino.com](https://ladut.wheino.com/). The new device/push release has not been deployed or configured there yet. `npm run package:hostinger` creates the reviewed upload ZIP, including vendor dependencies but excluding all credentials, VAPID keys and runtime data. See the deployment guide for its private/public layout.
+The app and earlier pairing/test-push backend are live at [ladut.wheino.com](https://ladut.wheino.com/). The Google account replacement is not deployed yet. `npm run package:hostinger` creates the reviewed upload ZIP, including vendor dependencies but excluding all credentials, VAPID keys and runtime data. See the deployment guide for its private/public layout.
 
 ## Live reports
 

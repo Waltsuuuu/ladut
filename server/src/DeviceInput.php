@@ -8,16 +8,6 @@ use RuntimeException;
 
 final class DeviceInput
 {
-    public static function newPairingCode(): string
-    {
-        $alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
-        $code = '';
-        for ($i = 0; $i < 16; ++$i) {
-            $code .= $alphabet[random_int(0, 31)];
-        }
-        return $code;
-    }
-
     public static function preferences(mixed $value, array $knownIds): array
     {
         if (!is_array($value) || ($value['version'] ?? null) !== 1 || !is_string($value['morningTime'] ?? null)
@@ -47,18 +37,6 @@ final class DeviceInput
             $trails[] = ['trailId' => $id, 'notifications' => $clean];
         }
         return ['version' => 1, 'morningTime' => $value['morningTime'], 'trails' => $trails];
-    }
-
-    public static function pairingCode(mixed $value): string
-    {
-        if (!is_string($value) || strlen($value) > 40) {
-            throw new ApiError(400, 'Tarkista yhdistämiskoodi.');
-        }
-        $code = strtoupper(str_replace([' ', '-'], '', trim($value)));
-        if (!preg_match('/^[A-Z2-7]{16}$/D', $code)) {
-            throw new ApiError(400, 'Tarkista yhdistämiskoodi.');
-        }
-        return $code;
     }
 
     public static function subscription(mixed $value): array
