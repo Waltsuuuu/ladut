@@ -76,7 +76,7 @@ Notification controls save preferences only. They do not request iPhone notifica
 - Quiet hours, duplicate suppression, and clear stale/unavailable states.
 - iPhone home-screen installation and explicit notification permission.
 
-Push subscriptions, authentication, deployment, and automatic sending are not implemented yet.
+The read-only app is live at [ladut.wheino.com](https://ladut.wheino.com/). Push subscriptions, authentication and automatic sending are not implemented yet. `npm run package:hostinger` creates the reviewed upload ZIP; see the deployment guide for its private/public layout.
 
 ## Live reports
 

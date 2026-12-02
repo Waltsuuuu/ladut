@@ -1,6 +1,6 @@
 # Hostinger deployment plan
 
-The read-only PHP API works locally. Nothing has been uploaded to Hostinger, and account paths/extensions are not yet verified there.
+The read-only app is deployed at **https://ladut.wheino.com/** as of 2026-12-03. HTTPS, the React app, the live PHP response (154 reports), private-backend isolation (404) and rejected write methods (405) were verified. Push delivery, private device pairing and scheduled notifications are not deployed yet.
 
 ## Preflight
 
@@ -12,6 +12,16 @@ The read-only PHP API works locally. Nothing has been uploaded to Hostinger, and
 - Confirm cron's effective timezone. The application evaluates due notifications in `Europe/Helsinki` regardless of the cron host timezone.
 
 ## Build and layout
+
+### File Manager package
+
+For `ladut.wheino.com`, File Manager exposes a site root containing `public_html/`. The dashboard was verified as Premium Web Hosting with PHP 8.3 on 2026-12-03. The deployed endpoint successfully fetched and normalized live reports, verifying the current curl/mbstring requirements and private cache writes on this host.
+
+Run `npm run package:hostinger`. This builds the frontend and creates a timestamped ZIP under ignored `output/`. The archive contains `public_html/` and a sibling `antin-ladut-backend/`, with a generated API entry pointing to that sibling. It deliberately excludes runtime cache, source fixtures, tests, secrets and development dependencies. The PHP source remains outside the public directory. The generated `DirectoryIndex index.html` directive selects the app ahead of the empty site's `default.php` without deleting that file.
+
+Upload the ZIP at the File Manager directory **containing** `public_html/`. Hostinger's extraction dialog requires a normal folder name; extracting into `.` was rejected. Extract into a temporary folder such as `ladut-release`, then move `antin-ladut-backend/` to the site root and move the four items inside the extracted `public_html/` (`api/`, `assets/`, `.htaccess`, `index.html`) into the live `public_html/`. Check the destination paths in the Move dialog before applying. Existing unrelated website roots must not be used. The generic manual layout below is an alternative; do not combine its private-directory path with the packaged API entry.
+
+For subsequent releases, back up the existing app/backend first and preserve the private `storage/` directory. The package excludes current cache state; never replace a future database/config or push keys with empty defaults. Release archives and temporary folders from this first upload are outside `public_html/` and are not served by the site.
 
 Run `npm ci` and `npm run build` locally or in CI. Upload the contents of `dist/` to the chosen document root. PHP API entry points will live under `/api/` on the same origin. Keep backend source, Composer dependencies, secrets and operational data outside the document root as shown in [architecture](architecture.md).
 
@@ -32,6 +42,6 @@ Cron will invoke a PHP CLI script by its absolute path. Its actual command is to
 
 ## Release gate
 
-Before a real deployment, implement private access, migrations, live-data checks, and notification handling. Add the PWA manifest and service worker with an explicit update/cache strategy. Never cache personalized API responses or an HTML SPA fallback as a service worker script. Confirm API/service-worker paths are excluded from any SPA rewrites.
+The current release exposes public trail reports only; preferences stay in each browser. Before deploying server-side personal preferences or subscriptions, implement private pairing/access control and migrations. Before enabling notifications, add the PWA manifest, service worker, notification handling and an explicit update/cache strategy. Never cache personalized API responses or an HTML SPA fallback as a service worker script. Confirm API/service-worker paths are excluded from any SPA rewrites.
 
-Deployment automation and credentials will be added only after the target hosting paths are confirmed.
+Deployment currently uses a reviewed ZIP through File Manager. No hosting credentials are committed. Automated deployment is not configured.

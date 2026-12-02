@@ -48,6 +48,8 @@ Keep each milestone small enough to review, verify, and commit separately.
 
 ## 7. Hostinger release
 
+- Initial read-only release deployed and verified at `https://ladut.wheino.com/` on 2026-12-03. A reusable ZIP packager preserves the public/private file split. React rendering, the live API, private-path isolation and rejected write methods were checked on the actual host.
+- The remaining items below apply to the upcoming private notification release.
 - Build frontend and package backend dependencies outside the document root.
 - Back up the existing website before any production changes.
 - Configure HTTPS, private server configuration, database and cron.
