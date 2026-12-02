@@ -626,3 +626,67 @@ footer a {
     color: #f5bfb7;
   }
 }
+
+.device-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 1.25rem;
+  padding: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+.device-panel > .eyebrow {
+  color: var(--muted);
+  font-size: 0.75rem;
+  margin-bottom: 0.4rem;
+}
+.device-panel p {
+  margin-top: 0.75rem;
+}
+.device-panel form {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+.device-panel form p {
+  margin: 0;
+}
+.device-panel input {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  color: var(--text);
+  background: var(--surface);
+}
+.device-panel form .button {
+  justify-self: start;
+}
+.device-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+.device-panel .device-connected {
+  font-weight: 650;
+}
+.device-disconnect {
+  margin-top: 1rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.device-disconnect summary {
+  min-height: 44px;
+  align-content: center;
+}
+.device-disconnect .button {
+  margin-top: 0.75rem;
+}
+.device-message {
+  background: var(--surface-soft);
+  padding: 0.75rem;
+  border-radius: 0.6rem;
+  font-size: 0.875rem;
+}

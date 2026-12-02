@@ -4,22 +4,23 @@ A personal ski trail app for Helsinki and Vantaa. Built for an iPhone user who w
 
 ## Status
 
-Trail management and live conditions are implemented. Search the city catalogue, save favourites, and read the source's condition, maintenance and notice reports. A PHP endpoint validates and caches public source data. Source report dates stay separate from fetch times, and old reports are labelled explicitly. Preferences still persist in this browser only. Push delivery is not connected yet. The earlier visual exploration stays locally in the ignored `output/` directory.
+Trail management and live conditions are deployed. Private device pairing, server-saved preferences, install metadata and a test Web Push flow are implemented locally and ready for Hostinger database/configuration setup. A real iPhone push has not yet been verified. Automated morning/change delivery is still a later milestone. The earlier visual exploration stays locally in ignored `output/`.
 
 ## Stack
 
 - React + TypeScript + Vite for the frontend.
 - PHP 8.2+ for the API, source fetching, and Web Push delivery.
-- A private file cache for public condition reports; MySQL/MariaDB for personal preferences, subscriptions and delivery state is planned.
+- A private file cache for public condition reports; MySQL/MariaDB for paired devices, preferences and subscriptions. Scheduled delivery state is still planned.
 - Hostinger cron for source refreshes, morning summaries, and change alerts.
 - Production frontend is static: no Node server or VPS required.
 
 ## Development
 
-Use Node 24 LTS (`nvm use` if available), npm, and PHP 8.2+ with curl and mbstring. No Composer packages or database are needed for the read-only API. On macOS, PHP can be installed with `brew install php@8.4`.
+Use Node 24 LTS (`nvm use` if available), npm, and PHP 8.2+ with curl, mbstring, OpenSSL and PDO. On macOS, PHP can be installed with `brew install php@8.4`. Composer installs the locked Web Push library; Hostinger PHP 8.3 is the dependency target.
 
 ```sh
 npm ci
+composer install --working-dir=server --no-dev --no-interaction --prefer-dist
 npm run dev
 ```
 
@@ -36,6 +37,7 @@ npm run typecheck
 npm test
 npm run check:php
 npm run test:php
+npm run test:devices
 npm run build
 npm run format:check
 ```
@@ -48,7 +50,9 @@ npm run format:check
 src/app/          Application entry, composition, and global styles
 src/features/trails/ Catalogue, preference model, storage hook, picker, and trail cards
 scripts/          Catalogue refresh and PHP syntax/requirements checks
-server/           Read-only PHP API, source adapter, private cache, and tests
+server/           PHP APIs, private device storage, source adapter, cache and tests
+src/features/device/ Pairing, preference sync, and test push controls
+public/           PWA manifest, app icons, push-only service worker
 docs/             Architecture, deployment notes, and implementation roadmap
 .github/          CI and pull request template
 ```
@@ -66,7 +70,7 @@ As features land, keep their components, data mapping, and types together under 
 
 The picker uses a compact snapshot of 154 source entries retrieved on 2026-12-02 from the city's [Service Map API](https://api.hel.fi/servicemap/v2/unit/?service=191&municipality=helsinki,vantaa&page_size=1000). It includes source IDs, Finnish names, and municipality only. Municipal service ownership can include trails outside city boundaries. `npm run catalogue:update` refreshes the picker snapshot explicitly; review changes before committing. The separate condition endpoint fetches current reports at runtime.
 
-Notification controls save preferences only. They do not request iPhone notification permission, subscribe a device, or schedule a delivery. These preferences will be synchronized to the PHP backend during the private-device/push milestone.
+Unpaired choices stay local. Once the device is privately paired, its current choices are saved to MySQL and future edits sync with a local pending-draft fallback. The device panel can request notification permission, save a browser push subscription, send a rate-limited test and revoke the device. Automatic delivery is not scheduled yet. See [private notification setup](docs/notifications-setup.md).
 
 ## Planned behaviour
 
@@ -76,7 +80,7 @@ Notification controls save preferences only. They do not request iPhone notifica
 - Quiet hours, duplicate suppression, and clear stale/unavailable states.
 - iPhone home-screen installation and explicit notification permission.
 
-The read-only app is live at [ladut.wheino.com](https://ladut.wheino.com/). Push subscriptions, authentication and automatic sending are not implemented yet. `npm run package:hostinger` creates the reviewed upload ZIP; see the deployment guide for its private/public layout.
+The read-only app is live at [ladut.wheino.com](https://ladut.wheino.com/). The new device/push release has not been deployed or configured there yet. `npm run package:hostinger` creates the reviewed upload ZIP, including vendor dependencies but excluding all credentials, VAPID keys and runtime data. See the deployment guide for its private/public layout.
 
 ## Live reports
 

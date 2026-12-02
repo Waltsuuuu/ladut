@@ -15,12 +15,24 @@ import {
 import type { SavedTrail } from '../features/trails/model';
 import { TrailCard } from '../features/trails/TrailCard';
 import { TrailPicker } from '../features/trails/TrailPicker';
-import { usePreferences } from '../features/trails/usePreferences';
+import { useDevicePreferences } from '../features/device/useDevicePreferences';
+import { DevicePanel } from '../features/device/DevicePanel';
 import { useTrailReports } from '../features/trails/useTrailReports';
 import { formatReportTime } from '../features/trails/reports';
 
 export function App() {
-  const { preferences, save, warning } = usePreferences();
+  const {
+    preferences,
+    save,
+    warning,
+    device,
+    sync,
+    deviceError,
+    pairing,
+    pair,
+    unpair,
+    retrySync,
+  } = useDevicePreferences();
   const [pickerOpen, setPickerOpen] = useState(false);
   const [removed, setRemoved] = useState<{
     trail: SavedTrail;
@@ -53,8 +65,9 @@ export function App() {
       <aside className="setup-notice">
         <strong>Latutilanne lähteen viimeisimmän raportin mukaan.</strong>
         <p>
-          Näet raportin ajankohdan jokaisella ladulla. Ilmoitustoiveet
-          tallentuvat, mutta ilmoitusten lähetys ei ole vielä käytössä.
+          Näet raportin ajankohdan jokaisella ladulla. Yhdistä tämä puhelin alla
+          ottaaksesi testi-ilmoitukset käyttöön. Automaattiset ilmoitukset
+          otetaan käyttöön myöhemmin.
         </p>
       </aside>
       {warning && (
@@ -62,6 +75,15 @@ export function App() {
           {warning}
         </p>
       )}
+      <DevicePanel
+        device={device}
+        sync={sync}
+        error={deviceError}
+        pairing={pairing}
+        pair={pair}
+        unpair={unpair}
+        retrySync={retrySync}
+      />
       <section className="morning-summary" aria-labelledby="morning-heading">
         <div>
           <p className="eyebrow">Hyvää huomenta</p>
@@ -197,8 +219,9 @@ export function App() {
       </section>
       <footer>
         <p>
-          Valinnat tallennetaan tähän selaimeen. Ne eivät vielä siirry muihin
-          laitteisiin.
+          {device?.paired
+            ? 'Valinnat tallennetaan tälle yhdistetylle laitteelle. Jokaisella puhelimella on omat valintansa.'
+            : 'Valinnat tallennetaan tähän selaimeen. Yhdistä laite tallentaaksesi ne myös palvelimelle.'}
         </p>
         <p>
           Lähde:{' '}

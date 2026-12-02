@@ -1,0 +1,19 @@
+{
+  "name": "wheino/antin-ladut-backend",
+  "description": "Private device pairing and Web Push for Antin ladut",
+  "type": "project",
+  "require": {
+    "php": "^8.2",
+    "ext-pdo": "*",
+    "minishlink/web-push": "^10.0"
+  },
+  "config": {
+    "platform": {
+      "php": "8.3.0"
+    },
+    "allow-plugins": {
+      "php-http/discovery": false
+    },
+    "sort-packages": true
+  }
+}

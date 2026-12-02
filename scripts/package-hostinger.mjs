@@ -24,28 +24,49 @@ await cp(
   new URL('src/', privateRoot),
   { recursive: true },
 );
+for (const item of [
+  'bin',
+  'migrations',
+  'vendor',
+  'config.example.php',
+  'composer.json',
+  'composer.lock',
+]) {
+  await cp(
+    new URL(`../server/${item}`, import.meta.url),
+    new URL(item, privateRoot),
+    { recursive: true },
+  );
+}
+// Always use the current frontend catalogue for backend preference validation.
+await cp(
+  new URL('../src/features/trails/data/catalogue.json', import.meta.url),
+  new URL('catalogue.json', privateRoot),
+);
 await writeFile(new URL('storage/.gitkeep', privateRoot), '');
 await writeFile(new URL('.htaccess', privateRoot), 'Require all denied\n');
 await writeFile(
   new URL('.htaccess', publicRoot),
-  'DirectoryIndex index.html\n',
+  'DirectoryIndex index.html\n<IfModule mod_headers.c>\n<FilesMatch "^(sw\\.js|manifest\\.webmanifest)$">\nHeader set Cache-Control "no-cache"\n</FilesMatch>\n</IfModule>\n',
 );
 
-const entry = await readFile(
-  new URL('../server/public/api/trails.php', import.meta.url),
-  'utf8',
-);
 const original =
   "$serverDirectory = getenv('ANTIN_LADUT_SERVER_DIR') ?: dirname(__DIR__, 2);";
-if (!entry.includes(original))
-  throw new Error('Public API entry changed; review its deployment path');
-await writeFile(
-  new URL('api/trails.php', publicRoot),
-  entry.replace(
-    original,
-    "$serverDirectory = dirname(__DIR__, 2) . '/antin-ladut-backend';",
-  ),
-);
+for (const file of ['trails.php', 'device.php', 'push.php', 'push-test.php']) {
+  const entry = await readFile(
+    new URL(`../server/public/api/${file}`, import.meta.url),
+    'utf8',
+  );
+  if (!entry.includes(original))
+    throw new Error(`Public entry ${file} changed; review its deployment path`);
+  await writeFile(
+    new URL(`api/${file}`, publicRoot),
+    entry.replace(
+      original,
+      "$serverDirectory = dirname(__DIR__, 2) . '/antin-ladut-backend';",
+    ),
+  );
+}
 
 const archive = new URL('ladut-hostinger.zip', output);
 execFileSync(

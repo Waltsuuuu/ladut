@@ -11,6 +11,17 @@ permissions:
 jobs:
   frontend:
     runs-on: ubuntu-24.04
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: test-only-password
+          MYSQL_DATABASE: antin_ladut_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -ptest-only-password"
+          --health-interval=10s --health-timeout=5s --health-retries=10
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-node@v7.2.0
@@ -18,8 +29,15 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - run: composer install --working-dir=server --no-dev --no-interaction --prefer-dist
       - run: npm run format:check
       - run: npm test
       - run: npm run check:php
       - run: npm run test:php
+      - run: npm run test:devices
+      - run: npm run test:devices
+        env:
+          ANTIN_TEST_MYSQL_DSN: mysql:host=127.0.0.1;port=3306;dbname=antin_ladut_test;charset=utf8mb4
+          ANTIN_TEST_MYSQL_USER: root
+          ANTIN_TEST_MYSQL_PASSWORD: test-only-password
       - run: npm run build

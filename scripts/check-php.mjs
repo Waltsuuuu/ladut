@@ -13,7 +13,8 @@ execFileSync(
 function lint(directory) {
   for (const entry of readdirSync(directory, { withFileTypes: true })) {
     const path = join(directory, entry.name);
-    if (entry.isDirectory()) lint(path);
+    if (entry.isDirectory() && !['vendor', 'storage'].includes(entry.name))
+      lint(path);
     else if (entry.name.endsWith('.php'))
       execFileSync('php', ['-l', path], { stdio: 'inherit' });
   }

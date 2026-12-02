@@ -31,13 +31,14 @@ Keep each milestone small enough to review, verify, and commit separately.
 - Verified the live API and UI against Paloheinä, Hakunila and Petikko source reports, including current and last-season reports.
 - Database migrations remain part of the upcoming personal persistence/push milestone; public read-only reports do not need a database.
 
-## 5. Private device setup and push
+## 5. Private device setup and push — implemented locally, activation pending
 
-- Add private pairing/access control and subscription storage before exposure.
-- Synchronize local favourite and notification settings to the paired device's backend record.
-- Add install manifest, app icons, push service worker and permission flow.
-- Provide a test notification and handle denied permission and expired subscriptions.
-- Opening a notification displays the relevant trail or summary.
+- Implemented private one-use pairing, hashed-token cookies, MySQL schema, per-device preference/subscription storage and revocation.
+- Implemented initial local-choice migration, debounced/serialized preference saves and pending draft recovery.
+- Implemented install manifest, code-drawn app icons, push service worker and user-tap permission flow.
+- Implemented rate-limited test sending, denied-permission guidance and expired-subscription cleanup.
+- Notification clicks open the app on its own origin; automatic trail/summary deep links remain future work.
+- Still required: Hostinger database and private config, deployment, actual iPhone permission/subscription and observed delivery. See [setup](notifications-setup.md).
 
 ## 6. Daily summary and change alerts
 

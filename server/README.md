@@ -50,3 +50,9 @@ The source adapter rejects incomplete pagination rather than silently dropping t
 Source: [City of Helsinki Service Map](https://servicemap.hel.fi), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The API URL is defined in `SourceClient::URL`. The city application uses these same Service Map observation properties. This app selects fields and normalizes timestamps; its 48-hour old-report warning is its own presentation rule.
 
 See [architecture](../docs/architecture.md) and [Hostinger deployment](../docs/deployment.md) for private backend paths and production setup. Pairing, personal persistence, Web Push and scheduled delivery are still future milestones.
+
+## Device and test-push milestone
+
+Device APIs and MySQL persistence are implemented locally, with Composer dependencies locked for Hostinger PHP 8.3. See [private notification setup](../docs/notifications-setup.md) before deployment. `/api/device.php` handles pairing/status/preferences/revocation; `/api/push.php` manages only the paired device's subscription; `/api/push-test.php` sends a fixed, rate-limited test. Unsafe methods require exact Origin plus JSON. None is an open registration or arbitrary-message endpoint.
+
+Private `config.local.php` and `storage/vapid.json` are ignored and excluded from release ZIPs. Without both, the device status endpoint reports `ready: false`; public trail reports continue to work. A database and private activation are still required on the live host. The manifest/service worker support is built, but delivery on a real iPhone has not yet been observed.

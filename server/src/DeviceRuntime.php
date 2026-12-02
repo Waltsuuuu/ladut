@@ -1,0 +1,100 @@
+<?php
+
+declare(strict_types=1);
+
+namespace AntinLadut;
+
+use PDO;
+use RuntimeException;
+use Throwable;
+
+final class DeviceRuntime
+{
+    public static function config(string $directory): ?array
+    {
+        $file = getenv('ANTIN_LADUT_CONFIG_FILE') ?: $directory . '/config.local.php';
+        if (!is_file($file)) {
+            return null;
+        }
+        $config = require $file;
+        if (!is_array($config) || !is_string($config['origin'] ?? null) || !is_array($config['database'] ?? null)) {
+            throw new RuntimeException('Invalid private configuration');
+        }
+        $origin = parse_url($config['origin']);
+        $local = in_array($origin['host'] ?? '', ['localhost', '127.0.0.1'], true);
+        if (!$origin || !in_array($origin['scheme'] ?? '', $local ? ['http', 'https'] : ['https'], true)
+            || isset($origin['user']) || isset($origin['query']) || isset($origin['fragment']) || isset($origin['path'])) {
+            throw new RuntimeException('Origin must be an exact HTTPS origin');
+        }
+        return $config;
+    }
+
+    public static function store(array $config): DeviceStore
+    {
+        $db = $config['database'];
+        if (!is_string($db['dsn'] ?? null) || !preg_match('/^(mysql|sqlite):/', $db['dsn'])) {
+            throw new RuntimeException('Unsupported database configuration');
+        }
+        return new DeviceStore(new PDO($db['dsn'], $db['user'] ?? null, $db['password'] ?? null));
+    }
+
+    public static function serve(string $resource, string $directory): void
+    {
+        $method = $_SERVER['REQUEST_METHOD'] ?? '';
+        try {
+            $config = self::config($directory);
+            if ($config === null || !is_file($directory . '/storage/vapid.json')) {
+                if ($resource === 'device' && $method === 'GET') {
+                    self::json(['ready' => false, 'paired' => false]);
+                    return;
+                }
+                throw new ApiError(503, 'Laitteiden yhdistämistä ei ole vielä otettu käyttöön.');
+            }
+            require_once $directory . '/vendor/autoload.php';
+            $keys = json_decode(file_get_contents($directory . '/storage/vapid.json'), true, 16, JSON_THROW_ON_ERROR);
+            $catalogue = json_decode(file_get_contents($directory . '/catalogue.json'), true, 32, JSON_THROW_ON_ERROR);
+            $knownIds = array_fill_keys(array_column($catalogue['trails'], 'id'), true);
+            $sender = new PushSender($keys, $config['vapidSubject'] ?? $config['origin']);
+            $api = new DeviceApi(self::store($config), $knownIds, $config['origin'], $keys['publicKey'], $sender->send(...));
+            $raw = file_get_contents('php://input', false, null, 0, 65537);
+            if ($raw === false || strlen($raw) > 65536) {
+                throw new ApiError(413, 'Pyyntö on liian suuri.');
+            }
+            if ($method !== 'GET') {
+                DeviceApi::assertOrigin($_SERVER['HTTP_ORIGIN'] ?? null, $config['origin'], $_SERVER['CONTENT_TYPE'] ?? '');
+            }
+            $body = $raw === '' ? [] : json_decode($raw, true, 32, JSON_THROW_ON_ERROR);
+            if (!is_array($body)) {
+                throw new ApiError(400, 'Virheellinen pyyntö.');
+            }
+            $secure = str_starts_with($config['origin'], 'https://');
+            $cookieName = $secure ? '__Host-antin_device' : 'antin_device_local';
+            $result = $api->handle($resource, $method, $_SERVER['HTTP_ORIGIN'] ?? null, $_SERVER['CONTENT_TYPE'] ?? '', $body, $_COOKIE[$cookieName] ?? null, $_SERVER['REMOTE_ADDR'] ?? 'unknown', time());
+            if (array_key_exists('cookie', $result)) {
+                setcookie($cookieName, $result['cookie'], [
+                    'expires' => $result['cookie'] === '' ? 1 : time() + 365 * 86400,
+                    'path' => '/', 'secure' => $secure, 'httponly' => true, 'samesite' => 'Strict',
+                ]);
+            }
+            self::json($result['body']);
+        } catch (ApiError $error) {
+            http_response_code($error->status);
+            if ($error->status === 429) {
+                header('Retry-After: 60');
+            }
+            self::json(['error' => $error->getMessage()]);
+        } catch (\JsonException) {
+            http_response_code(400);
+            self::json(['error' => 'Virheellinen JSON-pyyntö.']);
+        } catch (Throwable $error) {
+            error_log('Antin ladut: device request failed (' . get_class($error) . ')');
+            http_response_code(503);
+            self::json(['error' => 'Laitepalvelu ei ole juuri nyt käytettävissä. Valinnat säilyvät tässä selaimessa.']);
+        }
+    }
+
+    private static function json(array $data): void
+    {
+        echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+    }
+}

@@ -10,3 +10,5 @@ vendor/
 /output/
 /server/storage/*
 !/server/storage/.gitkeep
+/server/config.local.php
+/server/vendor/
