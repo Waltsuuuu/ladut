@@ -1,6 +1,6 @@
 # Private device and test-push setup
 
-Implementation is ready for configuration and an actual iPhone test. The live read-only deployment has not been upgraded to this release yet. Automatic morning/change delivery is a later milestone.
+The device/push release is deployed with production database configuration as of 2026-12-03. The readiness endpoint returns `ready: true`; actual iPhone pairing and push delivery still need testing. Automatic morning/change delivery is a later milestone.
 
 ## What this release adds
 

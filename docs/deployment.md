@@ -1,6 +1,6 @@
 # Hostinger deployment plan
 
-The read-only app is deployed at **https://ladut.wheino.com/** as of 2026-12-03. HTTPS, the React app, the live PHP response (154 reports), private-backend isolation (404) and rejected write methods (405) were verified. Push delivery, private device pairing and scheduled notifications are not deployed yet.
+The app and private device/push backend are deployed at **https://ladut.wheino.com/** as of 2026-12-03. The production database schema and private configuration are installed. `/api/device.php` returns `ready: true`, trail reports return HTTP 200, and a private credential URL returns 404. The private backend directory has owner-only access (700); password and VAPID files have owner-only read/write access (600). Actual iPhone pairing and push delivery remain unverified. Automatic morning/change notifications are not implemented yet.
 
 ## Preflight
 
@@ -19,7 +19,7 @@ For `ladut.wheino.com`, File Manager exposes a site root containing `public_html
 
 Run `npm run package:hostinger`. This builds the frontend and creates a timestamped ZIP under ignored `output/`. The archive contains `public_html/` and a sibling `antin-ladut-backend/`, with a generated API entry pointing to that sibling. It deliberately excludes runtime cache, source fixtures, tests, secrets and development dependencies. The PHP source remains outside the public directory. The generated `DirectoryIndex index.html` directive selects the app ahead of the empty site's `default.php` without deleting that file.
 
-Upload the ZIP at the File Manager directory **containing** `public_html/`. Hostinger's extraction dialog requires a normal folder name; extracting into `.` was rejected. Extract into a temporary folder such as `ladut-release`, then move `antin-ladut-backend/` to the site root and move the four items inside the extracted `public_html/` (`api/`, `assets/`, `.htaccess`, `index.html`) into the live `public_html/`. Check the destination paths in the Move dialog before applying. Existing unrelated website roots must not be used. The generic manual layout below is an alternative; do not combine its private-directory path with the packaged API entry.
+Upload the ZIP at the File Manager directory **containing** `public_html/`. Hostinger's extraction dialog requires a normal folder name; extracting into `.` was rejected. Extract into a temporary folder such as `ladut-release`, then move `antin-ladut-backend/` to the site root and move all items inside the extracted `public_html/` (including `api/`, `assets/`, icons, manifest and service worker) into the live `public_html/`. Check the destination paths in the Move dialog before applying. Existing unrelated website roots must not be used. The generic manual layout below is an alternative; do not combine its private-directory path with the packaged API entry.
 
 For subsequent releases, back up the existing app/backend first and preserve the private `storage/` directory. The package excludes current cache state; never replace a future database/config or push keys with empty defaults. Release archives and temporary folders from this first upload are outside `public_html/` and are not served by the site.
 
