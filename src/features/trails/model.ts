@@ -1,0 +1,164 @@
+export interface Trail {
+  id: string;
+  name: string;
+  municipality: 'helsinki' | 'vantaa';
+}
+
+export interface TrailNotifications {
+  enabled: boolean;
+  morning: boolean;
+  maintenance: boolean;
+  condition: boolean;
+}
+
+export interface SavedTrail {
+  trailId: string;
+  notifications: TrailNotifications;
+}
+
+export interface Preferences {
+  version: 1;
+  morningTime: string;
+  trails: SavedTrail[];
+}
+
+export const STORAGE_KEY = 'antin-ladut.preferences.v1';
+
+export function emptyPreferences(): Preferences {
+  return { version: 1, morningTime: '07:00', trails: [] };
+}
+
+export function isTime(value: unknown): value is string {
+  return typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/** Local storage is an external input: validate it before using it. */
+export function parsePreferences(
+  raw: string,
+  knownIds: ReadonlySet<string>,
+): Preferences {
+  const data: unknown = JSON.parse(raw);
+  if (
+    !isRecord(data) ||
+    data.version !== 1 ||
+    !isTime(data.morningTime) ||
+    !Array.isArray(data.trails)
+  ) {
+    throw new Error('Invalid preferences');
+  }
+  const seen = new Set<string>();
+  const trails: SavedTrail[] = [];
+  for (const item of data.trails) {
+    if (
+      !isRecord(item) ||
+      typeof item.trailId !== 'string' ||
+      !isRecord(item.notifications)
+    ) {
+      throw new Error('Invalid saved trail');
+    }
+    const n = item.notifications;
+    if (
+      typeof n.enabled !== 'boolean' ||
+      typeof n.morning !== 'boolean' ||
+      typeof n.maintenance !== 'boolean' ||
+      typeof n.condition !== 'boolean'
+    ) {
+      throw new Error('Invalid notification settings');
+    }
+    if (!knownIds.has(item.trailId) || seen.has(item.trailId)) continue;
+    seen.add(item.trailId);
+    trails.push({
+      trailId: item.trailId,
+      notifications: {
+        enabled: n.enabled,
+        morning: n.morning,
+        maintenance: n.maintenance,
+        condition: n.condition,
+      },
+    });
+  }
+  return { version: 1, morningTime: data.morningTime, trails };
+}
+
+export function addTrail(
+  preferences: Preferences,
+  trailId: string,
+): Preferences {
+  if (preferences.trails.some((trail) => trail.trailId === trailId))
+    return preferences;
+  return {
+    ...preferences,
+    trails: [
+      ...preferences.trails,
+      {
+        trailId,
+        notifications: {
+          enabled: true,
+          morning: true,
+          maintenance: true,
+          condition: true,
+        },
+      },
+    ],
+  };
+}
+
+export function removeTrail(
+  preferences: Preferences,
+  trailId: string,
+): Preferences {
+  return {
+    ...preferences,
+    trails: preferences.trails.filter((trail) => trail.trailId !== trailId),
+  };
+}
+
+export function updateNotifications(
+  preferences: Preferences,
+  trailId: string,
+  patch: Partial<TrailNotifications>,
+): Preferences {
+  return {
+    ...preferences,
+    trails: preferences.trails.map((trail) =>
+      trail.trailId === trailId
+        ? { ...trail, notifications: { ...trail.notifications, ...patch } }
+        : trail,
+    ),
+  };
+}
+
+export function restoreTrail(
+  preferences: Preferences,
+  trail: SavedTrail,
+  index: number,
+): Preferences {
+  if (preferences.trails.some((item) => item.trailId === trail.trailId))
+    return preferences;
+  const trails = [...preferences.trails];
+  trails.splice(index, 0, trail);
+  return { ...preferences, trails };
+}
+
+export function morningTrailCount(preferences: Preferences): number {
+  return preferences.trails.filter(
+    ({ notifications: n }) => n.enabled && n.morning,
+  ).length;
+}
+
+export function matchesSearch(trail: Trail, query: string): boolean {
+  const normalize = (value: string) =>
+    value
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLocaleLowerCase('fi');
+  const haystack = normalize(`${trail.name} ${trail.municipality}`);
+  return normalize(query)
+    .trim()
+    .split(/\s+/)
+    .every((word) => haystack.includes(word));
+}

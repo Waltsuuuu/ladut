@@ -1,0 +1,776 @@
+{
+  "retrievedOn": "2026-12-02",
+  "source": "https://api.hel.fi/servicemap/v2/unit/?service=191&municipality=helsinki,vantaa&page_size=1000",
+  "trails": [
+    {
+      "id": "54335",
+      "name": "Alppikylä-Malmin lentokentän latu",
+      "municipality": "helsinki"
+    },
+    {
+      "id": "51038",
+      "name": "Ankkapuiston hiihtolatu 0,4km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "51064",
+      "name": "Askiston peltolenkki hiihtolatu 0,8km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "51027",
+      "name": "Askistopuiston hiihtolatu 2,1km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "51039",
+      "name": "Asola-Kulomäki hiihtolatu 1,4km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "51074",
+      "name": "Bisajärven lenkki hiihtolatu 10,1km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "58703",
+      "name": "Elmon hiihtolatu 1,2km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "71836",
+      "name": "Hakunila kilpahiihtolatu 2,5km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "51035",
+      "name": "Hakunila-Bisajärvi hiihtolatu 4,5km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "51084",
+      "name": "Hakunila-Mustavuori yhdyshiihtolatu 3,9km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "51050",
+      "name": "Hakunila-Rajakylä yhdyshiihtolatu 2.4km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "60871",
+      "name": "Hakunilan ensilumen/tykkilumen hiihtolatu 1,2km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "61840",
+      "name": "Hakunilan kuntoradan hiihtolatu 3.6km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "60758",
+      "name": "Hakunilan pelto hiihtolatu 3,0km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "68118",
+      "name": "Hakunilan Vantaa-hiihto hiihtolatu 1,4km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "51040",
+      "name": "Hakunilan yhteiskäyttöhiihtolatu 2,4km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "79380",
+      "name": "Hakuninmaan kuntoradan latu 2 km",
+      "municipality": "helsinki"
+    },
+    {
+      "id": "74195",
+      "name": "Haltialan tilan latu 1,3 km",
+      "municipality": "helsinki"
+    },
+    {
+      "id": "51059",
+      "name": "Havukosken koulun/Koskimyllyn päiväkodin hiihtolatu 1,3km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "60761",
+      "name": "Havukosken liikuntapuisto - Hiekkaharju golf hiihtolatu 0,75km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "51002",
+      "name": "Havukosken yhdyshiihtolatu 1.4km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "68232",
+      "name": "Heidohofin hiihtolatu 1,2km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "54047",
+      "name": "Hermanni-Viikki latu 3,3 km",
+      "municipality": "helsinki"
+    },
+    {
+      "id": "54010",
+      "name": "Herttoniemen liikuntapuiston latu 1 km",
+      "municipality": "helsinki"
+    },
+    {
+      "id": "54005",
+      "name": "Herttoniemen liikuntapuiston latu 1,7 km",
+      "municipality": "helsinki"
+    },
+    {
+      "id": "54007",
+      "name": "Herttoniemen liikuntapuiston latu 3,2 km",
+      "municipality": "helsinki"
+    },
+    {
+      "id": "54004",
+      "name": "Herttoniemen liikuntapuiston latu 4,9 km",
+      "municipality": "helsinki"
+    },
+    {
+      "id": "79320",
+      "name": "Herttoniemen peltolatu",
+      "municipality": "helsinki"
+    },
+    {
+      "id": "64985",
+      "name": "Herttoniemi-Kivikko yhdyslatu",
+      "municipality": "helsinki"
+    },
+    {
+      "id": "54339",
+      "name": "Hevossalmi - Yliskylä latu",
+      "municipality": "helsinki"
+    },
+    {
+      "id": "60760",
+      "name": "Hiekkaharju - Maarinkunnas hiihtolatu 3,05km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "60762",
+      "name": "Hiekkaharju golf - Havukosken mylly hiihtolatu 1,7km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "59815",
+      "name": "Hiekkaharjun golfkentän hiihtolatu 2,7km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "51044",
+      "name": "Hiekkaharjun koulun hiihtolatu 1km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "73474",
+      "name": "Håkans latukahvila",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "73471",
+      "name": "Håkansbölen kartanon latukahvilan yhteiskäyttöhiihtolatu 0,2km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "51025",
+      "name": "Ilola - Mätäkivenmäki hiihtolatu 3,3km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "51020",
+      "name": "Ilola - Vierumäki hiihtolatu 0,9km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "50996",
+      "name": "Ilolan hiihtolatu 0,8 km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "59744",
+      "name": "Itä-Hakkilan hiihtolatu 1.5km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "51045",
+      "name": "Jokivarren koulun hiihtolatu 0,3km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "60254",
+      "name": "Kanervannummen hiihtolatu 1.3km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "53836",
+      "name": "Kannelmäen peltolatu 3,7 km",
+      "municipality": "helsinki"
+    },
+    {
+      "id": "51014",
+      "name": "Kartanonkosken hiihtolatu 1,8km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "51051",
+      "name": "Kaskelan hiihtolatu 1,16km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "60779",
+      "name": "Katriinan pelto hiihtolatu 1,5km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "51043",
+      "name": "Keimolan kilpahiihtoladut, 1,3km-4,8km, valaistu",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "60778",
+      "name": "Keimolanmäen yhdyshiihtolatu 1.5km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "74140",
+      "name": "Keskuspuisto 1 latu 3,5 km (vapaa tyyli)",
+      "municipality": "helsinki"
+    },
+    {
+      "id": "74139",
+      "name": "Keskuspuisto 1 latu 5,1 km (perinteinen tyyli)",
+      "municipality": "helsinki"
+    },
+    {
+      "id": "54048",
+      "name": "Keskuspuisto 2 latu 10,6 km",
+      "municipality": "helsinki"
+    },
+    {
+      "id": "79322",
+      "name": "Kivikon hiihtolatu",
+      "municipality": "helsinki"
+    },
+    {
+      "id": "74200",
+      "name": "Kivinokka-Viikki latu 4,3 km",
+      "municipality": "helsinki"
+    },
+    {
+      "id": "51037",
+      "name": "Kivistö-Keimola yhdyshiihtolatu 1.9km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "59811",
+      "name": "Kivistön hiihtolatu 2,5km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "51023",
+      "name": "Koivuhaan hiihtolatu 2km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "60764",
+      "name": "Koivukylä - Malminiitty hiihtolatu 1km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "60759",
+      "name": "Kormuniityn hiihtolatu 2,7km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "51031",
+      "name": "Kulomäen koulun hiihtolatu 0,9",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "73203",
+      "name": "Kuninkaantammentien latuyhteys",
+      "municipality": "helsinki"
+    },
+    {
+      "id": "51010",
+      "name": "Kuusijärven hiihtolatu 1.85 km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "59817",
+      "name": "Kuusijärven kallion hiihtolatu 1.3km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "60296",
+      "name": "Kuusijärven lasten hiihtolatu 0,7km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "67875",
+      "name": "Kuusijärven pohjoinen hiihtolatu 1,25km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "59816",
+      "name": "Kuusijärven sillan hiihtolatu 0.5km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "51016",
+      "name": "Kuusijärvi-Matari hiihtolatu 2.5km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "59819",
+      "name": "Kuusijärvi, Palokallion lenkki ympyrähiihtolatu 3.4km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "54425",
+      "name": "Laajasalon kuntoradan latu 1 km",
+      "municipality": "helsinki"
+    },
+    {
+      "id": "53974",
+      "name": "Lassila-Kannelmäki-Keskuspuisto latu 3,9 km",
+      "municipality": "helsinki"
+    },
+    {
+      "id": "51091",
+      "name": "Leinikin päiväkodin hiihtolatu 0,16km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "53086",
+      "name": "Leppäkorven ympyrähiihtolatu 2,4km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "59745",
+      "name": "Liinapellon hiihtolatu 1,5km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "51021",
+      "name": "Liljapuiston hiihtolatu 0,14km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "50998",
+      "name": "Louhelan päiväkodin hiihtolatu 0,3km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "51088",
+      "name": "Lystilän hiihtolatu 0,7km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "74138",
+      "name": "Maaherrantie - Paloheinä latu",
+      "municipality": "helsinki"
+    },
+    {
+      "id": "78904",
+      "name": "Malmin lentokentän latu 5,1 km",
+      "municipality": "helsinki"
+    },
+    {
+      "id": "60203",
+      "name": "Matari-Mikkola yhdyshiihtolatu 2.3km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "63280",
+      "name": "Matari-Päiväkumpu yhdyshiihtolatu 0,8km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "51026",
+      "name": "Matarin ympyrähiihtolatu 2,9km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "53979",
+      "name": "Maunulan kuntoradan latu 1,5 km",
+      "municipality": "helsinki"
+    },
+    {
+      "id": "54430",
+      "name": "Mellunmäen latu 0,6 km",
+      "municipality": "helsinki"
+    },
+    {
+      "id": "53978",
+      "name": "Mellunmäki-Mustavuori latu 1,5 km",
+      "municipality": "helsinki"
+    },
+    {
+      "id": "64984",
+      "name": "Mellunmäki-Myllypuro yhdyslatu",
+      "municipality": "helsinki"
+    },
+    {
+      "id": "54424",
+      "name": "Meri-Rastilan latu 2,6 km",
+      "municipality": "helsinki"
+    },
+    {
+      "id": "51062",
+      "name": "Mikkolan koulun hiihtolatu 0,6km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "67899",
+      "name": "Mustavuoren ensilumenlatu 1 km",
+      "municipality": "helsinki"
+    },
+    {
+      "id": "54419",
+      "name": "Mustavuoren latu 2,1 km",
+      "municipality": "helsinki"
+    },
+    {
+      "id": "53916",
+      "name": "Mustavuori-Talosaari latu 5,5 km",
+      "municipality": "helsinki"
+    },
+    {
+      "id": "53987",
+      "name": "Mustavuori-Vuosaarensilta latu 2,8 km",
+      "municipality": "helsinki"
+    },
+    {
+      "id": "56077",
+      "name": "Mustikkamaan kuntoradan latu",
+      "municipality": "helsinki"
+    },
+    {
+      "id": "60267",
+      "name": "Myraksen hiihtolatu 3,7km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "51058",
+      "name": "Myyrmäki-Pähkinärinne yhdyshiihtolatu 4,2km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "51015",
+      "name": "Myyrmäki-Ylästö yhdyshiihtolatu 7,6km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "51055",
+      "name": "Mätäojan laakson hiihtolatu 1,8km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "59809",
+      "name": "Nissaksen hiihtolatu 1,3km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "54429",
+      "name": "Oulunkylän kuntoradan latu 2,6 km",
+      "municipality": "helsinki"
+    },
+    {
+      "id": "57401",
+      "name": "Paloheinän ensilumen latu 1,0km",
+      "municipality": "helsinki"
+    },
+    {
+      "id": "73350",
+      "name": "Paloheinän metsälenkin latu 6 km",
+      "municipality": "helsinki"
+    },
+    {
+      "id": "53867",
+      "name": "Paloheinän peltolatu 8,2 km",
+      "municipality": "helsinki"
+    },
+    {
+      "id": "54013",
+      "name": "Paloheinän ulkoilualueen latu 1,7 km",
+      "municipality": "helsinki"
+    },
+    {
+      "id": "54009",
+      "name": "Paloheinän ulkoilualueen latu 3 km",
+      "municipality": "helsinki"
+    },
+    {
+      "id": "54011",
+      "name": "Paloheinän ulkoilualueen latu 5,9 km",
+      "municipality": "helsinki"
+    },
+    {
+      "id": "54002",
+      "name": "Paloheinän ulkoilualueen latu 7,2 km",
+      "municipality": "helsinki"
+    },
+    {
+      "id": "51030",
+      "name": "Petas hiihtolatu 2,7 km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "61852",
+      "name": "Petikko ensilumen/tykkilumen hiihtolatu 2km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "51065",
+      "name": "Petikko-Askisto yhdyshiihtolatu 2,1 km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "51082",
+      "name": "Petikko-Keimola yhdyshiihtolatu 3,6 km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "51013",
+      "name": "Petikko-Myyrmäki yhdyshiihtolatu 2,4km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "51067",
+      "name": "Petikko-Petas hiihtolatu 0,4km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "51049",
+      "name": "Petikko-Serena yhdyshiihtolatu 5,2km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "60776",
+      "name": "Petikon aurinkohiihtolatu 3km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "60777",
+      "name": "Petikon pelto hiihtolatu 3km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "51086",
+      "name": "Petikon ympyrähiihtolatu 4,75km, valaistu",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "53985",
+      "name": "Pirkkolan kuntoradan latu 3 km",
+      "municipality": "helsinki"
+    },
+    {
+      "id": "54046",
+      "name": "Pirttimäen ladut",
+      "municipality": "helsinki"
+    },
+    {
+      "id": "51032",
+      "name": "Pitäjän kirkko-Koivuhaka yhdyshiihtolatu 4.1km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "60766",
+      "name": "Pohjois-Nikinmäen hiihtolatu 0,6km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "60765",
+      "name": "Pointin koulun hiihtolatu 0,5km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "54422",
+      "name": "Pukinmäen peltolatu 2,4 km",
+      "municipality": "helsinki"
+    },
+    {
+      "id": "51006",
+      "name": "Pähkinärinne-Tuomela pohjoinen yhdyshiihtolatu 2,5km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "60781",
+      "name": "Pähkinärinteen koulun hiihtolatu 0,25km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "51076",
+      "name": "Päiväkummun koulun hiihtolatu 0,8km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "60797",
+      "name": "Raappavuoren hiihtolatu 1,4km, valaistu",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "60782",
+      "name": "Rajatorpan koulun hiihtolatu 0,3km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "53994",
+      "name": "Salmen ulkoilualue / Latu 6,4 km",
+      "municipality": "helsinki"
+    },
+    {
+      "id": "54411",
+      "name": "Siltamäen liikuntapuiston latu 1,8 km",
+      "municipality": "helsinki"
+    },
+    {
+      "id": "51090",
+      "name": "Simonkallio-Koivuhaka yhdyshiihtolatu 0,7km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "51057",
+      "name": "Simonkallion hiihtolatu 2.0km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "59810",
+      "name": "Simonkylä-Hiekkaharju yhdyshiihtolatu 2.8km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "51024",
+      "name": "Simonkylä-Ilola hiihtolatu 1,9km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "60261",
+      "name": "Simonkylän hiihtolatu 1.8km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "51073",
+      "name": "Simonkylän koulun hiihtolatu 1,5km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "61839",
+      "name": "Simonkylän kuntoradan hiihtolatu 1.6km, valaistu",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "51089",
+      "name": "Simonlaakson yhdyshiihtolatu 1km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "51085",
+      "name": "Simonmetsän päiväkodin hiihtolatu 0,3km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "56076",
+      "name": "Tali-Haaga-Pirkkola latu",
+      "municipality": "helsinki"
+    },
+    {
+      "id": "73456",
+      "name": "Talin peltolatu",
+      "municipality": "helsinki"
+    },
+    {
+      "id": "54421",
+      "name": "Tapulikaupungin kuntoradan latu 1 km",
+      "municipality": "helsinki"
+    },
+    {
+      "id": "51077",
+      "name": "Tikkurilan urheilupuiston hiihtolatu 1 km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "54423",
+      "name": "Tuomarinkylän peltolatu 2,2 km",
+      "municipality": "helsinki"
+    },
+    {
+      "id": "50997",
+      "name": "Vaaralan hiihtolatu 1,5 km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "51072",
+      "name": "Vallinojan hiihtolatu 0,5km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "51033",
+      "name": "Vantaan Steiner koulun hiihtolatu 0,35km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "51005",
+      "name": "Varistonniitty hiihtolatu 0,6km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "51004",
+      "name": "Vartiotien yhdyshiihtolatu 0,3km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "80760",
+      "name": "Vehkala-Petikko hiihtolatu 1,7km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "50999",
+      "name": "Viertolan koulun hiihtolatu 1km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "60260",
+      "name": "Vierumäen hiihtolatu 2,8km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "51046",
+      "name": "Vierumäki - Mätäkivenmäki hiihtolatu 1,7km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "60775",
+      "name": "Vihdintien peltolenkki hiihtolatu 3,5km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "60297",
+      "name": "Viirilänsuo-Keinukallio yhdyshiihtolatu 3.4km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "59747",
+      "name": "Västersundomin koulun hiihtolatu 1,1km",
+      "municipality": "vantaa"
+    },
+    {
+      "id": "60780",
+      "name": "Ylästön hiihtolatu 1km",
+      "municipality": "vantaa"
+    }
+  ]
+}

@@ -22,6 +22,8 @@ Only public entry points and frontend assets belong in the document root. Keep d
 
 ## Boundaries
 
+Current local milestone: `src/features/trails/` owns a checked-in source catalogue and a versioned preference model. `usePreferences` persists that model in browser storage, validating it on load and reporting failures without writing on initial mount. Unknown catalogue IDs and duplicate favourites are dropped on load. The app does not fetch reports or send notifications yet. Settings are device/browser-local until private pairing and the PHP persistence API are implemented. The per-trail pause flag gates every notification kind while retaining individual choices; morning inclusion is independent from event alerts. Morning delivery uses a shared configurable local time.
+
 - **Frontend:** renders reports, favourites, notification preferences, source timestamps, and stale/error states. It never needs a source API secret, database password, or push private key.
 - **Source adapter:** fetches the actual Ulkoliikunta.fi data source, validates its response, and maps it to a stable internal trail model. Confirm the live endpoint, reuse terms, IDs, field meanings, and update semantics before designing the final API contract.
 - **Storage:** database-backed preferences, subscriptions, reports and a durable notification outbox. Separate source timestamps, maintenance timestamps and fetch times. Never turn unknown status into “good”.

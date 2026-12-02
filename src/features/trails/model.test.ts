@@ -1,0 +1,126 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import {
+  addTrail,
+  emptyPreferences,
+  isTime,
+  matchesSearch,
+  morningTrailCount,
+  parsePreferences,
+  removeTrail,
+  restoreTrail,
+  updateNotifications,
+} from './model.ts';
+
+const knownIds = new Set(['1', '2']);
+
+test('adding a trail is idempotent and preserves previous notification settings', () => {
+  const first = updateNotifications(addTrail(emptyPreferences(), '1'), '1', {
+    maintenance: false,
+  });
+  const second = addTrail(first, '2');
+  assert.equal(addTrail(second, '1'), second);
+  assert.equal(second.trails.length, 2);
+  assert.equal(second.trails[0]?.notifications.maintenance, false);
+  assert.equal(first.trails.length, 1);
+});
+
+test('pausing a trail removes it from the summary without changing its choices or other trails', () => {
+  const initial = addTrail(addTrail(emptyPreferences(), '1'), '2');
+  const paused = updateNotifications(initial, '1', { enabled: false });
+  assert.equal(morningTrailCount(initial), 2);
+  assert.equal(morningTrailCount(paused), 1);
+  assert.equal(paused.trails[0]?.notifications.morning, true);
+  assert.deepEqual(paused.trails[1], initial.trails[1]);
+  const resumed = updateNotifications(paused, '1', { enabled: true });
+  assert.deepEqual(resumed, initial);
+});
+
+test('morning participation is independent of maintenance and condition alerts', () => {
+  const initial = addTrail(emptyPreferences(), '1');
+  const changed = updateNotifications(initial, '1', { morning: false });
+  assert.equal(morningTrailCount(changed), 0);
+  assert.equal(changed.trails[0]?.notifications.maintenance, true);
+  assert.equal(changed.trails[0]?.notifications.condition, true);
+});
+
+test('removal and undo preserve order, all notification choices, and morning time', () => {
+  const initial = {
+    ...updateNotifications(
+      addTrail(addTrail(emptyPreferences(), '1'), '2'),
+      '1',
+      { condition: false },
+    ),
+    morningTime: '08:30',
+  };
+  const saved = initial.trails[0]!;
+  const removed = removeTrail(initial, saved.trailId);
+  assert.deepEqual(
+    removed.trails.map((trail) => trail.trailId),
+    ['2'],
+  );
+  assert.deepEqual(restoreTrail(removed, saved, 0), initial);
+  assert.equal(restoreTrail(initial, saved, 0), initial);
+});
+
+test('saved preferences round-trip all independent settings', () => {
+  const initial = {
+    ...updateNotifications(addTrail(emptyPreferences(), '1'), '1', {
+      enabled: false,
+      morning: false,
+      maintenance: false,
+    }),
+    morningTime: '09:15',
+  };
+  assert.deepEqual(
+    parsePreferences(JSON.stringify(initial), knownIds),
+    initial,
+  );
+});
+
+test('untrusted storage rejects malformed JSON, shapes, booleans, versions and times', () => {
+  const valid = addTrail(emptyPreferences(), '1');
+  for (const raw of [
+    '{',
+    'null',
+    '[]',
+    '{}',
+    JSON.stringify({ ...valid, version: 2 }),
+    JSON.stringify({ ...valid, morningTime: '24:00' }),
+    JSON.stringify({
+      ...valid,
+      trails: [{ trailId: '1', notifications: { enabled: 'false' } }],
+    }),
+  ]) {
+    assert.throws(() => parsePreferences(raw, knownIds));
+  }
+});
+
+test('storage ignores removed catalogue IDs and duplicate favourites', () => {
+  const initial = addTrail(addTrail(emptyPreferences(), '1'), 'unknown');
+  initial.trails.push(initial.trails[0]!);
+  assert.deepEqual(
+    parsePreferences(JSON.stringify(initial), knownIds).trails.map(
+      (trail) => trail.trailId,
+    ),
+    ['1'],
+  );
+});
+
+test('morning time accepts complete 24-hour times only', () => {
+  for (const value of ['00:00', '07:00', '23:59'])
+    assert.equal(isTime(value), true);
+  for (const value of ['', '7:00', '12:60', '24:00', '07:00:00', null])
+    assert.equal(isTime(value), false);
+});
+
+test('search tolerates accents, case, whitespace and combined city/name words', () => {
+  const trail = {
+    id: '1',
+    name: 'Paloheinän 3 km latu',
+    municipality: 'helsinki' as const,
+  };
+  assert.equal(matchesSearch(trail, '  PALOHEINA helsinki  '), true);
+  assert.equal(matchesSearch(trail, ''), true);
+  assert.equal(matchesSearch(trail, 'Vantaa'), false);
+});
