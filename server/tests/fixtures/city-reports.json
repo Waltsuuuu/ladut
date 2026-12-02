@@ -1,0 +1,174 @@
+{
+  "count": 4,
+  "next": null,
+  "results": [
+    {
+      "id": 71836,
+      "name": {
+        "fi": "Hakunila kilpahiihtolatu 2,5km"
+      },
+      "municipality": "vantaa",
+      "observations": [
+        {
+          "unit": 71836,
+          "id": 4078305,
+          "property": "ski_trail_condition",
+          "time": "2026-03-23T08:01:59.163963+0200",
+          "expiration_time": null,
+          "name": {
+            "fi": "Suljettu",
+            "sv": "Stängd",
+            "en": "Closed"
+          },
+          "quality": "unusable",
+          "value": "closed",
+          "primary": true
+        },
+        {
+          "unit": 71836,
+          "id": 4078275,
+          "property": "ski_trail_maintenance",
+          "time": "2026-03-21T22:20:46.717213+0200",
+          "expiration_time": null,
+          "name": {
+            "fi": "Kunnostettu",
+            "sv": "Iståndsatt",
+            "en": "Maintained"
+          },
+          "quality": "unknown",
+          "value": "maintenance_finished",
+          "primary": false
+        }
+      ]
+    },
+    {
+      "id": 61852,
+      "name": {
+        "fi": "Petikko ensilumen/tykkilumen hiihtolatu 2km"
+      },
+      "municipality": "vantaa",
+      "observations": [
+        {
+          "unit": 61852,
+          "id": 4125547,
+          "property": "ski_trail_condition",
+          "time": "2026-12-02T07:09:11.126504+0200",
+          "expiration_time": null,
+          "name": {
+            "fi": "Hyvä",
+            "sv": "Bra",
+            "en": "Good condition"
+          },
+          "quality": "good",
+          "value": "good",
+          "primary": true
+        },
+        {
+          "unit": 61852,
+          "id": 4125546,
+          "property": "ski_trail_maintenance",
+          "time": "2026-12-02T07:09:11.126504+0200",
+          "expiration_time": null,
+          "name": {
+            "fi": "Kunnostettu",
+            "sv": "Iståndsatt",
+            "en": "Maintained"
+          },
+          "quality": "unknown",
+          "value": "maintenance_finished",
+          "primary": false
+        },
+        {
+          "unit": 61852,
+          "id": 4125291,
+          "property": "notice",
+          "time": "2026-12-01T07:14:43.423707+0200",
+          "expiration_time": null,
+          "value": {
+            "fi": "1,4km latua p/v"
+          }
+        }
+      ]
+    },
+    {
+      "id": 54009,
+      "name": {
+        "fi": "Paloheinän ulkoilualueen latu 3 km",
+        "sv": "Svedängen friluftsområde skidspår 3 km",
+        "en": "Paloheinä recreation area ski track 3 km"
+      },
+      "municipality": "helsinki",
+      "observations": [
+        {
+          "unit": 54009,
+          "id": 4077843,
+          "property": "ski_trail_condition",
+          "time": "2026-03-09T12:42:11.747723+0200",
+          "expiration_time": null,
+          "name": {
+            "fi": "Suljettu",
+            "sv": "Stängd",
+            "en": "Closed"
+          },
+          "quality": "unusable",
+          "value": "closed",
+          "primary": true
+        },
+        {
+          "unit": 54009,
+          "id": 4076239,
+          "property": "ski_trail_maintenance",
+          "time": "2026-02-27T09:57:02.936647+0200",
+          "expiration_time": null,
+          "name": {
+            "fi": "Kunnostettu",
+            "sv": "Iståndsatt",
+            "en": "Maintained"
+          },
+          "quality": "unknown",
+          "value": "maintenance_finished",
+          "primary": false
+        }
+      ]
+    },
+    {
+      "id": 51086,
+      "name": {
+        "fi": "Petikon ympyrähiihtolatu 4,75km, valaistu"
+      },
+      "municipality": "vantaa",
+      "observations": [
+        {
+          "unit": 51086,
+          "id": 4077962,
+          "property": "ski_trail_condition",
+          "time": "2026-03-12T01:48:20.945862+0200",
+          "expiration_time": null,
+          "name": {
+            "fi": "Suljettu",
+            "sv": "Stängd",
+            "en": "Closed"
+          },
+          "quality": "unusable",
+          "value": "closed",
+          "primary": true
+        },
+        {
+          "unit": 51086,
+          "id": 4077436,
+          "property": "ski_trail_maintenance",
+          "time": "2026-03-06T05:46:24.585516+0200",
+          "expiration_time": null,
+          "name": {
+            "fi": "Kunnostettu",
+            "sv": "Iståndsatt",
+            "en": "Maintained"
+          },
+          "quality": "unknown",
+          "value": "maintenance_finished",
+          "primary": false
+        }
+      ]
+    }
+  ]
+}

@@ -9,7 +9,7 @@ The intended production layout is:
 ```text
 Hostinger account (outside public_html)
   antin-ladut/server/       PHP source, config, dependencies, CLI jobs
-  antin-ladut/storage/      Private operational files if needed
+  antin-ladut/server/storage/  Private report cache and locks
   public_html/
     index.html             Built React frontend
     assets/                Built JS/CSS
@@ -22,13 +22,17 @@ Only public entry points and frontend assets belong in the document root. Keep d
 
 ## Boundaries
 
-Current local milestone: `src/features/trails/` owns a checked-in source catalogue and a versioned preference model. `usePreferences` persists that model in browser storage, validating it on load and reporting failures without writing on initial mount. Unknown catalogue IDs and duplicate favourites are dropped on load. The app does not fetch reports or send notifications yet. Settings are device/browser-local until private pairing and the PHP persistence API are implemented. The per-trail pause flag gates every notification kind while retaining individual choices; morning inclusion is independent from event alerts. Morning delivery uses a shared configurable local time.
+Current milestone: `src/features/trails/` owns the catalogue, browser preferences, live-report client validation and report UI. `usePreferences` validates stored choices without writing on initial mount. Unknown catalogue IDs and duplicate favourites are dropped on load. `useTrailReports` fetches the same-origin PHP endpoint every five minutes and on manual refresh when favourites exist. The response includes all city trails, so adding a favourite does not trigger a separate source request or send that preference to the server. Settings remain browser-local until private pairing is implemented. No notifications are sent yet. The per-trail pause flag retains individual choices; morning inclusion is independent from event alerts, with a shared local delivery time.
 
 - **Frontend:** renders reports, favourites, notification preferences, source timestamps, and stale/error states. It never needs a source API secret, database password, or push private key.
-- **Source adapter:** fetches the actual Ulkoliikunta.fi data source, validates its response, and maps it to a stable internal trail model. Confirm the live endpoint, reuse terms, IDs, field meanings, and update semantics before designing the final API contract.
-- **Storage:** database-backed preferences, subscriptions, reports and a durable notification outbox. Separate source timestamps, maintenance timestamps and fetch times. Never turn unknown status into “good”.
+- **Source adapter (implemented):** fixed Service Map HTTPS endpoint for service 191 and Helsinki/Vantaa, including observations. Separate exact `ski_trail_condition`, `ski_trail_maintenance` and `notice` properties, choose the latest per property independently, and preserve UTC source timestamps including microseconds. Validate responses before replacing the cache. Use sanitized public fixtures and attribution under CC BY 4.0.
+- **Storage:** the read-only milestone uses an ignored private file cache, atomic writes and a non-blocking refresh lock. Source fetch TTL is five minutes, outage retry backoff is one minute, and fallback is capped at 24 hours. Planned database-backed personal preferences, subscriptions and notification outbox belong to the private-device milestone, not the public report endpoint.
 - **Notifications:** Web Push from PHP using a maintained library, after checking Hostinger's PHP version/extensions. Store device subscriptions server-side; remove expired subscriptions based on push-service responses.
 - **Scheduler:** PHP CLI invoked by Hostinger cron. The scheduler fetches data while the app is closed; do not rely on an iPhone background timer.
+
+## Report presentation
+
+Source report time, maintenance time, fetch time and response serve time are distinct. A successful fetch does not make an old observation current. The UI flags condition reports older than 48 hours, past their explicit expiration, or dated more than five minutes into the future. Old or fallback conditions receive neutral styling while retaining the source label and date. The 48-hour threshold is an app warning, not a city rule or inferred change to physical conditions. Unknown/missing reports are never green. Notice text is rendered as React text, not HTML.
 
 ## Morning summaries and change alerts
 

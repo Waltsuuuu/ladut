@@ -7,6 +7,9 @@
     "node": ">=22.12.0"
   },
   "scripts": {
+    "check:php": "node scripts/check-php.mjs",
+    "dev:api": "php -S 127.0.0.1:8080 -t server/public",
+    "test:php": "php server/tests/run.php",
     "catalogue:update": "node scripts/update-trail-catalogue.mjs",
     "test": "node --test src/features/trails/*.test.ts",
     "dev": "vite",

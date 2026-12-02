@@ -4,41 +4,51 @@ A personal ski trail app for Helsinki and Vantaa. Built for an iPhone user who w
 
 ## Status
 
-Trail management is implemented: search the checked-in city catalogue, add/remove favourites, undo the last removal, and manage notification choices per trail. Preferences persist in this browser using validated, versioned local storage. Live conditions and push delivery are not connected yet, and the interface says so explicitly. The earlier visual exploration stays locally in the ignored `output/` directory.
+Trail management and live conditions are implemented. Search the city catalogue, save favourites, and read the source's condition, maintenance and notice reports. A PHP endpoint validates and caches public source data. Source report dates stay separate from fetch times, and old reports are labelled explicitly. Preferences still persist in this browser only. Push delivery is not connected yet. The earlier visual exploration stays locally in the ignored `output/` directory.
 
 ## Stack
 
 - React + TypeScript + Vite for the frontend.
 - PHP 8.2+ for the API, source fetching, and Web Push delivery.
-- MySQL/MariaDB on Hostinger for preferences, subscriptions, cached reports, and delivery state (planned).
+- A private file cache for public condition reports; MySQL/MariaDB for personal preferences, subscriptions and delivery state is planned.
 - Hostinger cron for source refreshes, morning summaries, and change alerts.
 - Production frontend is static: no Node server or VPS required.
 
 ## Development
 
-Use Node 24 LTS (`nvm use` if available) and npm.
+Use Node 24 LTS (`nvm use` if available), npm, and PHP 8.2+ with curl and mbstring. No Composer packages or database are needed for the read-only API. On macOS, PHP can be installed with `brew install php@8.4`.
 
 ```sh
 npm ci
 npm run dev
 ```
 
+In a second terminal, start the PHP API:
+
+```sh
+npm run dev:api
+```
+
+Open the frontend at Vite's printed URL. Vite proxies `/api` to PHP at `127.0.0.1:8080`. Open `http://127.0.0.1:8080/api/trails.php` directly to inspect JSON. Without the API, trail management still works and reports show an unavailable state.
+
 ```sh
 npm run typecheck
 npm test
+npm run check:php
+npm run test:php
 npm run build
 npm run format:check
 ```
 
-`npm run preview` serves the production frontend locally. PHP and MySQL are not required for local trail management. Backend setup will be added when the first API is implemented.
+`npm run preview` serves the production frontend locally and also proxies `/api` to the same PHP development server. Never use PHP's development server in production; Hostinger runs the PHP files using its managed web server.
 
 ## Structure
 
 ```text
 src/app/          Application entry, composition, and global styles
 src/features/trails/ Catalogue, preference model, storage hook, picker, and trail cards
-scripts/          Explicit catalogue refresh command
-server/           PHP backend; currently an architecture boundary only
+scripts/          Catalogue refresh and PHP syntax/requirements checks
+server/           Read-only PHP API, source adapter, private cache, and tests
 docs/             Architecture, deployment notes, and implementation roadmap
 .github/          CI and pull request template
 ```
@@ -54,7 +64,7 @@ As features land, keep their components, data mapping, and types together under 
 - Set a shared morning-summary time (07:00 by default, Helsinki time).
 - Persist choices in this browser, with a visible warning if storage is unavailable or invalid. Clearing browser data clears these preferences; other browsers and devices do not share them.
 
-The picker uses a compact snapshot of 154 source entries retrieved on 2026-12-02 from the city's [Service Map API](https://api.hel.fi/servicemap/v2/unit/?service=191&municipality=helsinki,vantaa&page_size=1000). It includes source IDs, Finnish names, and municipality only, without condition reports. Municipal service ownership can include trails outside city boundaries. `npm run catalogue:update` refreshes the snapshot explicitly; review changes before committing. Source changes are not fetched automatically by the app yet.
+The picker uses a compact snapshot of 154 source entries retrieved on 2026-12-02 from the city's [Service Map API](https://api.hel.fi/servicemap/v2/unit/?service=191&municipality=helsinki,vantaa&page_size=1000). It includes source IDs, Finnish names, and municipality only. Municipal service ownership can include trails outside city boundaries. `npm run catalogue:update` refreshes the picker snapshot explicitly; review changes before committing. The separate condition endpoint fetches current reports at runtime.
 
 Notification controls save preferences only. They do not request iPhone notification permission, subscribe a device, or schedule a delivery. These preferences will be synchronized to the PHP backend during the private-device/push milestone.
 
@@ -66,6 +76,14 @@ Notification controls save preferences only. They do not request iPhone notifica
 - Quiet hours, duplicate suppression, and clear stale/unavailable states.
 - iPhone home-screen installation and explicit notification permission.
 
-No live data, push subscriptions, authentication, deployment, or automatic sending is implemented yet.
+Push subscriptions, authentication, deployment, and automatic sending are not implemented yet.
+
+## Live reports
+
+`GET /api/trails.php` returns normalized public reports. The backend fetches at most once per five minutes across requests and uses a refresh lock. During an upstream outage, it can serve the last successful snapshot for up to 24 hours, clearly marked as fallback, with a 60-second retry backoff. It returns 503 when no recent cached snapshot is available. The read-only endpoint accepts GET only and stores no user preferences.
+
+Cards display condition and maintenance timestamps separately in Helsinki time. Reports older than 48 hours or past their expiration are marked old, and future-dated reports are flagged. The 48-hour threshold is an app freshness warning, not a city classification or a prediction of trail conditions. A new fetch never changes a source report's timestamp. The frontend refreshes every five minutes while mounted and also offers manual refresh.
+
+Source data and sanitized public test fixtures are derived from the [City of Helsinki Service Map](https://servicemap.hel.fi) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Timestamps are normalized to UTC and fields are selected for this app. See [the city's terms](https://www.hel.fi/palvelukarttaws/restpages/index_en.html).
 
 See [architecture](docs/architecture.md), [roadmap](docs/roadmap.md), and [Hostinger deployment](docs/deployment.md).

@@ -16,20 +16,20 @@ Keep each milestone small enough to review, verify, and commit separately.
 - Shared morning-summary time and validated local persistence with storage warnings.
 - Model tests and browser checks for persistence, independent choices, removal/undo, and narrow layouts.
 
-## 3. Verify data and hosting
+## 3. Verify data and hosting — data verified, hosting pending
 
 - Choose Dad's first 3–5 trails and confirm their stable source IDs.
-- Inspect the live condition endpoint, terms, timestamps, maintenance fields, and failure behaviour.
-- Save sanitized representative fixtures for adapter tests.
+- Verified the city observation endpoint, reuse terms, source IDs, separate timestamps and failure behaviour.
+- Saved sanitized public fixtures and tested timestamp normalization, missing/unknown data, response validation and outage/cache behaviour.
 - Check Hostinger's PHP version/extensions, database access, outbound HTTPS and cron interval/timezone.
 - Confirm Dad's iOS version and test a push on his home-screen installation.
 
-## 4. Read-only trail app
+## 4. Read-only trail app — complete locally
 
-- Implement PHP source adapter, cache, database migrations, and trail API.
-- Add runtime response validation at external boundaries.
-- Connect the existing favourite IDs to live reports and add trail details with clear timestamps and unknown/stale/error states.
-- Verify against source data for the selected trails.
+- PHP source adapter, shared file cache, read-only API and runtime validation at both external boundaries.
+- Connected favourite IDs to live condition/maintenance reports and source notices, with report dates and old/unavailable states.
+- Verified the live API and UI against Paloheinä, Hakunila and Petikko source reports, including current and last-season reports.
+- Database migrations remain part of the upcoming personal persistence/push milestone; public read-only reports do not need a database.
 
 ## 5. Private device setup and push
 

@@ -106,8 +106,8 @@ export function TrailPicker({ selectedIds, onAdd, onClose }: Props) {
         </p>
       )}
       <p className="picker-footnote">
-        Ladut: Helsingin kaupungin palvelukartta. Kuntotiedot yhdistetään
-        myöhemmin.
+        Ladut: Helsingin kaupungin palvelukartta. Kuntotiedot haetaan
+        seurattaville laduille.
       </p>
     </dialog>
   );

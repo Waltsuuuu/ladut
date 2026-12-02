@@ -1,14 +1,29 @@
 import { cityName } from './catalogue';
 import type { SavedTrail, Trail, TrailNotifications } from './model';
+import { TrailCondition } from './TrailCondition';
+import type { TrailReport } from './reports';
 
 interface Props {
   trail: Trail;
   saved: SavedTrail;
   onChange: (patch: Partial<TrailNotifications>) => void;
   onRemove: () => void;
+  report: TrailReport | undefined;
+  loading: boolean;
+  hasSnapshot: boolean;
+  refreshFailed: boolean;
 }
 
-export function TrailCard({ trail, saved, onChange, onRemove }: Props) {
+export function TrailCard({
+  trail,
+  saved,
+  onChange,
+  onRemove,
+  report,
+  loading,
+  hasSnapshot,
+  refreshFailed,
+}: Props) {
   const n = saved.notifications;
   const summary = !n.enabled
     ? 'Ilmoitukset tauolla'
@@ -35,9 +50,13 @@ export function TrailCard({ trail, saved, onChange, onRemove }: Props) {
           Poista
         </button>
       </div>
-      <p className="condition-unavailable">
-        Kuntotietoja ei ole vielä yhdistetty
-      </p>
+      <TrailCondition
+        trailId={trail.id}
+        report={report}
+        loading={loading}
+        hasSnapshot={hasSnapshot}
+        refreshFailed={refreshFailed}
+      />
       <details className="trail-notifications">
         <summary>
           <span>

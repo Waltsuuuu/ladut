@@ -16,6 +16,8 @@ import type { SavedTrail } from '../features/trails/model';
 import { TrailCard } from '../features/trails/TrailCard';
 import { TrailPicker } from '../features/trails/TrailPicker';
 import { usePreferences } from '../features/trails/usePreferences';
+import { useTrailReports } from '../features/trails/useTrailReports';
+import { formatReportTime } from '../features/trails/reports';
 
 export function App() {
   const { preferences, save, warning } = usePreferences();
@@ -27,6 +29,13 @@ export function App() {
   const [message, setMessage] = useState('');
   const selectedIds = new Set(preferences.trails.map((trail) => trail.trailId));
   const morningCount = morningTrailCount(preferences);
+  const { snapshot, loading, error, refresh } = useTrailReports(
+    preferences.trails.length > 0,
+  );
+  const reportsById = new Map(
+    snapshot?.reports.map((report) => [report.id, report]),
+  );
+  const refreshFailed = Boolean(error || snapshot?.isFallback);
 
   return (
     <main className="app-shell">
@@ -42,10 +51,10 @@ export function App() {
         </p>
       </header>
       <aside className="setup-notice">
-        <strong>Omat valinnat, valmiina talveen.</strong>
+        <strong>Latutilanne lähteen viimeisimmän raportin mukaan.</strong>
         <p>
-          Voit tallentaa ladut ja ilmoitustoiveet. Kuntotiedot ja ilmoitusten
-          lähetys eivät ole vielä käytössä.
+          Näet raportin ajankohdan jokaisella ladulla. Ilmoitustoiveet
+          tallentuvat, mutta ilmoitusten lähetys ei ole vielä käytössä.
         </p>
       </aside>
       {warning && (
@@ -95,6 +104,34 @@ export function App() {
         <div className="saved-feedback" role="status">
           {message}
         </div>
+        {preferences.trails.length > 0 && (
+          <div className="reports-toolbar">
+            <div role="status">
+              <p className="meta">
+                {loading
+                  ? 'Päivitetään latutietoja…'
+                  : snapshot
+                    ? `Tiedot haettu ${formatReportTime(snapshot.fetchedAt)}`
+                    : 'Latutietoja ei ole saatavilla'}
+              </p>
+              {refreshFailed && (
+                <p className="report-warning-text">
+                  {snapshot
+                    ? 'Päivitys ei onnistunut. Näytetään aiemmin haetut raportit.'
+                    : error}
+                </p>
+              )}
+            </div>
+            <button
+              type="button"
+              className="button button-quiet"
+              disabled={loading}
+              onClick={refresh}
+            >
+              Päivitä tiedot
+            </button>
+          </div>
+        )}
         {removed && (
           <div className="undo-notice">
             <span>{trailById.get(removed.trail.trailId)?.name} poistettu.</span>
@@ -139,6 +176,10 @@ export function App() {
                   key={trail.id}
                   trail={trail}
                   saved={saved}
+                  report={reportsById.get(trail.id)}
+                  loading={loading}
+                  hasSnapshot={snapshot !== null}
+                  refreshFailed={refreshFailed}
                   onChange={(patch) => {
                     save(updateNotifications(preferences, trail.id, patch));
                     setMessage(`${trail.name}: ilmoitusvalinnat tallennettu.`);
@@ -160,7 +201,19 @@ export function App() {
           laitteisiin.
         </p>
         <p>
-          Latuluettelo: Helsingin kaupungin palvelukartta ·{' '}
+          Lähde:{' '}
+          <a href="https://servicemap.hel.fi" target="_blank" rel="noreferrer">
+            Helsingin kaupungin palvelukartta
+          </a>{' '}
+          ·{' '}
+          <a
+            href="https://creativecommons.org/licenses/by/4.0/deed.fi"
+            target="_blank"
+            rel="noreferrer"
+          >
+            CC BY 4.0
+          </a>
+          . Latuluettelo päivitetty{' '}
           {new Intl.DateTimeFormat('fi-FI').format(
             new Date(`${catalogueRetrievedOn}T12:00:00Z`),
           )}
