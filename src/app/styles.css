@@ -87,13 +87,15 @@ a {
 }
 .dashboard-shell {
   isolation: isolate;
-  min-height: 100svh;
+  min-height: 100vh;
+  min-height: 100dvh;
 }
 .dashboard-shell::before {
   content: '';
   position: fixed;
   top: 0;
-  bottom: 0;
+  height: 100vh;
+  min-height: 100lvh;
   left: 50%;
   width: min(100%, var(--app-width));
   transform: translateX(-50%);
@@ -440,7 +442,8 @@ h1 {
 .welcome-shell {
   display: flex;
   flex-direction: column;
-  min-height: 100svh;
+  min-height: 100vh;
+  min-height: 100dvh;
   padding: calc(1.5rem + env(safe-area-inset-top))
     max(1.5rem, env(safe-area-inset-right))
     calc(2rem + env(safe-area-inset-bottom))
@@ -791,6 +794,15 @@ fieldset:disabled {
   }
   .button-danger {
     color: #f5bfb7;
+  }
+}
+
+/* Paint the mobile page canvas too, including iOS rubber-band overscroll. */
+@media (max-width: 26rem) {
+  :root {
+    background:
+      linear-gradient(#10271f99, #10271f88),
+      url('/images/ski-sunrise.jpg') 68% center / cover no-repeat;
   }
 }
 

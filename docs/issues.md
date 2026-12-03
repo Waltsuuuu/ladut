@@ -4,11 +4,13 @@ Items recorded for later work. Recording an issue does not change the app or dep
 
 ## 001 — Fill the full iPhone screen with the background image
 
-- **Status:** Open
+- **Status:** Implemented locally — installed iPhone verification pending
 - **Reported:** 3 December 2026
 - **Observed:** The image now reaches the top of the iPhone screen, but a green bar remains at the bottom when no favourite trails have been added. With trails added, the background looks correct.
 - **Expected:** The ski image fills typical phone screens from top to bottom, including the empty state and bottom safe area. Scrolling should not reveal the solid green background. Preserve the working coverage at the top.
 - **Acceptance:** Check empty and populated home views on iPhone 13 and typical shorter/taller phone viewports, including scrolling and overscroll. No green gap should appear below the image.
+
+- **Implementation and checks:** Shells now use the dynamic viewport height; the fixed dashboard image covers at least the large viewport, and the mobile page canvas also paints the image during overscroll. Checked empty and populated views at 375×667, 390×844 (iPhone 13 dimensions), 430×932 and 900×900 in headless Chrome, including bottom scroll and viewport expansion. Screenshots showed no bottom gap; build and formatting checks passed. Desktop emulation cannot verify installed Safari safe areas or native rubber-band overscroll; confirm those on an iPhone before closing this issue.
 
 ## 002 — Let users choose their quiet hours
 
