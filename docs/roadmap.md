@@ -2,6 +2,8 @@
 
 Keep each milestone small enough to review, verify, and commit separately.
 
+See the [issue log](issues.md) for reported problems and follow-up requests.
+
 ## 1. Foundation — complete
 
 - Private repository, React/TypeScript/Vite scaffold, strict compiler settings.
