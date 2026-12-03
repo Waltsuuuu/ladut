@@ -173,7 +173,7 @@ export function DevicePanel({
             </p>
           )}
           <button
-            className="button button-quiet sign-out"
+            className="button button-danger sign-out"
             type="button"
             disabled={busy || sync === 'pending'}
             onClick={() => {
