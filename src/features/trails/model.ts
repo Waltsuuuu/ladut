@@ -1,7 +1,7 @@
 export interface Trail {
   id: string;
   name: string;
-  municipality: 'helsinki' | 'vantaa';
+  municipality: 'helsinki' | 'vantaa' | 'espoo';
 }
 
 export interface TrailNotifications {

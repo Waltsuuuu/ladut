@@ -1,7 +1,7 @@
 import { writeFile } from 'node:fs/promises';
 
 const source =
-  'https://api.hel.fi/servicemap/v2/unit/?service=191&municipality=helsinki,vantaa&page_size=1000';
+  'https://api.hel.fi/servicemap/v2/unit/?service=191&municipality=helsinki,vantaa,espoo&page_size=1000';
 const response = await fetch(source, { signal: AbortSignal.timeout(25_000) });
 if (!response.ok)
   throw new Error(`Catalogue request failed: ${response.status}`);
@@ -23,7 +23,7 @@ const trails = data.results
       !Number.isSafeInteger(unit.id) ||
       unit.id <= 0 ||
       !unit.name?.fi?.trim() ||
-      !['helsinki', 'vantaa'].includes(unit.municipality) ||
+      !['helsinki', 'vantaa', 'espoo'].includes(unit.municipality) ||
       ids.has(unit.id)
     ) {
       throw new Error(

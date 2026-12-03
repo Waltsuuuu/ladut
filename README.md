@@ -1,6 +1,6 @@
 # Ladut
 
-Easy ski-trail updates for anyone skiing in Helsinki and Vantaa. Save your favourite trails, see their latest condition and grooming reports at a glance, view trails on a map, and get one morning notification with the day’s trail situation.
+Easy ski-trail updates for anyone skiing in Helsinki, Vantaa and Espoo. Save your favourite trails, see their latest condition and grooming reports at a glance, view trails on a map, and get one morning notification with the day’s trail situation.
 
 **[Open Ladut](https://ladut.wheino.com/)**
 
@@ -27,7 +27,7 @@ Each trail also has switches for new grooming reports and condition changes. Cha
 
 The cards show the latest reports supplied by the city, with condition and grooming timestamps kept separate. An old report is clearly marked; fetching it again does not make it newer. Reports older than 48 hours or past their source expiration receive a warning because the actual trail condition may have changed.
 
-Coverage is based on the city’s Helsinki and Vantaa trail catalogue. Some trails may have no recent report, and temporary source outages can affect updates.
+Coverage is based on the city’s Helsinki, Vantaa and Espoo trail catalogue. Some trails may have no recent report, and temporary source outages can affect updates.
 
 ## Local development
 

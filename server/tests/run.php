@@ -61,6 +61,16 @@ test('real source reports keep separate condition and maintenance dates', functi
     check($mapped['54009']['maintenance']['reportedAt'] === '2026-02-27T07:57:02.936647+00:00');
     check($mapped['61852']['notice']['text'] === '1,4km latua p/v');
 });
+test('Espoo observations use the same mapping and retain source timestamps', function (): void {
+    $page = json_decode(file_get_contents(__DIR__ . '/fixtures/espoo-reports.json'), true, 64, JSON_THROW_ON_ERROR);
+    $report = ReportMapper::map($page)[0];
+    check($report['id'] === '81088');
+    check($report['condition']['value'] === 'good');
+    check($report['condition']['reportedAt'] === '2026-12-03T05:39:40.436271+00:00');
+    check($report['maintenance']['value'] === 'maintenance_finished');
+    check($report['maintenance']['reportedAt'] === '2026-12-03T05:39:40.436271+00:00');
+    check($report['notice'] === null);
+});
 test('latest matching property wins without depending on array order', function () use ($fixture): void {
     $page = $fixture;
     $older = $page['results'][0]['observations'][0];

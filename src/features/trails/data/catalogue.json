@@ -1,6 +1,6 @@
 {
-  "retrievedOn": "2026-12-02",
-  "source": "https://api.hel.fi/servicemap/v2/unit/?service=191&municipality=helsinki,vantaa&page_size=1000",
+  "retrievedOn": "2026-12-03",
+  "source": "https://api.hel.fi/servicemap/v2/unit/?service=191&municipality=helsinki,vantaa,espoo&page_size=1000",
   "trails": [
     {
       "id": "54335",
@@ -28,14 +28,44 @@
       "municipality": "vantaa"
     },
     {
+      "id": "63723",
+      "name": "Bemböle-Kasavuori-Koivuhovi (4km/p+v/valaistu)",
+      "municipality": "espoo"
+    },
+    {
       "id": "51074",
       "name": "Bisajärven lenkki hiihtolatu 10,1km",
       "municipality": "vantaa"
     },
     {
+      "id": "68117",
+      "name": "Bodominjärvi (n 9km)",
+      "municipality": "espoo"
+    },
+    {
+      "id": "54075",
+      "name": "Brobacka - Karhusuon risteys (2,7 km/p/ei valaistu)",
+      "municipality": "espoo"
+    },
+    {
       "id": "58703",
       "name": "Elmon hiihtolatu 1,2km",
       "municipality": "vantaa"
+    },
+    {
+      "id": "50808",
+      "name": "Espoo Golf/Gumböle (5,5km/p+v/ei valaistu) KOIRAHIIHTO SALLITTU",
+      "municipality": "espoo"
+    },
+    {
+      "id": "56387",
+      "name": "Espoonlahden urheilupuiston ensilumenlatu (800m/p+v/osittain valaistu)",
+      "municipality": "espoo"
+    },
+    {
+      "id": "63828",
+      "name": "Gumböle Golf (2km/p+v/ei valaistu) KOIRALATU",
+      "municipality": "espoo"
     },
     {
       "id": "71836",
@@ -93,6 +123,21 @@
       "municipality": "helsinki"
     },
     {
+      "id": "53580",
+      "name": "Hanikan kuntorata (2,5km/p+v/valaistu)",
+      "municipality": "espoo"
+    },
+    {
+      "id": "63722",
+      "name": "Harmaalaakso - Pellavakaski (1,3km/p+v/valaistu)",
+      "municipality": "espoo"
+    },
+    {
+      "id": "63763",
+      "name": "Haukilahden kuntorata (0,8km/p/valaistu)",
+      "municipality": "espoo"
+    },
+    {
       "id": "51059",
       "name": "Havukosken koulun/Koskimyllyn päiväkodin hiihtolatu 1,3km",
       "municipality": "vantaa"
@@ -111,6 +156,16 @@
       "id": "68232",
       "name": "Heidohofin hiihtolatu 1,2km",
       "municipality": "vantaa"
+    },
+    {
+      "id": "79269",
+      "name": "Hepmort",
+      "municipality": "espoo"
+    },
+    {
+      "id": "81024",
+      "name": "Hepokorpi-Pihlajarinne 1km",
+      "municipality": "espoo"
     },
     {
       "id": "54047",
@@ -208,6 +263,31 @@
       "municipality": "vantaa"
     },
     {
+      "id": "74155",
+      "name": "Jorvin pelto (4km/p+v)",
+      "municipality": "espoo"
+    },
+    {
+      "id": "63778",
+      "name": "Järvenperän peltoladut (3km/p+v/ei valaistu)",
+      "municipality": "espoo"
+    },
+    {
+      "id": "54078",
+      "name": "Kalajärven kuntorata (1,2km/p+v/valaistu)",
+      "municipality": "espoo"
+    },
+    {
+      "id": "74086",
+      "name": "Kalajärvi-Pitkäjärvi (4,5km/p/ei valaistu)",
+      "municipality": "espoo"
+    },
+    {
+      "id": "63737",
+      "name": "Kalajärvi-Serena kiertolatu (4km/p+v/ei valaistu)",
+      "municipality": "espoo"
+    },
+    {
       "id": "60254",
       "name": "Kanervannummen hiihtolatu 1.3km",
       "municipality": "vantaa"
@@ -218,9 +298,19 @@
       "municipality": "helsinki"
     },
     {
+      "id": "54073",
+      "name": "Karhusuo - Karhusuon risteys (2,5km/p/ei valaistu",
+      "municipality": "espoo"
+    },
+    {
       "id": "51014",
       "name": "Kartanonkosken hiihtolatu 1,8km",
       "municipality": "vantaa"
+    },
+    {
+      "id": "63774",
+      "name": "Kasavuoren kuntorata/Kauniainen (2km/p/valaistu)",
+      "municipality": "espoo"
     },
     {
       "id": "51051",
@@ -233,6 +323,16 @@
       "municipality": "vantaa"
     },
     {
+      "id": "54085",
+      "name": "Kauklahden kuntorata (1,3km/p+v/valaistu)",
+      "municipality": "espoo"
+    },
+    {
+      "id": "54080",
+      "name": "Kauklahti - Gumböle (2km/p+v/valaistu)",
+      "municipality": "espoo"
+    },
+    {
       "id": "51043",
       "name": "Keimolan kilpahiihtoladut, 1,3km-4,8km, valaistu",
       "municipality": "vantaa"
@@ -241,6 +341,11 @@
       "id": "60778",
       "name": "Keimolanmäen yhdyshiihtolatu 1.5km",
       "municipality": "vantaa"
+    },
+    {
+      "id": "54081",
+      "name": "Keskuspuisto - Latokaski (4km/p+v/valaistu)",
+      "municipality": "espoo"
     },
     {
       "id": "74140",
@@ -256,6 +361,21 @@
       "id": "54048",
       "name": "Keskuspuisto 2 latu 10,6 km",
       "municipality": "helsinki"
+    },
+    {
+      "id": "74148",
+      "name": "Keskuspuisto-Koivuhovi (2,5km/p+v/valaistu)",
+      "municipality": "espoo"
+    },
+    {
+      "id": "53568",
+      "name": "Keskuspuiston kuntorata (4,3km/p+v/valaistu)",
+      "municipality": "espoo"
+    },
+    {
+      "id": "54326",
+      "name": "Kivenlahti - Latokaski (3km/p+v/valaistu)",
+      "municipality": "espoo"
     },
     {
       "id": "79322",
@@ -303,6 +423,11 @@
       "municipality": "helsinki"
     },
     {
+      "id": "63725",
+      "name": "Kuntokihara (1,3km/p+v/valaistu)",
+      "municipality": "espoo"
+    },
+    {
       "id": "51010",
       "name": "Kuusijärven hiihtolatu 1.85 km",
       "municipality": "vantaa"
@@ -343,9 +468,34 @@
       "municipality": "helsinki"
     },
     {
+      "id": "58467",
+      "name": "Laaksolahden urheilupuisto (400m/p+v/osittain valaistu)",
+      "municipality": "espoo"
+    },
+    {
+      "id": "54348",
+      "name": "Lahnuksen kuntorata (2,7km/p+v/1,5km valaistu)",
+      "municipality": "espoo"
+    },
+    {
       "id": "53974",
       "name": "Lassila-Kannelmäki-Keskuspuisto latu 3,9 km",
       "municipality": "helsinki"
+    },
+    {
+      "id": "54330",
+      "name": "Latokasken kuntorata (2,7km/p+v/valaistu)",
+      "municipality": "espoo"
+    },
+    {
+      "id": "74302",
+      "name": "Latokasken pelto (1,5km p+v ei valaistu) KOIRALATU",
+      "municipality": "espoo"
+    },
+    {
+      "id": "56547",
+      "name": "Latokaski-Saunalahti (1,5km/p+v/valaistu)",
+      "municipality": "espoo"
     },
     {
       "id": "51091",
@@ -356,6 +506,26 @@
       "id": "53086",
       "name": "Leppäkorven ympyrähiihtolatu 2,4km",
       "municipality": "vantaa"
+    },
+    {
+      "id": "63724",
+      "name": "Leppävaara- Hämevaara (1km/p/valaistu)",
+      "municipality": "espoo"
+    },
+    {
+      "id": "56545",
+      "name": "Leppävaaran Keinolumilatu (3,5km/p+v/valaistu)",
+      "municipality": "espoo"
+    },
+    {
+      "id": "54313",
+      "name": "Leppävaaran kilpalatu (3,3km/p+v/valaistu)",
+      "municipality": "espoo"
+    },
+    {
+      "id": "54329",
+      "name": "Leppävaaran kuntorata (2,7km/p+v/valaistu)",
+      "municipality": "espoo"
     },
     {
       "id": "59745",
@@ -371,6 +541,26 @@
       "id": "50998",
       "name": "Louhelan päiväkodin hiihtolatu 0,3km",
       "municipality": "vantaa"
+    },
+    {
+      "id": "74304",
+      "name": "Lugnet (1,7km/p+f/valaistu)",
+      "municipality": "espoo"
+    },
+    {
+      "id": "66751",
+      "name": "Luukin ulkoilualue / Golflatu 3,4 km",
+      "municipality": "espoo"
+    },
+    {
+      "id": "66777",
+      "name": "Luukin ulkoilualue / Peltolatu 3,6 km",
+      "municipality": "espoo"
+    },
+    {
+      "id": "50802",
+      "name": "Luukki - Kalajärvi - Niipperi (3,5km/p/ei valaistu)",
+      "municipality": "espoo"
     },
     {
       "id": "51088",
@@ -401,6 +591,11 @@
       "id": "51026",
       "name": "Matarin ympyrähiihtolatu 2,9km",
       "municipality": "vantaa"
+    },
+    {
+      "id": "54076",
+      "name": "Matinkylän kuntorata (1km/p/valaistu)",
+      "municipality": "espoo"
     },
     {
       "id": "53979",
@@ -481,6 +676,46 @@
       "id": "59809",
       "name": "Nissaksen hiihtolatu 1,3km",
       "municipality": "vantaa"
+    },
+    {
+      "id": "53587",
+      "name": "Oittaa - Pirttimäki (5km/p/ei valaistu)",
+      "municipality": "espoo"
+    },
+    {
+      "id": "74149",
+      "name": "Oittaa-Bemböle-Pitkäniitty (4km/p+v/valaistu)",
+      "municipality": "espoo"
+    },
+    {
+      "id": "50810",
+      "name": "Oittaa-Högnäs (2,8km/p/v valaistu)",
+      "municipality": "espoo"
+    },
+    {
+      "id": "81088",
+      "name": "Oittaan ensilumenlatu 750m",
+      "municipality": "espoo"
+    },
+    {
+      "id": "54322",
+      "name": "Oittaan kuntorata (2,8km/p+v/valaistu)",
+      "municipality": "espoo"
+    },
+    {
+      "id": "54333",
+      "name": "Oittaan kuntorata (4,6km/p+v/valaistu)",
+      "municipality": "espoo"
+    },
+    {
+      "id": "53578",
+      "name": "Olarin kuntorata (1,6km/p+v/valaistu)",
+      "municipality": "espoo"
+    },
+    {
+      "id": "76619",
+      "name": "OTANIEMEN Urheilukenttä 400m (P+V)",
+      "municipality": "espoo"
     },
     {
       "id": "54429",
@@ -583,6 +818,21 @@
       "municipality": "helsinki"
     },
     {
+      "id": "63735",
+      "name": "Pirttimäen ladut (3km,5km,8km/ei valaistu) PERINTEINEN",
+      "municipality": "espoo"
+    },
+    {
+      "id": "63790",
+      "name": "Pirttimäki-Luukki (6km/p/ei valaistusta)",
+      "municipality": "espoo"
+    },
+    {
+      "id": "63777",
+      "name": "Pirttimäki-Röylä-Niipperi (6,5km/p/ei valaistu)",
+      "municipality": "espoo"
+    },
+    {
       "id": "51032",
       "name": "Pitäjän kirkko-Koivuhaka yhdyshiihtolatu 4.1km",
       "municipality": "vantaa"
@@ -601,6 +851,26 @@
       "id": "54422",
       "name": "Pukinmäen peltolatu 2,4 km",
       "municipality": "helsinki"
+    },
+    {
+      "id": "67908",
+      "name": "Puolarmaari (1,4km/p+v/osittain valaistu)",
+      "municipality": "espoo"
+    },
+    {
+      "id": "54351",
+      "name": "Puolarmaari- Olari (4km/p+v/valaistu)",
+      "municipality": "espoo"
+    },
+    {
+      "id": "56546",
+      "name": "Puolarmaari-Latokaski (1,5km/p+v/valaistu)",
+      "municipality": "espoo"
+    },
+    {
+      "id": "63729",
+      "name": "Puolarmaari-Suomenoja (1,8km/p+v/valaistu)",
+      "municipality": "espoo"
     },
     {
       "id": "51006",
@@ -628,9 +898,34 @@
       "municipality": "vantaa"
     },
     {
+      "id": "54070",
+      "name": "Rastaala - Leppävaara - pellot (4km/p+v/osittain valaistu)",
+      "municipality": "espoo"
+    },
+    {
+      "id": "71641",
+      "name": "Riimukallio (1km/p+v/valaistu)",
+      "municipality": "espoo"
+    },
+    {
+      "id": "63745",
+      "name": "Ringside Golf Latu (3,0km/p+v/ei valaistu)",
+      "municipality": "espoo"
+    },
+    {
       "id": "53994",
       "name": "Salmen ulkoilualue / Latu 6,4 km",
       "municipality": "helsinki"
+    },
+    {
+      "id": "54316",
+      "name": "Siikajärven kuntorata (1,5km/p+v/valaistu)",
+      "municipality": "espoo"
+    },
+    {
+      "id": "50794",
+      "name": "Silkkiniityn latu (2km/p+v/ei valaistu)",
+      "municipality": "espoo"
     },
     {
       "id": "54411",
@@ -683,6 +978,16 @@
       "municipality": "vantaa"
     },
     {
+      "id": "63736",
+      "name": "Solvalla-Sulalampi (5km/p/ei valaistu)",
+      "municipality": "espoo"
+    },
+    {
+      "id": "54310",
+      "name": "Solvallan urheiluopiston latu (3km/p+v/valaistu",
+      "municipality": "espoo"
+    },
+    {
       "id": "56076",
       "name": "Tali-Haaga-Pirkkola latu",
       "municipality": "helsinki"
@@ -691,6 +996,16 @@
       "id": "73456",
       "name": "Talin peltolatu",
       "municipality": "helsinki"
+    },
+    {
+      "id": "54320",
+      "name": "Tapiola - Turunväylä (5km/p+v/valaistu)",
+      "municipality": "espoo"
+    },
+    {
+      "id": "50831",
+      "name": "Tapiola golfin latu (3,5km/p+v/ei valaistu)",
+      "municipality": "espoo"
     },
     {
       "id": "54421",
@@ -703,9 +1018,19 @@
       "municipality": "vantaa"
     },
     {
+      "id": "63761",
+      "name": "Tontunmäen latu (2,5km/p+v/osittain valaistu)",
+      "municipality": "espoo"
+    },
+    {
       "id": "54423",
       "name": "Tuomarinkylän peltolatu 2,2 km",
       "municipality": "helsinki"
+    },
+    {
+      "id": "56544",
+      "name": "Turunväylä-Säteri (1,6km/p+v/valaistu)",
+      "municipality": "espoo"
     },
     {
       "id": "50997",

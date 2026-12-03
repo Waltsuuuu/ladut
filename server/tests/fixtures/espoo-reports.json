@@ -1,0 +1,46 @@
+{
+  "count": 1,
+  "next": null,
+  "results": [
+    {
+      "id": 81088,
+      "name": {
+        "fi": "Oittaan ensilumenlatu 750m",
+        "sv": "Oittans konstsnöspår 750m"
+      },
+      "municipality": "espoo",
+      "observations": [
+        {
+          "unit": 81088,
+          "id": 4125806,
+          "property": "ski_trail_condition",
+          "time": "2026-12-03T07:39:40.436271+0200",
+          "expiration_time": null,
+          "name": {
+            "fi": "Hyvä",
+            "sv": "Bra",
+            "en": "Good condition"
+          },
+          "quality": "good",
+          "value": "good",
+          "primary": true
+        },
+        {
+          "unit": 81088,
+          "id": 4125805,
+          "property": "ski_trail_maintenance",
+          "time": "2026-12-03T07:39:40.436271+0200",
+          "expiration_time": null,
+          "name": {
+            "fi": "Kunnostettu",
+            "sv": "Iståndsatt",
+            "en": "Maintained"
+          },
+          "quality": "unknown",
+          "value": "maintenance_finished",
+          "primary": false
+        }
+      ]
+    }
+  ]
+}

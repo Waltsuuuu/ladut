@@ -124,3 +124,18 @@ test('search tolerates accents, case, whitespace and combined city/name words', 
   assert.equal(matchesSearch(trail, ''), true);
   assert.equal(matchesSearch(trail, 'Vantaa'), false);
 });
+
+test('Espoo trails are searchable and restore alongside existing favourites', () => {
+  const espoo = {
+    id: '81088',
+    name: 'Oittaan ensilumenlatu 750m',
+    municipality: 'espoo' as const,
+  };
+  assert.equal(matchesSearch(espoo, 'espoo oittaa'), true);
+  assert.equal(matchesSearch(espoo, 'vantaa'), false);
+  const initial = addTrail(addTrail(emptyPreferences(), '1'), espoo.id);
+  assert.deepEqual(
+    parsePreferences(JSON.stringify(initial), new Set(['1', espoo.id])),
+    initial,
+  );
+});

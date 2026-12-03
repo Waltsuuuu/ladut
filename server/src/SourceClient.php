@@ -8,7 +8,7 @@ use RuntimeException;
 
 final class SourceClient
 {
-    public const URL = 'https://api.hel.fi/servicemap/v2/unit/?service=191&municipality=helsinki,vantaa&only=id,name,municipality&include=observations&page_size=1000';
+    public const URL = 'https://api.hel.fi/servicemap/v2/unit/?service=191&municipality=helsinki,vantaa,espoo&only=id,name,municipality&include=observations&page_size=1000';
 
     public function fetch(): array
     {

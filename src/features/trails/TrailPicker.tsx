@@ -65,9 +65,10 @@ export function TrailPicker({ selectedIds, onAdd, onClose }: Props) {
           value={city}
           onChange={(event) => setCity(event.target.value)}
         >
-          <option value="all">Helsinki ja Vantaa</option>
+          <option value="all">Kaikki kaupungit</option>
           <option value="helsinki">Helsinki</option>
           <option value="vantaa">Vantaa</option>
+          <option value="espoo">Espoo</option>
         </select>
         <p className="meta" role="status">
           {results.length === 1 ? '1 latu' : `${results.length} latua`}
