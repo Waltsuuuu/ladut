@@ -1,7 +1,7 @@
 export function Icon({
   name,
 }: {
-  name: 'settings' | 'close' | 'plus' | 'refresh';
+  name: 'settings' | 'close' | 'plus' | 'refresh' | 'map' | 'pin';
 }) {
   return (
     <svg
@@ -22,6 +22,18 @@ export function Icon({
         </>
       )}
       {name === 'close' && <path d="m6 6 12 12M6 18 18 6" />}
+      {name === 'pin' && (
+        <>
+          <path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z" />
+          <circle cx="12" cy="10" r="2.5" />
+        </>
+      )}
+      {name === 'map' && (
+        <>
+          <path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2Z" />
+          <path d="M9 3v16M15 5v16" />
+        </>
+      )}
       {name === 'plus' && <path d="M12 5v14M5 12h14" />}
       {name === 'refresh' && (
         <>

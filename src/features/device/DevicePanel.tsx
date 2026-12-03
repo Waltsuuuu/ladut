@@ -162,6 +162,11 @@ export function DevicePanel({
               </button>
             </div>
           )}
+          <p className="meta">
+            {device.changeDelivery
+              ? 'Muutosilmoitukset käytössä klo 07–22 Suomen aikaa.'
+              : 'Muutosilmoitusten ajastin ei juuri nyt vastaa.'}
+          </p>
           {!device.scheduledDelivery && (
             <p className="report-warning-text">
               Aamukoosteen ajastin ei juuri nyt vastaa.

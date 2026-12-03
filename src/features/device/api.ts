@@ -16,6 +16,7 @@ export type DeviceStatus =
       publicKey: string;
       subscribed: boolean;
       scheduledDelivery: boolean;
+      changeDelivery: boolean;
       morningSummary: MorningSummary | null;
     };
 
@@ -92,6 +93,7 @@ export function parseDeviceStatus(value: unknown): DeviceStatus {
     subscribed: value.subscribed,
     scheduledDelivery:
       'scheduledDelivery' in value && value.scheduledDelivery === true,
+    changeDelivery: 'changeDelivery' in value && value.changeDelivery === true,
     morningSummary: parseMorningSummary(
       'morningSummary' in value ? value.morningSummary : null,
     ),

@@ -48,7 +48,7 @@ final class MorningSummary
             if ($maintenance !== null) {
                 $detail .= ' · viimeisin huoltotieto ' . self::local(new DateTimeImmutable($maintenance['reportedAt']))->format('j.n.Y H:i');
             }
-            $rows[] = ['trailId' => $id, 'name' => $catalogue[$id]['name'], 'condition' => $label, 'detail' => $detail];
+            $rows[] = ['trailId' => $id, 'name' => $catalogue[$id]['name'], 'condition' => $label, 'detail' => $detail, 'reportKeys' => ['condition' => $condition ? TrailChanges::fingerprint($condition) : null, 'maintenance' => $maintenance ? TrailChanges::fingerprint($maintenance) : null]];
         }
         return [
             'date' => self::local($now)->format('Y-m-d'),

@@ -21,13 +21,16 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test:auth": "php server/tests/google-login.php",
-    "test:morning": "php server/tests/morning.php"
+    "test:morning": "php server/tests/morning.php",
+    "test:changes": "php server/tests/changes.php"
   },
   "dependencies": {
+    "leaflet": "^1.9.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@types/leaflet": "^1.9.23",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",

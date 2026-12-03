@@ -15,5 +15,6 @@ return [
         'clientSecret' => 'YOUR_CLIENT_SECRET',
     ],
     'morningDeliveryEnabled' => false, // Enable only after migration 003 and cron setup.
+    'changeDeliveryEnabled' => false, // Enable after migration 004; uses the same cron job.
     'vapidSubject' => 'https://ladut.wheino.com',
 ];

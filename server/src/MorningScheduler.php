@@ -14,8 +14,9 @@ final class MorningScheduler
     {
     }
 
-    public function run(DateTimeImmutable $now): array
+    public function run(DateTimeImmutable $now, ?float $deadline = null): array
     {
+        $deadline ??= microtime(true) + 40;
         $at = $now->getTimestamp();
         $date = MorningSummary::local($now)->format('Y-m-d');
         $known = array_fill_keys(array_keys($this->catalogue), true);
@@ -30,7 +31,7 @@ final class MorningScheduler
         $snapshot = null; $loaded = false;
         // Bound runtime below the next one-minute cron tick; remaining jobs wait safely.
         $started = microtime(true);
-        for ($processed = 0; $processed < 100 && microtime(true) - $started < 40; ++$processed) {
+        for ($processed = 0; $processed < 100 && microtime(true) < $deadline; ++$processed) {
             $job = $this->store->claim($date, $at);
             if ($job === null) break;
             try {

@@ -20,7 +20,7 @@ In Safari, open Ladut and choose **Share → Add to Home Screen**. Open the inst
 
 The morning notification is sent once a day after your selected time, in Finnish local time. It includes your selected trails even when conditions have not changed. Changing the time after today’s notification has been sent does not send another one that day.
 
-Automatic alerts for condition changes, closures and new grooming reports are not available yet.
+Each trail also has switches for new grooming reports and condition changes. Change alerts run from 07:00–22:00 Finnish time; overnight changes wait until morning. A report already covered by your morning notification does not send a duplicate change alert.
 
 ### Reading trail reports
 
@@ -75,6 +75,7 @@ npm run test:php
 npm run test:devices
 npm run test:auth
 npm run test:morning
+npm run test:changes
 npm run format:check
 ```
 
@@ -106,6 +107,7 @@ This creates a ZIP under `output/` containing the built frontend and PHP backend
 - [Architecture and report freshness](docs/architecture.md)
 - [Google sign-in and device notifications](docs/notifications-setup.md)
 - [Morning delivery and scheduling](docs/morning-notifications.md)
+- [Grooming and condition-change alerts](docs/change-notifications.md)
 - [Deployment](docs/deployment.md)
 - [Roadmap](docs/roadmap.md)
 - [Visual assets](docs/visual-assets.md)

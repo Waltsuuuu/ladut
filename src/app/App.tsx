@@ -14,6 +14,7 @@ import {
 } from '../features/trails/model';
 import type { SavedTrail } from '../features/trails/model';
 import { TrailCard } from '../features/trails/TrailCard';
+import { RemovalNotice } from '../features/trails/RemovalNotice';
 import { TrailPicker } from '../features/trails/TrailPicker';
 import { useDevicePreferences } from '../features/device/useDevicePreferences';
 import { DevicePanel } from '../features/device/DevicePanel';
@@ -187,24 +188,16 @@ export function App() {
               </p>
             )}
             {removed && (
-              <div className="undo-notice" role="status">
-                <span>
-                  {trailById.get(removed.trail.trailId)?.name} poistettu.
-                </span>
-                <button
-                  type="button"
-                  className="button button-quiet"
-                  onClick={() => {
-                    save(
-                      restoreTrail(preferences, removed.trail, removed.index),
-                    );
-                    setRemoved(null);
-                    setMessage('Latu palautettu.');
-                  }}
-                >
-                  Kumoa
-                </button>
-              </div>
+              <RemovalNotice
+                key={removed.trail.trailId}
+                name={trailById.get(removed.trail.trailId)?.name ?? 'Latu'}
+                onDismiss={() => setRemoved(null)}
+                onUndo={() => {
+                  save(restoreTrail(preferences, removed.trail, removed.index));
+                  setRemoved(null);
+                  setMessage('Latu palautettu.');
+                }}
+              />
             )}
             {preferences.trails.length === 0 ? (
               <div className="empty-state">

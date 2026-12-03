@@ -15,6 +15,7 @@ final class DeviceApi
         private string $publicKey,
         private Closure $sendPush,
         private bool $scheduledDelivery = false,
+        private bool $changeDelivery = false,
     ) {
     }
 
@@ -96,6 +97,7 @@ final class DeviceApi
             'publicKey' => $this->publicKey,
             'subscribed' => $device['subscription'] !== null,
             'scheduledDelivery' => $this->scheduledDelivery,
+            'changeDelivery' => $this->changeDelivery,
             'morningSummary' => $this->store->latestMorning($device['account_id']),
         ];
     }

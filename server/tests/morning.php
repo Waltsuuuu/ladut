@@ -163,8 +163,8 @@ test('private CLI lock prevents overlapping jobs and health reflects recent succ
     foreach(['bootstrap.php','src','vendor','catalogue.json'] as $name) symlink(dirname(__DIR__).'/'.$name,$directory.'/'.$name);
     mkdir($directory.'/bin',0700); copy(dirname(__DIR__).'/bin/schedule.php',$directory.'/bin/schedule.php');
     $pdo=new PDO('sqlite:'.$directory.'/app.sqlite');
-    foreach(['001_devices.sql','002_google_accounts.sql','003_morning_delivery.sql'] as $name) $pdo->exec(str_replace(' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4','',file_get_contents(dirname(__DIR__).'/migrations/'.$name)));
-    $config=['origin'=>'https://example.test','database'=>['dsn'=>'sqlite:'.$directory.'/app.sqlite'],'morningDeliveryEnabled'=>true];
+    foreach(['001_devices.sql','002_google_accounts.sql','003_morning_delivery.sql','004_change_alerts.sql'] as $name) $pdo->exec(str_replace(' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4','',file_get_contents(dirname(__DIR__).'/migrations/'.$name)));
+    $config=['origin'=>'https://example.test','database'=>['dsn'=>'sqlite:'.$directory.'/app.sqlite'],'morningDeliveryEnabled'=>true,'changeDeliveryEnabled'=>true];
     file_put_contents($directory.'/config.local.php','<?php return '.var_export($config,true).';');
     file_put_contents($directory.'/storage/vapid.json',json_encode($keys));
     $run=function() use($directory): array {
@@ -179,6 +179,8 @@ test('private CLI lock prevents overlapping jobs and health reflects recent succ
         flock($lock,LOCK_UN); fclose($lock);
         [$code,$out,$error]=$run(); check($code===0 && $error==='' && json_decode($out,true)['sent']===0);
         check(AntinLadut\DeviceRuntime::schedulerActive($directory,$config));
+        check(AntinLadut\DeviceRuntime::schedulerActive($directory,$config,'changes'));
+        check(isset(json_decode($out,true)['changes']['seeded']));
         check(!AntinLadut\DeviceRuntime::schedulerActive($directory,[...$config,'morningDeliveryEnabled'=>false]));
         file_put_contents($directory.'/storage/scheduler-status.json',json_encode(['lastRunAt'=>time()-601]));
         check(!AntinLadut\DeviceRuntime::schedulerActive($directory,$config));

@@ -1,0 +1,30 @@
+# Grooming and condition-change notifications
+
+Change alerts run in the same private Hostinger cron job as the morning summary. Migration `004_change_alerts.sql` and the private `changeDeliveryEnabled` flag enable the worker. The frontend has independent **Uusi huoltotieto** and **Kunto muuttuu** switches under each trail’s gear. The master switch pauses all notifications for that trail.
+
+## Behaviour
+
+- The first successful scan establishes each subscribed phone’s baseline without sending historical reports. New subscriptions, newly enabled kinds and re-added trails also start with a baseline.
+- A new condition value or quality triggers an alert. A newer timestamp with the same condition does not. New maintenance timestamps trigger an alert even when the maintenance value remains the same. Source labels and timestamps are preserved; grooming is never inferred from condition.
+- Only fresh, non-fallback source data is used for detection. Reports older than 48 hours, explicitly expired or over five minutes in the future do not trigger alerts. Older source observations do not roll the baseline backwards. Source failures leave the last baseline intact.
+- Delivery hours are **07:00–22:00 Europe/Helsinki**. Overnight updates wait for 07:00. Newer pending reports supersede older ones for the same trail and kind. Condition and maintenance events ready together are combined into one notification per phone/trail.
+- The morning worker runs first. Morning summaries record exact source fingerprints. A change already covered by that phone’s successful morning summary does not produce a second alert. Other phones have independent delivery state.
+- A durable outbox and unique phone/trail/kind/fingerprint key suppress repeat sends. Pending jobs retry up to five times with 1, 5, 15 and 60 minute delays. Retries respect quiet hours. A 120-second lease recovers interrupted work; a shared private file lock prevents cron overlap.
+- Phone session, subscription, trail membership and per-kind opt-out are checked again before sending. Expired push endpoints are removed only if they have not been replaced. Pending jobs expire after 24 hours; history is retained for 31 days.
+- A pending alert requires the current source report to still agree with its event. Source outages defer pending alerts without consuming a push attempt. Removed or superseded reports are cancelled.
+- Push-provider acceptance is recorded as sent, not proof of display on iPhone. A crash after provider acceptance can cause a retry; stable notification tags reduce duplicate display but cannot guarantee exactly-once presentation. Push TTL is capped at an hour, the job expiry, and 22:00 Finnish time.
+
+The CLI shares a 45-second work budget between morning and change delivery. Source polling shares the existing five-minute report cache. The worker does not need a browser, public send endpoint, Node server or VPS. This is designed for modest shared-hosting traffic; throughput at large scale has not been measured.
+
+## Activation
+
+1. Save a private database backup.
+2. Apply migration 004 once, after 001–003.
+3. Deploy updated `src/`, `bootstrap.php`, `bin/schedule.php` and the frontend. Preserve private credentials, VAPID keys and runtime data.
+4. Add `'changeDeliveryEnabled' => true` to private `config.local.php`. The existing one-minute cron command remains unchanged. Morning and change delivery can be enabled independently.
+5. Verify the cron heartbeat includes `counts.changes`. The signed-in device API reports `changeDelivery: true` only while the enabled change worker has a recent successful heartbeat.
+6. Confirm the first pass seeds baselines without sending old reports. A real city report change is needed for an end-to-end live change-alert check; never fabricate a live condition change to force one.
+
+## Tests
+
+`npm run test:changes` exercises baseline seeding, exact changes, grooming timestamps, combined alerts, opt-outs, repeat suppression, shared-account phones, source failures/fallback, report freshness, out-of-order data, quiet hours/DST, morning suppression, retries, expired subscriptions and lease recovery. CI repeats these scenarios on isolated MySQL. The morning suite also runs the actual private CLI with both workers enabled in a temporary SQLite installation.

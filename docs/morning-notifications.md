@@ -23,7 +23,7 @@ The shared report cache/source is fetched only when there is pending eligible wo
 
 The app name is **Ladut** and the morning push title is **Ladut · Päivän latutilanne**. The push body shows up to four selected trails, fitting complete preview rows within a byte budget. An accurate +N footer counts every omitted trail, including rows omitted for length. iOS may further collapse or truncate its lock-screen display. The entire summary is stored privately in the delivery row and retained in the delivery API. The minimal UI redesign removes the duplicate **Viimeisin aamukooste** view; current conditions are shown in the home cards. Stored summaries are retained for 31 days. Session/device and account IDs scope all reads. Cron output and health metadata contain counters/times only, never email addresses, subscriptions, SQL errors or secrets.
 
-Condition/maintenance change alerts remain unimplemented; their saved switches do not yet trigger unattended change notifications.
+Condition and maintenance alerts use the separate worker described in [change notifications](change-notifications.md). The morning summary stores source fingerprints so a covered report can be suppressed by that worker.
 
 ## Hostinger activation
 

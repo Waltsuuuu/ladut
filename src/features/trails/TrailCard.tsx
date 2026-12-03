@@ -1,10 +1,14 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { Dialog } from '../../app/Dialog';
 import { Icon } from '../../app/Icon';
 import { cityName } from './catalogue';
 import type { SavedTrail, Trail, TrailNotifications } from './model';
 import { TrailCondition } from './TrailCondition';
 import type { TrailReport } from './reports';
+
+const TrailMap = lazy(() =>
+  import('./TrailMap').then((module) => ({ default: module.TrailMap })),
+);
 
 interface Props {
   trail: Trail;
@@ -28,11 +32,15 @@ export function TrailCard({
   refreshFailed,
 }: Props) {
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [mapOpen, setMapOpen] = useState(false);
   const n = saved.notifications;
   return (
     <article className="trail-card" aria-labelledby={`trail-${trail.id}`}>
       <div className="trail-card-header">
-        <p className="eyebrow">{cityName(trail.municipality)}</p>
+        <p className="eyebrow">
+          <Icon name="pin" />
+          {cityName(trail.municipality)}
+        </p>
         <button
           type="button"
           className="button icon-button button-quiet"
@@ -44,12 +52,29 @@ export function TrailCard({
       </div>
       <h2 id={`trail-${trail.id}`}>{trail.name}</h2>
       <TrailCondition
-        trailId={trail.id}
+        onMap={() => setMapOpen(true)}
         report={report}
         loading={loading}
         hasSnapshot={hasSnapshot}
         refreshFailed={refreshFailed}
       />
+      {mapOpen && (
+        <Dialog
+          title="Kartta"
+          closeLabel="Sulje kartta"
+          onClose={() => setMapOpen(false)}
+        >
+          <Suspense
+            fallback={
+              <p className="meta" role="status">
+                Avataan karttaa…
+              </p>
+            }
+          >
+            <TrailMap trail={trail} />
+          </Suspense>
+        </Dialog>
+      )}
       {settingsOpen && (
         <Dialog title="Ladun asetukset" onClose={() => setSettingsOpen(false)}>
           <p className="settings-trail-name">{trail.name}</p>
@@ -82,10 +107,30 @@ export function TrailCard({
                   }
                 />
               </label>
+              <label className="toggle-row">
+                <span>Uusi huoltotieto</span>
+                <input
+                  type="checkbox"
+                  role="switch"
+                  checked={n.maintenance}
+                  onChange={(event) =>
+                    onChange({ maintenance: event.target.checked })
+                  }
+                />
+              </label>
+              <label className="toggle-row">
+                <span>Kunto muuttuu</span>
+                <input
+                  type="checkbox"
+                  role="switch"
+                  checked={n.condition}
+                  onChange={(event) =>
+                    onChange({ condition: event.target.checked })
+                  }
+                />
+              </label>
             </fieldset>
-            <p className="meta">
-              Huolto- ja kuntomuutosten ilmoitukset tulossa.
-            </p>
+            <p className="meta">Muutosilmoitukset klo 07–22 Suomen aikaa.</p>
           </section>
           <button
             type="button"

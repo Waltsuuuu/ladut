@@ -1,8 +1,9 @@
 import { formatReportAge, formatReportTime, reportAge } from './reports';
 import type { TrailReport } from './reports';
+import { Icon } from '../../app/Icon';
 
 interface Props {
-  trailId: string;
+  onMap: () => void;
   report: TrailReport | undefined;
   loading: boolean;
   hasSnapshot: boolean;
@@ -10,7 +11,7 @@ interface Props {
 }
 
 export function TrailCondition({
-  trailId,
+  onMap,
   report,
   loading,
   hasSnapshot,
@@ -84,15 +85,10 @@ export function TrailCondition({
           </p>
         </details>
       )}
-      <a
-        className="source-link"
-        href={`https://servicemap.hel.fi/fi/unit/${trailId}`}
-        target="_blank"
-        rel="noreferrer"
-      >
-        Palvelukartta
-        <span className="sr-only"> (avautuu uuteen välilehteen)</span>
-      </a>
+      <button type="button" className="button map-button" onClick={onMap}>
+        <Icon name="map" />
+        Kartta
+      </button>
     </div>
   );
 }

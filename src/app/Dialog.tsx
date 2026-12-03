@@ -6,10 +6,12 @@ export function Dialog({
   title,
   onClose,
   children,
+  closeLabel = 'Sulje asetukset',
 }: {
   title: string;
   onClose: () => void;
   children: ReactNode;
+  closeLabel?: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -39,7 +41,7 @@ export function Dialog({
         <button
           type="button"
           className="button icon-button button-quiet"
-          aria-label="Sulje asetukset"
+          aria-label={closeLabel}
           onClick={() => ref.current?.close()}
           autoFocus
         >

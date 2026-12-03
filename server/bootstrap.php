@@ -15,3 +15,6 @@ require_once __DIR__ . '/src/AuthRuntime.php';
 require_once __DIR__ . '/src/MorningSummary.php';
 require_once __DIR__ . '/src/MorningStore.php';
 require_once __DIR__ . '/src/MorningScheduler.php';
+require_once __DIR__ . '/src/TrailChanges.php';
+require_once __DIR__ . '/src/ChangeStore.php';
+require_once __DIR__ . '/src/ChangeScheduler.php';
