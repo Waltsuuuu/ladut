@@ -28,3 +28,9 @@ The CLI shares a 45-second work budget between morning and change delivery. Sour
 ## Tests
 
 `npm run test:changes` exercises baseline seeding, exact changes, grooming timestamps, combined alerts, opt-outs, repeat suppression, shared-account phones, source failures/fallback, report freshness, out-of-order data, quiet hours/DST, morning suppression, retries, expired subscriptions and lease recovery. CI repeats these scenarios on isolated MySQL. The morning suite also runs the actual private CLI with both workers enabled in a temporary SQLite installation.
+
+## Production verification
+
+Deployed on 3 December 2026 after a private database backup and migration 004. The existing cron produced a successful heartbeat at 16:41 Helsinki time with `counts.changes` and no worker failures. The database contained six initial tracking baselines and no change deliveries, confirming that activation did not enqueue historical reports. The deployed frontend assets matched the local build, the public trail API returned 154 reports, and private configuration and heartbeat paths returned 404 over the public website. The runtime config was restricted to mode 600.
+
+The first naturally occurring source change has not yet been verified end to end on iPhone. Earlier test pushes and morning summaries were confirmed on the device; they do not establish that a real change-triggered notification has been displayed.
