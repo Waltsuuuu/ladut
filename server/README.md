@@ -61,4 +61,6 @@ Copy `config.example.php` to ignored `config.local.php` outside the public web r
 
 Hostinger cron invokes private `bin/schedule.php` every minute. The shared lock and work budget cover both morning and change workers. Enable the corresponding private flags only after migrations and cron are installed. Runtime health is written to private `storage/scheduler-status.json`. See [morning summaries](../docs/morning-notifications.md) and [change alerts](../docs/change-notifications.md) for retries, quiet hours, deduplication and verification.
 
+The Espoo/quiet-hours interface update requires no additional migration. Preserve the existing database, private config, `storage/` and VAPID keys. Quiet-hour start/end are optional fields in the existing account preference JSON and default to 22:00–07:00 for older records. See the [deployment guide](../docs/deployment.md#espoo-and-interface-update-prepared-4-december-2026) for the incremental upgrade procedure.
+
 Run `npm run check:php`, `npm run test:php`, `npm run test:auth`, `npm run test:devices`, `npm run test:morning` and `npm run test:changes`. Scheduler/device suites use SQLite locally and isolated MySQL in CI. The test scripts reject databases outside their explicit test configuration. Never run them against production.

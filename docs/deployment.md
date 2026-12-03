@@ -44,6 +44,16 @@ For a manual layout, copy PHP source, bootstrap, dependencies, catalogue, migrat
 
 Browser preference keys, authentication cookie names, existing environment-variable names and the packaged backend directory retain stable compatibility identifiers. Changing those requires a separate migration; publishing or renaming the GitHub repository does not require changing them.
 
+## Espoo and interface update (prepared 4 December 2026)
+
+This upgrade adds Espoo coverage, configurable quiet hours, the mobile background fix, a dismissible notification reminder, and aligned condition/grooming cards. It requires no database migration. Existing accounts, saved trail choices, device sessions, subscriptions, notification history and VAPID keys must be preserved. Missing quiet-hour fields use the previous 22:00–07:00 default until the user saves different hours.
+
+The reviewed incremental archive contains only the built frontend, the five changed PHP classes (`SourceClient`, `DeviceInput`, `TrailChanges`, `ChangeStore`, `ChangeScheduler`) and the updated catalogue. It excludes configuration, storage, vendor dependencies and SQL files. Stage it privately, take fresh database/code backups, then copy these files into the existing installation. Deploy `ChangeScheduler` after its supporting classes; prevent a cron run from seeing a partial backend update. Upload frontend assets before replacing `index.html` and retain older hashed assets for already-open clients.
+
+Existing home-screen installations keep the same manifest ID, URL, scope, cookie name, service worker URL and push keys. The service worker has no fetch handler or page cache. Users should close and reopen an already-open app to load the new version; removing and reinstalling it is unnecessary.
+
+Deployment verification for this release is pending. Record the observed database checks, backup location, code release and cron/API results here after deployment; do not infer success from a prepared ZIP.
+
 ## Verification
 
 - Confirm the live HTML/JS/CSS match the built release and the artwork loads.
