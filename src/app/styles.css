@@ -633,6 +633,37 @@ fieldset:disabled {
   color: #a0382b;
   width: 100%;
 }
+.notification-notice {
+  position: relative;
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.9rem;
+}
+.notification-notice::before {
+  content: '';
+  position: absolute;
+  top: -0.45rem;
+  right: 0.9rem;
+  width: 0.8rem;
+  height: 0.8rem;
+  transform: rotate(45deg);
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  border-left: 1px solid var(--border);
+}
+.notification-notice h2 {
+  font-size: 1rem;
+}
+.notification-notice p {
+  margin-top: 0.5rem;
+  font-size: 0.9375rem;
+}
+.notification-notice .button {
+  margin-top: 0.85rem;
+}
 .device-panel {
   padding-bottom: 1.25rem;
   margin-bottom: 0.5rem;

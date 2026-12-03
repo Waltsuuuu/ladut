@@ -11,6 +11,20 @@ export function pushSupport(): 'supported' | 'install' | 'unsupported' {
     : 'unsupported';
 }
 
+// Server subscription, browser permission and the local subscription must all agree.
+export async function notificationsEnabled(
+  subscribed: boolean,
+): Promise<boolean> {
+  if (
+    !subscribed ||
+    pushSupport() !== 'supported' ||
+    Notification.permission !== 'granted'
+  )
+    return false;
+  const registration = await navigator.serviceWorker.getRegistration('/');
+  return Boolean(await registration?.pushManager.getSubscription());
+}
+
 export function decodePublicKey(value: string): Uint8Array<ArrayBuffer> {
   const padded =
     value.replace(/-/g, '+').replace(/_/g, '/') +

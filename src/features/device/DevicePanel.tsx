@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import type { DeviceStatus } from './api';
 import { deviceRequest } from './api';
 import { decodePublicKey, pushRegistration, pushSupport } from './push';
@@ -9,6 +9,8 @@ interface Props {
   error: string | null;
   signOut: () => Promise<void>;
   retrySync: () => void;
+  notificationsEnabled: boolean | null;
+  onSubscriptionChange: (subscribed: boolean) => void;
 }
 
 export function DevicePanel({
@@ -17,30 +19,12 @@ export function DevicePanel({
   error,
   signOut,
   retrySync,
+  notificationsEnabled: enabled,
+  onSubscriptionChange,
 }: Props) {
   const [busy, setBusy] = useState(false);
-  const [enabled, setEnabled] = useState(false);
   const [notice, setNotice] = useState('');
   const support = pushSupport();
-  useEffect(() => {
-    let cancelled = false;
-    setEnabled(false);
-    if (device?.signedIn && device.subscribed && support === 'supported') {
-      void navigator.serviceWorker
-        .getRegistration('/')
-        .then((registration) => registration?.pushManager.getSubscription())
-        .then((subscription) => {
-          if (!cancelled)
-            setEnabled(
-              Boolean(subscription) && Notification.permission === 'granted',
-            );
-        })
-        .catch(() => {});
-    }
-    return () => {
-      cancelled = true;
-    };
-  }, [device, support]);
 
   async function enable() {
     if (!device?.signedIn || support !== 'supported') return;
@@ -63,7 +47,7 @@ export function DevicePanel({
       await deviceRequest('push', 'POST', {
         subscription: subscription.toJSON(),
       });
-      setEnabled(true);
+      onSubscriptionChange(true);
       setNotice(
         'Ilmoitustilaus tallennettu. Lähetä seuraavaksi testi-ilmoitus.',
       );
@@ -83,7 +67,7 @@ export function DevicePanel({
     setNotice('');
     try {
       await deviceRequest('push', 'DELETE');
-      setEnabled(false);
+      onSubscriptionChange(false);
       const registration = await navigator.serviceWorker.getRegistration('/');
       const subscription = await registration?.pushManager.getSubscription();
       if (subscription) await subscription.unsubscribe();

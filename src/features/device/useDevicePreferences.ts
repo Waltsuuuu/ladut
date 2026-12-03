@@ -208,6 +208,13 @@ export function useDevicePreferences() {
     }
   }
 
+  function updateSubscription(subscribed: boolean) {
+    const current = deviceRef.current;
+    if (!current?.signedIn) return;
+    deviceRef.current = { ...current, subscribed };
+    setDevice(deviceRef.current);
+  }
+
   return {
     preferences: local.preferences,
     save,
@@ -218,6 +225,7 @@ export function useDevicePreferences() {
     signingIn,
     signIn,
     signOut,
+    updateSubscription,
     retrySync: () => {
       void flush.current();
     },
