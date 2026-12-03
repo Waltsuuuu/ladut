@@ -4,7 +4,7 @@ A personal ski trail app for Helsinki and Vantaa. Built for an iPhone user who w
 
 ## Status
 
-Trail management and live conditions are deployed. The earlier device/test-push backend is configured on Hostinger. Its replacement, Google sign-in with account-saved preferences and separate phone subscriptions, is implemented locally and awaiting Google OAuth setup and deployment. Real Google login and iPhone push delivery remain unverified. Automated morning/change delivery is still a later milestone.
+Trail management and live conditions are deployed. Google sign-in with account-saved preferences and separate phone subscriptions is deployed and configured. The live sign-in button reaches Google; the OAuth app is in testing mode with the owner's account enabled. Full iPhone login and push delivery remain unverified. Automated morning/change delivery is still a later milestone.
 
 ## Stack
 
@@ -81,7 +81,7 @@ Signed-out choices stay local. Google sign-in automatically creates a new accoun
 - Quiet hours, duplicate suppression, and clear stale/unavailable states.
 - iPhone home-screen installation and explicit notification permission.
 
-The app and earlier pairing/test-push backend are live at [ladut.wheino.com](https://ladut.wheino.com/). The Google account replacement is not deployed yet. `npm run package:hostinger` creates the reviewed upload ZIP, including vendor dependencies but excluding all credentials, VAPID keys and runtime data. See the deployment guide for its private/public layout.
+The Google account app is live at [ladut.wheino.com](https://ladut.wheino.com/), with Google access currently limited to registered test users. `npm run package:hostinger` creates the reviewed upload ZIP, including vendor dependencies but excluding all credentials, VAPID keys and runtime data. See the deployment guide for its private/public layout.
 
 ## Live reports
 

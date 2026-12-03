@@ -31,7 +31,7 @@ Keep each milestone small enough to review, verify, and commit separately.
 - Verified the live API and UI against Paloheinä, Hakunila and Petikko source reports, including current and last-season reports.
 - Database migrations remain part of the upcoming personal persistence/push milestone; public read-only reports do not need a database.
 
-## 5. Google accounts and device push — implemented locally, Google setup pending
+## 5. Google accounts and device push — deployed for owner testing
 
 - Replaced one-use pairing with Google authorization-code login, automatic account creation, shared account preferences, independent phone subscriptions and hashed-token cookies.
 - Added migration 002 and real-verifier RSA tests for invalid signatures, audience, nonce and expiration.
@@ -39,7 +39,8 @@ Keep each milestone small enough to review, verify, and commit separately.
 - Implemented install manifest, code-drawn app icons, push service worker and user-tap permission flow.
 - Implemented rate-limited test sending, denied-permission guidance and expired-subscription cleanup.
 - Notification clicks open the app on its own origin; automatic trail/summary deep links remain future work.
-- Existing Hostinger database and private push configuration are ready. Still required: Google OAuth client/consent setup, migration 002, new release deployment, real Google sign-in and observed iPhone push delivery. See [setup](notifications-setup.md).
+- Google OAuth client/consent setup, migration 002 and deployment are complete. The live login reaches Google's account chooser. Google remains External / Testing with the owner's account registered.
+- Still required: full iPhone Google sign-in, observed push delivery, and branding/privacy/publication before opening sign-in to everyone. See [setup](notifications-setup.md).
 
 ## 6. Daily summary and change alerts
 

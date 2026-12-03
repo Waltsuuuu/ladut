@@ -1,8 +1,10 @@
 # Hostinger deployment plan
 
-The app and private device/push backend are deployed at **https://ladut.wheino.com/** as of 2026-12-03. The production database schema and private configuration are installed. `/api/device.php` returns `ready: true`, trail reports return HTTP 200, and a private credential URL returns 404. The private backend directory has owner-only access (700); password and VAPID files have owner-only read/write access (600). Actual iPhone pairing and push delivery remain unverified. Automatic morning/change notifications are not implemented yet.
+The Google sign-in release is deployed at **https://ladut.wheino.com/** as of 2026-12-03. Migration 002 was applied after saving an ignored private SQL backup. The Google web client uses exactly `https://ladut.wheino.com/api/auth.php`; credentials are installed outside `public_html`. `/api/device.php` returns `ready: true, signedIn: false`; the app and trail reports return HTTP 200. Credential and private deployment-archive URLs return 404. The live sign-in button successfully reaches Google's account chooser for the registered website.
 
-The Google account replacement is implemented locally and is not included in the live deployment described above. Before deploying it, follow [Google setup](notifications-setup.md): create the OAuth client, apply migration 002 once, preserve all existing private runtime files, and install the new dependencies and auth callback. Code-based registration is removed in that release.
+Google Auth Platform is **External / Testing**, with the owner's account registered as the initial test user. Public access is not enabled. The registered app home page is `https://ladut.wheino.com/` and authorized domain is `wheino.com`. Complete the remaining branding/privacy configuration and public-release checks before publishing to everyone.
+
+The existing runtime storage, database password and stable VAPID keys were preserved during the update. The private backend directory retains owner-only access (700); the Google credential JSON and private PHP configuration were set to 600. Historical code-based registration is disabled by the deployed account release. Real Google callback completion in the iPhone Home Screen app and actual push delivery remain unverified. Automatic morning/change notifications are not implemented yet.
 
 ## Preflight
 

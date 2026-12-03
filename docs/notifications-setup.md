@@ -1,6 +1,6 @@
 # Google sign-in and notification setup
 
-The Google account release replaces one-use pairing codes. It is implemented locally but **not deployed or connected to a real Google OAuth client yet**. Production still runs the earlier device-pairing release. Actual Google sign-in inside the iPhone Home Screen app and real push delivery remain release checks. Automatic morning/change delivery is a later milestone.
+The Google account release replaces one-use pairing codes and is **deployed with its production OAuth client and migration 002 as of 2026-12-03**. The live login button reaches Google's account chooser. Google Auth Platform remains External / Testing with the owner's account as the first test user; it is not publicly open yet. Full Google callback completion inside the iPhone Home Screen app and real push delivery remain release checks. Automatic morning/change delivery is a later milestone.
 
 ## Account behaviour
 
@@ -41,6 +41,8 @@ Add to the existing private `config.local.php` alongside `origin`, `database` an
     'clientSecret' => 'YOUR_CLIENT_SECRET',
 ],
 ```
+
+The current private deployment reads the `web.client_id` and `web.client_secret` fields from ignored `storage/google-client.json` inside `config.local.php`; do not commit that download or include it in the generic release ZIP.
 
 Preserve the existing database password and stable `storage/vapid.json`. These remain outside `public_html`. `origin` must be exactly `https://ladut.wheino.com` without a trailing slash. The PHP worker needs private write access to `storage/oauth-sessions/`; the app creates it with mode 700 for short-lived OAuth state/nonce/PKCE and initial preference storage. PHP session cleanup removes expired files; the application rejects pending logins after ten minutes regardless of file cleanup. Password and private push-key files use mode 600, and the private backend directory uses 700 on the verified Hostinger PHP account.
 
