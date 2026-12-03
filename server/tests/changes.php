@@ -3,17 +3,17 @@
 declare(strict_types=1);
 require dirname(__DIR__) . '/bootstrap.php';
 require dirname(__DIR__) . '/vendor/autoload.php';
-use AntinLadut\{DeviceStore, MorningStore, MorningSummary, ChangeStore, ChangeScheduler, TrailChanges};
+use Ladut\{DeviceStore, MorningStore, MorningSummary, ChangeStore, ChangeScheduler, TrailChanges};
 use Minishlink\WebPush\VAPID;
 function check(bool $ok, string $message = 'Assertion failed'): void { if (!$ok) throw new RuntimeException($message); }
 $tests = 0;
 function test(string $name, Closure $run): void { global $tests; $run(); ++$tests; echo "PASS $name\n"; }
-$dsn = getenv('ANTIN_TEST_MYSQL_DSN') ?: 'sqlite::memory:';
-if ($dsn !== 'sqlite::memory:' && !preg_match('/(?:^|[;:])dbname=antin_ladut_test(?:;|$)/D', $dsn)) throw new RuntimeException('Refusing non-test database');
+$dsn = getenv('LADUT_TEST_MYSQL_DSN') ?: 'sqlite::memory:';
+if ($dsn !== 'sqlite::memory:' && !preg_match('/(?:^|[;:])dbname=ladut_test(?:;|$)/D', $dsn)) throw new RuntimeException('Refusing non-test database');
 $keys = VAPID::createVapidKeys();
 function fixture(): array {
     global $dsn, $keys;
-    $pdo = new PDO($dsn, getenv('ANTIN_TEST_MYSQL_USER') ?: null, getenv('ANTIN_TEST_MYSQL_PASSWORD') ?: null);
+    $pdo = new PDO($dsn, getenv('LADUT_TEST_MYSQL_USER') ?: null, getenv('LADUT_TEST_MYSQL_PASSWORD') ?: null);
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     foreach (['change_deliveries','trail_change_state','morning_deliveries','auth_limits','pairing_limits','pairing_codes','devices','accounts'] as $table) $pdo->exec("DROP TABLE IF EXISTS $table");
     foreach (['001_devices.sql','002_google_accounts.sql','003_morning_delivery.sql','004_change_alerts.sql'] as $file) {

@@ -1,6 +1,6 @@
 {
-  "name": "wheino/antin-ladut-backend",
-  "description": "Google account sign-in and private Web Push for Antin ladut",
+  "name": "wheino/ladut-backend",
+  "description": "Google account sign-in and private Web Push for Ladut",
   "type": "project",
   "require": {
     "php": "^8.2",

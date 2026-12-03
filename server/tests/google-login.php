@@ -5,8 +5,8 @@ declare(strict_types=1);
 require dirname(__DIR__) . '/bootstrap.php';
 require dirname(__DIR__) . '/vendor/autoload.php';
 
-use AntinLadut\ApiError;
-use AntinLadut\GoogleLogin;
+use Ladut\ApiError;
+use Ladut\GoogleLogin;
 use Firebase\JWT\JWT;
 use GuzzleHttp\Client;
 use GuzzleHttp\Handler\MockHandler;

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 require dirname(__DIR__) . '/bootstrap.php';
 
-use AntinLadut\ReportMapper;
-use AntinLadut\ReportCache;
+use Ladut\ReportMapper;
+use Ladut\ReportCache;
 
 $failures = 0;
 $tests = 0;
@@ -38,7 +38,7 @@ function test(string $name, Closure $run): void
 }
 function withStorage(Closure $run): void
 {
-    $directory = sys_get_temp_dir() . '/antin-ladut-test-' . bin2hex(random_bytes(8));
+    $directory = sys_get_temp_dir() . '/ladut-test-' . bin2hex(random_bytes(8));
     mkdir($directory, 0700);
     try {
         $run($directory);

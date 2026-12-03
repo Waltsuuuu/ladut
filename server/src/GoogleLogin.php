@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace AntinLadut;
+namespace Ladut;
 
 use Google\Auth\AccessToken;
 use Google\Auth\HttpHandler\HttpHandlerFactory;

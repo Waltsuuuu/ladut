@@ -16,7 +16,7 @@ jobs:
         image: mysql:8.4
         env:
           MYSQL_ROOT_PASSWORD: test-only-password
-          MYSQL_DATABASE: antin_ladut_test
+          MYSQL_DATABASE: ladut_test
         ports:
           - 3306:3306
         options: >-
@@ -43,7 +43,7 @@ jobs:
           npm run test:morning
           npm run test:changes
         env:
-          ANTIN_TEST_MYSQL_DSN: mysql:host=127.0.0.1;port=3306;dbname=antin_ladut_test;charset=utf8mb4
-          ANTIN_TEST_MYSQL_USER: root
-          ANTIN_TEST_MYSQL_PASSWORD: test-only-password
+          LADUT_TEST_MYSQL_DSN: mysql:host=127.0.0.1;port=3306;dbname=ladut_test;charset=utf8mb4
+          LADUT_TEST_MYSQL_USER: root
+          LADUT_TEST_MYSQL_PASSWORD: test-only-password
       - run: npm run build

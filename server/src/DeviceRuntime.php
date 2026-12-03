@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace AntinLadut;
+namespace Ladut;
 
 use PDO;
 use RuntimeException;
@@ -83,7 +83,7 @@ final class DeviceRuntime
             http_response_code(400);
             self::json(['error' => 'Virheellinen JSON-pyyntö.']);
         } catch (Throwable $error) {
-            error_log('Antin ladut: device request failed (' . get_class($error) . ')');
+            error_log('Ladut: device request failed (' . get_class($error) . ')');
             http_response_code(503);
             self::json(['error' => 'Laitepalvelu ei ole juuri nyt käytettävissä. Valinnat säilyvät tässä selaimessa.']);
         }

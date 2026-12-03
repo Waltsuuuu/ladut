@@ -1,8 +1,8 @@
 # Scheduled morning summaries
 
-Deployed and activated on 2026-12-03. Hostinger runs the private CLI every minute. The first daily summary was accepted by the push service at **02:54:02 Europe/Helsinki** on the first attempt, and the owner confirmed it appeared on iPhone. A later cron run completed with zero new sends, confirming daily duplicate suppression. A test push remains separate from the daily scheduler.
+Deployed and activated on 2026-12-03. Hostinger runs the private CLI every minute. The first daily summary was accepted by the push service at **02:54:02 Europe/Helsinki** on the first attempt, and its display on iPhone was confirmed. A later cron run completed with zero new sends, confirming daily duplicate suppression. A test push remains separate from the daily scheduler.
 
-Migration 003 is installed and the pre-migration database backup is saved in ignored private storage. The actual command is `/usr/bin/php /home/u715470332/domains/ladut.wheino.com/antin-ladut-backend/bin/schedule.php` with `* * * * *`. The successful cron heartbeat reports PHP **8.2.36** (the website PHP is 8.3). The private script and heartbeat return 404 from public website URLs, and live trail reports still return HTTP 200.
+Migration 003 is installed and the pre-migration database backup is saved in ignored private storage. The cron command invokes `bin/schedule.php` inside the installation’s private backend directory, with `* * * * *`. The successful cron heartbeat reports PHP **8.2.36** (the website PHP is 8.3). The private script and heartbeat return 404 from public website URLs, and live trail reports still return HTTP 200.
 
 ## Delivery behaviour
 
@@ -30,11 +30,7 @@ Condition and maintenance alerts use the separate worker described in [change no
 1. Save a private database backup, then apply `server/migrations/003_morning_delivery.sql` once after 001 and 002.
 2. Deploy updated `src/`, `bin/schedule.php`, bootstrap, public API entries and the React build. Preserve private configuration, Google credentials, VAPID keys and all existing runtime storage. Composer dependencies are unchanged.
 3. Set `'morningDeliveryEnabled' => true` in the private configuration.
-4. In Hostinger → Advanced → Cron Jobs, choose PHP and enter the script path relative to the shown `/home/u715470332/` prefix:
-
-   `domains/ladut.wheino.com/antin-ladut-backend/bin/schedule.php`
-
-   The domain's physical directory `/home/u715470332/domains/ladut.wheino.com` was verified in the FTP Accounts dashboard. The cron command prefix displayed by Hostinger is `/usr/bin/php /home/u715470332/`. Set minute/hour/day/month/weekday to `*` (every minute). This job evaluates Helsinki time itself, independently of the cron host timezone.
+4. In Hostinger → Advanced → Cron Jobs, invoke `bin/schedule.php` using the absolute path to the existing private backend directory. Set minute/hour/day/month/weekday to `*` (every minute). Keep the existing backend path when updating an installation. The job evaluates Helsinki time itself, independently of the cron host timezone.
 
 5. Wait for a real scheduled execution and inspect Hostinger's output. A successful run atomically writes private `storage/scheduler-status.json`. The account API reports `scheduledDelivery: true` only with the enabled flag and a successful run within the last ten minutes. Do not mark the scheduler active by manually writing a heartbeat.
 6. Confirm the full cron command, runtime PHP version, recent heartbeat and delivery status, then verify actual notification display on iPhone. If today's summary was already accepted, use a test push or test the next day; changing the time will not produce another daily summary today.

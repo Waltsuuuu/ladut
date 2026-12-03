@@ -20,7 +20,7 @@ self.addEventListener('push', (event) => {
       body,
       icon: '/icons/icon-192.png',
       badge: '/icons/icon-192.png',
-      tag: typeof payload.tag === 'string' ? payload.tag : 'antin-ladut',
+      tag: typeof payload.tag === 'string' ? payload.tag : 'ladut',
       data: { url: '/' },
     }),
   );

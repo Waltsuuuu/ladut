@@ -5,10 +5,10 @@ declare(strict_types=1);
 require dirname(__DIR__) . '/bootstrap.php';
 require dirname(__DIR__) . '/vendor/autoload.php';
 
-use AntinLadut\ApiError;
-use AntinLadut\DeviceApi;
-use AntinLadut\DeviceInput;
-use AntinLadut\DeviceStore;
+use Ladut\ApiError;
+use Ladut\DeviceApi;
+use Ladut\DeviceInput;
+use Ladut\DeviceStore;
 use Minishlink\WebPush\VAPID;
 
 function check(bool $value, string $message = 'Assertion failed'): void { if (!$value) { throw new RuntimeException($message); } }
@@ -16,9 +16,9 @@ function rejected(Closure $run, int $status): void {
     try { $run(); } catch (ApiError $error) { check($error->status === $status, "Expected $status, got {$error->status}"); return; }
     throw new RuntimeException('Request was unexpectedly accepted');
 }
-$dsn = getenv('ANTIN_TEST_MYSQL_DSN') ?: 'sqlite::memory:';
-if ($dsn !== 'sqlite::memory:' && !preg_match('/(?:^|[;:])dbname=antin_ladut_test(?:;|$)/D', $dsn)) { throw new RuntimeException('Refusing to use a non-test database'); }
-$pdo = new PDO($dsn, getenv('ANTIN_TEST_MYSQL_USER') ?: null, getenv('ANTIN_TEST_MYSQL_PASSWORD') ?: null);
+$dsn = getenv('LADUT_TEST_MYSQL_DSN') ?: 'sqlite::memory:';
+if ($dsn !== 'sqlite::memory:' && !preg_match('/(?:^|[;:])dbname=ladut_test(?:;|$)/D', $dsn)) { throw new RuntimeException('Refusing to use a non-test database'); }
+$pdo = new PDO($dsn, getenv('LADUT_TEST_MYSQL_USER') ?: null, getenv('LADUT_TEST_MYSQL_PASSWORD') ?: null);
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 foreach (['morning_deliveries', 'auth_limits', 'pairing_limits', 'pairing_codes', 'devices', 'accounts'] as $table) { $pdo->exec("DROP TABLE IF EXISTS $table"); }
 $sql = file_get_contents(dirname(__DIR__) . '/migrations/001_devices.sql') . "\n" . file_get_contents(dirname(__DIR__) . '/migrations/002_google_accounts.sql') . "\n" . file_get_contents(dirname(__DIR__) . '/migrations/003_morning_delivery.sql');

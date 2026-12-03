@@ -5,21 +5,21 @@ declare(strict_types=1);
 require dirname(__DIR__) . '/bootstrap.php';
 require dirname(__DIR__) . '/vendor/autoload.php';
 
-use AntinLadut\DeviceStore;
-use AntinLadut\MorningStore;
-use AntinLadut\MorningScheduler;
-use AntinLadut\MorningSummary;
+use Ladut\DeviceStore;
+use Ladut\MorningStore;
+use Ladut\MorningScheduler;
+use Ladut\MorningSummary;
 use Minishlink\WebPush\VAPID;
 
 function check(bool $value, string $message='Assertion failed'): void { if (!$value) throw new RuntimeException($message); }
 $tests=0;
 function test(string $name, Closure $run): void { global $tests; $run(); ++$tests; echo "PASS $name\n"; }
-$dsn=getenv('ANTIN_TEST_MYSQL_DSN') ?: 'sqlite::memory:';
-if ($dsn!=='sqlite::memory:' && !preg_match('/(?:^|[;:])dbname=antin_ladut_test(?:;|$)/D',$dsn)) throw new RuntimeException('Refusing non-test database');
+$dsn=getenv('LADUT_TEST_MYSQL_DSN') ?: 'sqlite::memory:';
+if ($dsn!=='sqlite::memory:' && !preg_match('/(?:^|[;:])dbname=ladut_test(?:;|$)/D',$dsn)) throw new RuntimeException('Refusing non-test database');
 $keys=VAPID::createVapidKeys();
 function fixture(): array {
     global $dsn,$keys;
-    $pdo=new PDO($dsn,getenv('ANTIN_TEST_MYSQL_USER')?:null,getenv('ANTIN_TEST_MYSQL_PASSWORD')?:null);
+    $pdo=new PDO($dsn,getenv('LADUT_TEST_MYSQL_USER')?:null,getenv('LADUT_TEST_MYSQL_PASSWORD')?:null);
     $pdo->setAttribute(PDO::ATTR_ERRMODE,PDO::ERRMODE_EXCEPTION);
     foreach(['morning_deliveries','auth_limits','pairing_limits','pairing_codes','devices','accounts'] as $table) $pdo->exec("DROP TABLE IF EXISTS $table");
     foreach(['001_devices.sql','002_google_accounts.sql','003_morning_delivery.sql'] as $name) {
@@ -157,7 +157,7 @@ test('long notifications remain bounded while full summary retains all trails',f
 });
 test('private CLI lock prevents overlapping jobs and health reflects recent successful runs',function(): void {
     global $keys;
-    $directory=sys_get_temp_dir().'/antin-morning-cli-'.bin2hex(random_bytes(6));
+    $directory=sys_get_temp_dir().'/ladut-morning-cli-'.bin2hex(random_bytes(6));
     mkdir($directory,0700); mkdir($directory.'/storage',0700);
     // Use the real CLI with a private temporary server tree and no subscribed devices.
     foreach(['bootstrap.php','src','vendor','catalogue.json'] as $name) symlink(dirname(__DIR__).'/'.$name,$directory.'/'.$name);
@@ -175,15 +175,15 @@ test('private CLI lock prevents overlapping jobs and health reflects recent succ
     try {
         $lock=fopen($directory.'/storage/scheduler.lock','c'); flock($lock,LOCK_EX|LOCK_NB);
         [$code,$out]=$run(); check($code===0 && str_contains($out,'already running'));
-        check(!AntinLadut\DeviceRuntime::schedulerActive($directory,$config));
+        check(!Ladut\DeviceRuntime::schedulerActive($directory,$config));
         flock($lock,LOCK_UN); fclose($lock);
         [$code,$out,$error]=$run(); check($code===0 && $error==='' && json_decode($out,true)['sent']===0);
-        check(AntinLadut\DeviceRuntime::schedulerActive($directory,$config));
-        check(AntinLadut\DeviceRuntime::schedulerActive($directory,$config,'changes'));
+        check(Ladut\DeviceRuntime::schedulerActive($directory,$config));
+        check(Ladut\DeviceRuntime::schedulerActive($directory,$config,'changes'));
         check(isset(json_decode($out,true)['changes']['seeded']));
-        check(!AntinLadut\DeviceRuntime::schedulerActive($directory,[...$config,'morningDeliveryEnabled'=>false]));
+        check(!Ladut\DeviceRuntime::schedulerActive($directory,[...$config,'morningDeliveryEnabled'=>false]));
         file_put_contents($directory.'/storage/scheduler-status.json',json_encode(['lastRunAt'=>time()-601]));
-        check(!AntinLadut\DeviceRuntime::schedulerActive($directory,$config));
+        check(!Ladut\DeviceRuntime::schedulerActive($directory,$config));
     } finally {
         foreach(glob($directory.'/storage/*') as $file) unlink($file);
         foreach(['bootstrap.php','src','vendor','catalogue.json','config.local.php','app.sqlite','bin/schedule.php'] as $file) unlink($directory.'/'.$file);

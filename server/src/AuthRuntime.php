@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace AntinLadut;
+namespace Ladut;
 
 use Throwable;
 
@@ -52,7 +52,7 @@ final class AuthRuntime
             header('Location: /?login=success', true, 303);
         } catch (Throwable $error) {
             // Do not log Google codes/tokens, identity claims, database errors or secrets.
-            error_log('Antin ladut: Google sign-in failed (' . get_class($error) . ')');
+            error_log('Ladut: Google sign-in failed (' . get_class($error) . ')');
             if ($method === 'GET') {
                 header('Location: /?login=failed', true, 303);
             } else {

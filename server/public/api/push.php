@@ -8,4 +8,4 @@ header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
 $serverDirectory = getenv('ANTIN_LADUT_SERVER_DIR') ?: dirname(__DIR__, 2);
 require $serverDirectory . '/bootstrap.php';
-AntinLadut\DeviceRuntime::serve('subscription', $serverDirectory);
+Ladut\DeviceRuntime::serve('subscription', $serverDirectory);

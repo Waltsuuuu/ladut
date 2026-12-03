@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace AntinLadut;
+namespace Ladut;
 
 use Minishlink\WebPush\Subscription;
 use Minishlink\WebPush\WebPush;

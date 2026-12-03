@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace AntinLadut;
+namespace Ladut;
 
 use DateTimeImmutable;
 use DateTimeZone;

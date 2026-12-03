@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace AntinLadut;
+namespace Ladut;
 
 use RuntimeException;
 
@@ -23,7 +23,7 @@ final class SourceClient
             CURLOPT_FOLLOWLOCATION => false,
             CURLOPT_PROTOCOLS => CURLPROTO_HTTPS,
             CURLOPT_HTTPHEADER => ['Accept: application/json'],
-            CURLOPT_USERAGENT => 'AntinLadut/0.1 (personal trail conditions)',
+            CURLOPT_USERAGENT => 'Ladut/0.1 (ski trail conditions)',
             CURLOPT_WRITEFUNCTION => static function ($handle, string $chunk) use (&$body): int {
                 if (strlen($body) + strlen($chunk) > 2_000_000) {
                     return 0;

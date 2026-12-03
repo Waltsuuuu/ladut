@@ -1,6 +1,6 @@
 # Ladut
 
-Easy ski-trail updates for anyone skiing in Helsinki and Vantaa. Save your favourite trails, see their latest condition and grooming reports at a glance, and get one morning notification with the day’s trail situation.
+Easy ski-trail updates for anyone skiing in Helsinki and Vantaa. Save your favourite trails, see their latest condition and grooming reports at a glance, view trails on a map, and get one morning notification with the day’s trail situation.
 
 **[Open Ladut](https://ladut.wheino.com/)**
 
@@ -9,8 +9,9 @@ Easy ski-trail updates for anyone skiing in Helsinki and Vantaa. Save your favou
 1. Sign in with Google. A Ladut account is created automatically on your first visit.
 2. Tap **Lisää latu** to find and add trails by name or area.
 3. Read each trail’s condition, report date and latest available grooming time on its card.
-4. Open a trail’s gear button to choose whether it appears in your morning notification, pause its notifications or remove it.
-5. Open the header’s settings button to choose the morning delivery time and enable notifications on your device.
+4. Tap **Kartta** to view the trail on an interactive map. Where route geometry is available, the map draws it; otherwise it clearly marks the trail’s location.
+5. Open a trail’s gear button to choose morning, grooming and condition-change notifications, pause its notifications or remove it.
+6. Open the header’s settings button to choose the morning delivery time and enable notifications on your device.
 
 Your saved trails and notification choices follow your Google account across devices. Notification permission is enabled separately on each device. The interface is in Finnish.
 
@@ -37,7 +38,7 @@ Coverage is based on the city’s Helsinki and Vantaa trail catalogue. Some trai
 - PHP 8.2+ with curl, mbstring, OpenSSL and PDO, plus Composer.
 - MySQL/MariaDB for accounts, saved preferences and notification delivery records.
 
-The production frontend is static. PHP serves the API and sends Web Push notifications; Hostinger cron runs the morning scheduler. No production Node server or VPS is required.
+The production frontend is static. PHP serves the API and sends Web Push notifications; Hostinger cron runs the morning and change-alert workers. No production Node server or VPS is required.
 
 ### Install and run
 
@@ -110,6 +111,7 @@ This creates a ZIP under `output/` containing the built frontend and PHP backend
 - [Grooming and condition-change alerts](docs/change-notifications.md)
 - [Deployment](docs/deployment.md)
 - [Roadmap](docs/roadmap.md)
+- [Issue log](docs/issues.md)
 - [Visual assets](docs/visual-assets.md)
 
 ## Data source
@@ -117,3 +119,5 @@ This creates a ZIP under `output/` containing the built frontend and PHP backend
 Trail information comes from the [City of Helsinki Service Map](https://servicemap.hel.fi/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The app normalizes selected fields and timestamps for display. See the [source terms](https://www.hel.fi/palvelukarttaws/restpages/index_en.html).
 
 The picker uses a catalogue snapshot; live condition reports are fetched separately through the PHP API. Developers can refresh the catalogue with `npm run catalogue:update`.
+
+Maps use Service Map locations, linked [LIPAS](https://www.jyu.fi/fi/liikunta/yhteistyo/lipas-liikunnan-paikkatietojarjestelma) route data under CC BY 4.0, and [OpenStreetMap](https://www.openstreetmap.org/copyright) basemap tiles. A mapped route does not indicate which segments were recently groomed. See [map architecture](docs/architecture.md#compact-cards-and-in-app-maps) for provider and fallback details.

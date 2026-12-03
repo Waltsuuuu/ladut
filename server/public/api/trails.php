@@ -19,12 +19,12 @@ $serverDirectory = getenv('ANTIN_LADUT_SERVER_DIR') ?: dirname(__DIR__, 2);
 
 try {
     require $serverDirectory . '/bootstrap.php';
-    $source = new AntinLadut\SourceClient();
-    $cache = new AntinLadut\ReportCache($serverDirectory . '/storage', $source->fetch(...));
+    $source = new Ladut\SourceClient();
+    $cache = new Ladut\ReportCache($serverDirectory . '/storage', $source->fetch(...));
     $snapshot = $cache->get(new DateTimeImmutable('now', new DateTimeZone('UTC')));
     echo json_encode($snapshot, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
 } catch (Throwable $error) {
-    error_log('Antin ladut: reports unavailable (' . get_class($error) . ')');
+    error_log('Ladut: reports unavailable (' . get_class($error) . ')');
     http_response_code(503);
     header('Retry-After: 60');
     echo json_encode(['error' => 'Latutietoja ei juuri nyt saada. Yritä hetken kuluttua uudelleen.'], JSON_UNESCAPED_UNICODE);

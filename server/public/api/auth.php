@@ -8,4 +8,4 @@ header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: no-referrer');
 $serverDirectory = getenv('ANTIN_LADUT_SERVER_DIR') ?: dirname(__DIR__, 2);
 require $serverDirectory . '/bootstrap.php';
-AntinLadut\AuthRuntime::serve($serverDirectory);
+Ladut\AuthRuntime::serve($serverDirectory);

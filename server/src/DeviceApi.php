@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace AntinLadut;
+namespace Ladut;
 
 use Closure;
 
@@ -64,7 +64,7 @@ final class DeviceApi
             'title' => 'Ladut · Testi-ilmoitus',
             'body' => 'Testi-ilmoitus saapui! Ladut ovat nyt yhden napautuksen päässä.',
             'url' => '/',
-            'tag' => 'antin-ladut-test',
+            'tag' => 'ladut-test',
         ]);
         if ($result['expired']) {
             $this->store->removeExpiredSubscription($device['id'], $device['subscription']);

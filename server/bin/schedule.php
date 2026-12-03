@@ -7,14 +7,14 @@ if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 require dirname(__DIR__) . '/bootstrap.php';
 require dirname(__DIR__) . '/vendor/autoload.php';
 
-use AntinLadut\DeviceRuntime;
-use AntinLadut\ChangeStore;
-use AntinLadut\ChangeScheduler;
-use AntinLadut\MorningScheduler;
-use AntinLadut\MorningStore;
-use AntinLadut\PushSender;
-use AntinLadut\ReportCache;
-use AntinLadut\SourceClient;
+use Ladut\DeviceRuntime;
+use Ladut\ChangeStore;
+use Ladut\ChangeScheduler;
+use Ladut\MorningScheduler;
+use Ladut\MorningStore;
+use Ladut\PushSender;
+use Ladut\ReportCache;
+use Ladut\SourceClient;
 
 $root = dirname(__DIR__);
 $lock = null;

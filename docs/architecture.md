@@ -8,47 +8,47 @@ The intended production layout is:
 
 ```text
 Hostinger account (outside public_html)
-  antin-ladut/server/       PHP source, config, dependencies, CLI jobs
-  antin-ladut/server/storage/  Private report cache and locks
+  ladut-backend/       PHP source, config, dependencies, CLI jobs
+  ladut-backend/storage/  Private report cache and locks
   public_html/
     index.html             Built React frontend
     assets/                Built JS/CSS
     api/                   Minimal public PHP entry points
-    sw.js                  Future push service worker
-    manifest.webmanifest   Future install manifest
+    sw.js                  Push service worker
+    manifest.webmanifest   Install manifest
 ```
 
-Only public entry points and frontend assets belong in the document root. Keep database passwords, push private keys, subscriptions, and logs outside it. A private GitHub repository does not make the deployed app private; an authenticated access mechanism must be implemented before storing personal subscriptions on a reachable deployment.
+Only public entry points and frontend assets belong in the document root. Keep database passwords, push private keys, subscriptions, and logs outside it. Repository visibility is independent of application access. Google-authenticated sessions protect account preferences and device subscriptions; public trail reports contain no account data.
 
 ## Boundaries
 
-Current milestone: `src/features/trails/` owns the catalogue, browser preferences, live-report client validation and report UI. `usePreferences` validates stored choices without writing on initial mount. Unknown catalogue IDs and duplicate favourites are dropped on load. `useTrailReports` fetches the same-origin PHP endpoint every five minutes and on manual refresh when favourites exist. The response includes all city trails, so adding a favourite does not trigger a separate source request or send that preference to the server. Google account sign-in and shared preferences are deployed with migration 002 and private OAuth configuration. Google remains External / Testing, with only `openid email` requested. Google’s basic-identity exception permits users outside the test list; the owner’s sign-in is verified, while a second-account smoke test remains outstanding. The owner has confirmed iPhone Google sign-in, a test push and a scheduled morning notification. Morning delivery runs from the private CLI every minute with migration 003; change alerts use a second durable outbox in migration 004. The per-trail pause flag retains individual choices; morning inclusion is independent from event alerts, with a shared local delivery time.
+Feature boundaries: `src/features/trails/` owns the catalogue, browser preferences, live-report client validation and report UI. `usePreferences` validates stored choices without writing on initial mount. Unknown catalogue IDs and duplicate favourites are dropped on load. `useTrailReports` fetches the same-origin PHP endpoint every five minutes and on manual refresh when favourites exist. The response includes all city trails, so adding a favourite does not trigger a separate source request or send that preference to the server. Google account sign-in and shared preferences are deployed with migration 002 and private OAuth configuration. Google remains External / Testing, with only `openid email` requested. Google’s basic-identity exception permits users outside the test list; production sign-in is verified, while a second-account smoke test remains outstanding. iPhone Google sign-in, a test push and a scheduled morning notification have been verified. Morning delivery runs from the private CLI every minute with migration 003; change alerts use a second durable outbox in migration 004. The per-trail pause flag retains individual choices; morning inclusion is independent from event alerts, with a shared local delivery time.
 
 - **Frontend:** renders reports, favourites, notification preferences, source timestamps, and stale/error states. It never needs a source API secret, database password, or push private key.
 - **Source adapter (implemented):** fixed Service Map HTTPS endpoint for service 191 and Helsinki/Vantaa, including observations. Separate exact `ski_trail_condition`, `ski_trail_maintenance` and `notice` properties, choose the latest per property independently, and preserve UTC source timestamps including microseconds. Validate responses before replacing the cache. Use sanitized public fixtures and attribution under CC BY 4.0.
-- **Storage:** the read-only milestone uses an ignored private file cache, atomic writes and a non-blocking refresh lock. Source fetch TTL is five minutes, outage retry backoff is one minute, and fallback is capped at 24 hours. The device milestone adds database-backed personal preferences and subscriptions behind a hashed device-token cookie. Durable morning and change-alert outboxes store delivery state; the public report endpoint never receives personal preferences.
-- **Notifications:** Web Push from PHP using a maintained library, after checking Hostinger's PHP version/extensions. Store device subscriptions server-side; remove expired subscriptions based on push-service responses.
+- **Storage:** report storage uses an ignored private file cache, atomic writes and a non-blocking refresh lock. Source fetch TTL is five minutes, outage retry backoff is one minute, and fallback is capped at 24 hours. Account storage uses database-backed preferences and subscriptions behind a hashed device-token cookie. Durable morning and change-alert outboxes store delivery state; the public report endpoint never receives personal preferences.
+- **Notifications:** Web Push from PHP using a maintained library, with verified Hostinger PHP support. Store device subscriptions server-side; remove expired subscriptions based on push-service responses.
 - **Scheduler:** PHP CLI invoked by Hostinger cron. The scheduler fetches data while the app is closed; do not rely on an iPhone background timer.
 
 ## Minimal interface
 
 Signed-out users see a sunny ski-trail photograph, the short headline “Viimeisimmät latutiedot. Helposti.”, and Google sign-in. The existing app icon also serves as the site favicon. Account lookup completes before any saved trail cards are shown. Existing local preferences and the server-side account restoration flow remain intact.
 
-The dashboard uses the same ski photograph as a fixed viewport background, with a dark overlay behind white header labels and opaque trail cards for readable reports. It contains the home-screen icon and Ladut wordmark, an account settings button, a trail picker, and saved trail cards. Each card shows municipality, name, source condition and report time, plus maintenance when available. Completed maintenance is labelled “Huollettu” only for the explicit `maintenance_finished` source value. Links use `https://servicemap.hel.fi/fi/unit/:id`; the Hakunila detail page was verified in the browser.
+The dashboard uses the same ski photograph as a fixed viewport background, with a dark overlay behind white header labels and opaque trail cards for readable reports. It contains the home-screen icon and Ladut wordmark, an account settings button, a trail picker, and saved trail cards. Each card shows municipality, name, source condition and report time, plus maintenance when available. Completed maintenance is labelled “Huollettu” only for the explicit `maintenance_finished` source value. A Kartta button opens the in-app map described below.
 
 A per-trail gear opens a native modal for notification pause, morning inclusion and removal. Removal retains undo in a notice that can be swiped horizontally away or dismissed with its close button (Escape also works while focused). Vertical scrolling is preserved, and dismissing the notice does not undo the removal. Independent grooming and condition-change switches retain the existing saved flags. Global settings hold the morning time, device notification controls, sign-out and source attribution. The home cards are the only status view; there is no separate morning-summary history. Native dialogs support Escape, close buttons, modal focus and background isolation.
 
-Local review uses an ignored loopback-only server in `output/ui-review/` with clearly labelled example data. It is not part of the production build or authentication system. Browser checks cover adding/searching, toggles, removal/undo, time selection, signed-out UI, and 320/390/900px layouts. The owner approved this frontend update for Hostinger deployment on 2026-12-03.
+Local review uses an ignored loopback-only server in `output/ui-review/` with clearly labelled example data. It is not part of the production build or authentication system. Browser checks cover adding/searching, toggles, removal/undo, time selection, signed-out UI, and 320/390/900px layouts. The frontend update was deployed on 2026-12-03.
 
-### Pending local layout changes
+### Responsive layout and safe areas
 
 The UI caps both welcome and dashboard layouts at 26rem, centered on wider screens. The fixed dashboard photograph is confined to the same column, and desktop typography and card spacing match the mobile layout. Dialogs share the same width limit.
 
-The viewport opts into `viewport-fit=cover`, and the installed iOS web app uses `apple-mobile-web-app-status-bar-style=black-translucent`. Backgrounds can extend behind the status area while header and control padding respect `env(safe-area-inset-*)`. This follows [WebKit’s safe-area guidance](https://webkit.org/blog/7929/designing-websites-for-iphone-x/) and [Apple’s status-bar documentation](https://developer.apple.com/library/archive/documentation/AppleApplications/Reference/SafariHTMLRef/Articles/MetaTags.html). Actual iPhone 13 standalone rendering remains a device check after a future deployment; desktop viewport checks cannot verify the system status bar. These changes are included in the approved pending release.
+The viewport opts into `viewport-fit=cover`, and the installed iOS web app uses `apple-mobile-web-app-status-bar-style=black-translucent`. Backgrounds can extend behind the status area while header and control padding respect `env(safe-area-inset-*)`. This follows [WebKit’s safe-area guidance](https://webkit.org/blog/7929/designing-websites-for-iphone-x/) and [Apple’s status-bar documentation](https://developer.apple.com/library/archive/documentation/AppleApplications/Reference/SafariHTMLRef/Articles/MetaTags.html). The deployed top safe-area coverage has been confirmed on iPhone. A bottom background gap in the empty state remains tracked in the [issue log](issues.md); desktop viewport checks cannot verify the system status bar.
 
 ## Compact cards and in-app maps
 
-The owner selected the compact card style. The card keeps location, name, condition, report/grooming dates and the old-report warning, and replaces the external map link with a “Kartta” button beside the condition. A native dialog contains an interactive Leaflet map, loaded only when opened. This revision is approved for deployment.
+The compact card keeps location, name, condition, report/grooming dates and the old-report warning, and replaces the external map link with a “Kartta” button beside the condition. A native dialog contains an interactive Leaflet map, loaded only when opened. Maps and compact cards are deployed.
 
 Map metadata is fetched on demand from the public Service Map API using the selected catalogue ID, with cookies omitted. The city location and exact `lipas` identifier are validated before requesting that linked site from LIPAS API v2. Both APIs support browser CORS; no proxy, API key or additional PHP endpoint is needed. Successful metadata is cached in memory for 30 minutes. Public requests have a 15-second deadline and abort on dialog close. The map only requests basemap tiles while displayed.
 
@@ -78,7 +78,7 @@ iOS 16.4+ supports Web Push for home-screen web apps. Installation, HTTPS, a ser
 - [PHP Web Push library](https://github.com/web-push-libs/web-push-php)
 - [City source application](https://github.com/City-of-Helsinki/outdoors-sports-map)
 
-## Device milestone
+## Accounts and device sessions
 
 See [Google and notification setup](notifications-setup.md) for authentication and test-push boundaries. Accounts are keyed by Google's verified `sub`, with email used only for display. Everyone with a Google account can create a Ladut account; no Google API access beyond basic identity is requested. Account trail preferences are shared across signed-in devices and restored on load. Each device has an independent session and subscription; logout revokes only that device.
 

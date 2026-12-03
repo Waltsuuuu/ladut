@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace AntinLadut;
+namespace Ladut;
 
 use Closure;
 use DateTimeImmutable;
@@ -58,7 +58,7 @@ final class ReportCache
                 return $this->response($snapshot, $now, false);
             } catch (Throwable $error) {
                 file_put_contents($retryPath, (string) ($now->getTimestamp() + self::RETRY_SECONDS), LOCK_EX);
-                error_log('Antin ladut: trail source refresh failed (' . get_class($error) . ')');
+                error_log('Ladut: trail source refresh failed (' . get_class($error) . ')');
                 return $this->fallback($cached, $now);
             }
         } finally {
