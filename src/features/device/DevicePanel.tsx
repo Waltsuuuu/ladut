@@ -7,8 +7,6 @@ interface Props {
   device: DeviceStatus | null;
   sync: 'local' | 'pending' | 'saved' | 'error';
   error: string | null;
-  signingIn: boolean;
-  signIn: () => Promise<void>;
   signOut: () => Promise<void>;
   retrySync: () => void;
 }
@@ -17,8 +15,6 @@ export function DevicePanel({
   device,
   sync,
   error,
-  signingIn,
-  signIn,
   signOut,
   retrySync,
 }: Props) {
@@ -116,87 +112,32 @@ export function DevicePanel({
 
   return (
     <section className="device-panel" aria-labelledby="device-title">
-      <p className="eyebrow">Tämä puhelin</p>
-      <h2 id="device-title">Oma tili ja ilmoitukset</h2>
-      {device === null ? (
-        <div>
-          <p>
-            {error
-              ? 'Laitteen yhteyttä ei voitu tarkistaa.'
-              : 'Tarkistetaan laitteen yhteyttä…'}
-          </p>
-          {error && (
-            <button
-              className="button"
-              type="button"
-              onClick={() => window.location.reload()}
-            >
-              Yritä yhteyttä uudelleen
-            </button>
-          )}
-        </div>
-      ) : !device.ready ? (
-        <p>
-          Google-kirjautumista valmistellaan. Voit jo valita ja seurata latuja
-          tässä selaimessa.
-        </p>
-      ) : !device.signedIn ? (
-        <div>
-          <p>
-            Kirjaudu Google-tilillä tallentaaksesi ladut ja ilmoitusvalinnat.
-            Uusi tili syntyy automaattisesti ensimmäisellä kirjautumisella.
-          </p>
-          <button
-            className="button button-primary"
-            type="button"
-            disabled={signingIn}
-            onClick={() => {
-              void signIn();
-            }}
-          >
-            {signingIn ? 'Siirrytään Googleen…' : 'Kirjaudu Googlella'}
-          </button>
-          <p className="meta">
-            Ensimmäisellä kirjautumisella nykyiset latuvalintasi tallentuvat
-            tilillesi. Jos sinulla on jo tili, sen tallennetut valinnat
-            palautetaan.
-          </p>
-          <p className="meta">
-            Avaa iPhonessa kotivalikon Ladut-kuvake ja kirjaudu siellä, jotta
-            voit ottaa ilmoitukset käyttöön samalla puhelimella.
-          </p>
-        </div>
-      ) : (
+      <h3 id="device-title">Tili ja ilmoitukset</h3>
+      {device?.signedIn && (
         <>
-          <p className="device-connected">Kirjautunut: {device.email}</p>
+          <p className="device-connected">{device.email}</p>
           <p className="meta" role="status">
-            {sync === 'saved'
-              ? 'Latu- ja ilmoitusvalinnat tallennettu tilillesi.'
-              : sync === 'pending'
-                ? 'Tallennetaan valintoja palvelimelle…'
-                : sync === 'error'
-                  ? 'Valinnat säilyvät selaimessa ja odottavat tallennusta palvelimelle.'
-                  : 'Valinnat tallennetaan tähän selaimeen.'}
+            {sync === 'pending'
+              ? 'Tallennetaan…'
+              : sync === 'error'
+                ? 'Tallennus odottaa yhteyttä.'
+                : 'Valinnat tallennettu tilillesi.'}
           </p>
           {sync === 'error' && (
             <button className="button" type="button" onClick={retrySync}>
-              Yritä tallennusta uudelleen
+              Yritä uudelleen
             </button>
           )}
           {support === 'install' ? (
-            <p>
-              Avaa tämä sovellus iPhonen kotivalikon kuvakkeesta ottaaksesi
-              ilmoitukset käyttöön.
+            <p className="meta">
+              Ota ilmoitukset käyttöön avaamalla Ladut iPhonen kotivalikosta.
             </p>
           ) : support === 'unsupported' ? (
-            <p>
-              Tämä selain ei tue push-ilmoituksia. Käytä päivitetyn iPhonen
-              kotivalikkoon lisättyä sovellusta.
-            </p>
+            <p className="meta">Tämä selain ei tue ilmoituksia.</p>
           ) : (
             <div className="device-actions">
               <button
-                className="button button-primary"
+                className="button"
                 type="button"
                 disabled={busy}
                 onClick={() => {
@@ -217,32 +158,25 @@ export function DevicePanel({
                   void testPush();
                 }}
               >
-                Lähetä testi-ilmoitus
+                Testaa ilmoitusta
               </button>
             </div>
           )}
-          <p className="meta">
-            {device.scheduledDelivery
-              ? 'Aamukoosteiden ajastin on käynnissä. Kooste lähetetään ensimmäisellä tarkistuksella valitun ajan jälkeen, kerran päivässä. Muutosilmoitukset eivät vielä ole käytössä.'
-              : 'Testi-ilmoitukset toimivat. Aamukoosteiden ajastin ei juuri nyt ole käytössä tai sen viimeisintä ajoa ei ole vahvistettu. Pelkkä ajan vaihtaminen ei tällöin lähetä ilmoitusta.'}
-          </p>
-          <details className="device-disconnect">
-            <summary>Kirjaudu ulos tältä laitteelta</summary>
-            <p>
-              Ilmoitusten lähetys tälle laitteelle loppuu. Latuvalinnat säilyvät
-              tässä selaimessa.
+          {!device.scheduledDelivery && (
+            <p className="report-warning-text">
+              Aamukoosteen ajastin ei juuri nyt vastaa.
             </p>
-            <button
-              className="button"
-              type="button"
-              disabled={busy || sync === 'pending'}
-              onClick={() => {
-                void signOut();
-              }}
-            >
-              Kirjaudu ulos
-            </button>
-          </details>
+          )}
+          <button
+            className="button button-quiet sign-out"
+            type="button"
+            disabled={busy || sync === 'pending'}
+            onClick={() => {
+              void signOut();
+            }}
+          >
+            Kirjaudu ulos
+          </button>
         </>
       )}
       {error && (

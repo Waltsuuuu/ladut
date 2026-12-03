@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { parseReports, reportAge, formatReportTime } from './reports.ts';
+import {
+  parseReports,
+  reportAge,
+  formatReportTime,
+  formatReportAge,
+} from './reports.ts';
 
 const report = {
   reportedAt: '2026-12-03T06:00:00+00:00',
@@ -73,4 +78,16 @@ test('a successful fetch cannot make a report from last season current', () => {
 test('display uses Helsinki time through winter and summer offsets', () => {
   assert.match(formatReportTime('2026-12-03T06:00:00Z'), /08[.:]00/);
   assert.match(formatReportTime('2026-07-03T06:00:00Z'), /09[.:]00/);
+});
+
+test('visible report age uses source time with elapsed-hour and day boundaries', () => {
+  assert.equal(formatReportAge('2026-12-03T06:30:00Z', now), 'Alle 1 h vanha');
+  assert.equal(formatReportAge(report.reportedAt, now), '1 h vanha');
+  assert.equal(formatReportAge('2026-12-02T07:01:00Z', now), '23 h vanha');
+  assert.equal(formatReportAge('2026-12-02T07:00:00Z', now), '1 vrk vanha');
+  assert.equal(formatReportAge('2026-11-21T07:00:00Z', now), '12 vrk vanha');
+  assert.equal(
+    formatReportAge('2026-12-04T07:00:00Z', now),
+    'Ajankohta tulevaisuudessa',
+  );
 });

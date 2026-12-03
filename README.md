@@ -1,16 +1,16 @@
 # Ladut
 
-A personal ski trail app for Helsinki and Vantaa. Built for an iPhone user who wants favourite trails, a daily morning summary, and optional condition-change alerts.
+An app for anyone who wants easy updates on ski trails in Helsinki and Vantaa. Save your favourite trails, check their latest condition and grooming reports at a glance, and get one morning notification with the day’s trail situation.
 
 ## Status
 
-Trail management and live conditions are deployed. Google sign-in with account-saved preferences and separate phone subscriptions is deployed and configured. The live sign-in button reaches Google; the OAuth app is in testing mode with the owner's account enabled. The owner has confirmed iPhone login and a received test notification. Morning delivery is active through Hostinger cron, and the owner has confirmed receipt of an actual scheduled summary. Condition-change delivery remains a later milestone.
+The redesigned UI, trail management and live conditions are deployed. Google sign-in with account-saved preferences and separate phone subscriptions is deployed and configured. The Google OAuth project remains External / Testing, and the owner’s account has been tested. The app requests only `openid email`; Google’s basic-identity exception allows users outside the test list. The owner has confirmed iPhone login and a received test notification. Morning delivery is active through Hostinger cron, and the owner has confirmed receipt of an actual scheduled summary. Condition-change delivery remains a later milestone.
 
 ## Stack
 
 - React + TypeScript + Vite for the frontend.
 - PHP 8.2+ for the API, source fetching, and Web Push delivery.
-- A private file cache for public condition reports; MySQL/MariaDB for Google accounts, preferences and device subscriptions. Scheduled delivery state is still planned.
+- A private file cache for public condition reports; MySQL/MariaDB for Google accounts, preferences and device subscriptions. Durable delivery state is stored in MySQL/MariaDB.
 - Hostinger cron for source refreshes, morning summaries, and change alerts.
 - Production frontend is static: no Node server or VPS required.
 
@@ -30,7 +30,7 @@ In a second terminal, start the PHP API:
 npm run dev:api
 ```
 
-Open the frontend at Vite's printed URL. Vite proxies `/api` to PHP at `127.0.0.1:8080`. Open `http://127.0.0.1:8080/api/trails.php` directly to inspect JSON. Without the API, trail management still works and reports show an unavailable state.
+Open the frontend at Vite's printed URL. Vite proxies `/api` to PHP at `127.0.0.1:8080`. Open `http://127.0.0.1:8080/api/trails.php` directly to inspect JSON. The UI requires the device API to check the Google session before showing saved trails.
 
 ```sh
 npm run typecheck
@@ -65,14 +65,14 @@ As features land, keep their components, data mapping, and types together under 
 
 - Search by trail/area name with accent-insensitive matching and filter by city.
 - Add each trail once; remove it and undo the last removal with its settings intact.
-- Independently select morning-summary inclusion, maintenance alerts, and condition/closure alerts for every trail.
+- Use each trail’s gear to pause notifications, choose morning-summary inclusion, or remove the trail. Maintenance and condition-change delivery remain planned.
 - Pause all notifications for a trail without losing its individual choices.
 - Set a shared morning-summary time (07:00 by default, Helsinki time).
 - Persist choices in this browser, with a visible warning if storage is unavailable or invalid. Clearing browser data clears these preferences; other browsers and devices do not share them.
 
 The picker uses a compact snapshot of 154 source entries retrieved on 2026-12-02 from the city's [Service Map API](https://api.hel.fi/servicemap/v2/unit/?service=191&municipality=helsinki,vantaa&page_size=1000). It includes source IDs, Finnish names, and municipality only. Municipal service ownership can include trails outside city boundaries. `npm run catalogue:update` refreshes the picker snapshot explicitly; review changes before committing. The separate condition endpoint fetches current reports at runtime.
 
-Signed-out choices stay local. Google sign-in automatically creates a new account from current choices or restores an existing account's saved choices. Preferences belong to accounts; notification subscriptions belong to each signed-in device. Saves retain a local pending-draft fallback. The account panel can request notification permission, send a rate-limited test and log out. Daily morning delivery runs from Hostinger cron; changing the time does not send a second daily summary after today’s has already been accepted. See [Google and notification setup](docs/notifications-setup.md).
+Signed-out users see a short introduction and Google sign-in; signed-in users see trail cards, with account and notification controls in dialogs. Existing local choices stay intact. Google sign-in automatically creates a new account from current choices or restores an existing account's saved choices. Preferences belong to accounts; notification subscriptions belong to each signed-in device. Saves retain a local pending-draft fallback. The account panel can request notification permission, send a rate-limited test and log out. Daily morning delivery runs from Hostinger cron; changing the time does not send a second daily summary after today’s has already been accepted. See [Google and notification setup](docs/notifications-setup.md).
 
 ## Planned behaviour
 
@@ -82,7 +82,7 @@ Signed-out choices stay local. Google sign-in automatically creates a new accoun
 - Quiet hours, duplicate suppression, and clear stale/unavailable states.
 - iPhone home-screen installation and explicit notification permission.
 
-The Google account app is live at [ladut.wheino.com](https://ladut.wheino.com/), with Google access currently limited to registered test users. `npm run package:hostinger` creates the reviewed upload ZIP, including vendor dependencies but excluding all credentials, VAPID keys and runtime data. See the deployment guide for its private/public layout.
+The Google account app is live at [ladut.wheino.com](https://ladut.wheino.com/). A Google account is required; the app has no invitation or email allowlist. Google’s [basic-identity sign-in exception](https://support.google.com/cloud/answer/15549945?hl=en) applies to the current `openid email` scopes even while the project remains External / Testing. Sign-in with another account has not yet been verified end to end. iPhone notifications require home-screen installation and notification permission; morning delivery works, while condition-change alerts are still planned. `npm run package:hostinger` creates the reviewed upload ZIP, including vendor dependencies but excluding all credentials, VAPID keys and runtime data. See the deployment guide for its private/public layout.
 
 ## Live reports
 

@@ -127,3 +127,11 @@ export function formatReportTime(value: string): string {
     minute: '2-digit',
   }).format(new Date(value));
 }
+
+export function formatReportAge(value: string, now = Date.now()): string {
+  const elapsed = now - Date.parse(value);
+  if (elapsed < -5 * 60_000) return 'Ajankohta tulevaisuudessa';
+  const hours = Math.max(0, Math.floor(elapsed / 3_600_000));
+  if (hours >= 24) return `${Math.floor(hours / 24)} vrk vanha`;
+  return hours > 0 ? `${hours} h vanha` : 'Alle 1 h vanha';
+}

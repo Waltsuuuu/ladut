@@ -1,4 +1,4 @@
-import { formatReportTime, reportAge } from './reports';
+import { formatReportAge, formatReportTime, reportAge } from './reports';
 import type { TrailReport } from './reports';
 
 interface Props {
@@ -23,15 +23,20 @@ export function TrailCondition({
     <div className="trail-condition">
       {condition ? (
         <>
+          {age === 'old' && (
+            <div className="stale-report">
+              <strong>
+                Vanha raportti · {formatReportAge(condition.reportedAt)}
+              </strong>
+              <p>Kunto voi olla muuttunut.</p>
+            </div>
+          )}
           <p className="condition-heading">
             <span
               className={`condition-badge condition-${neutral ? 'unknown' : condition.quality}`}
             >
               {condition.label}
             </span>
-            {age === 'old' && (
-              <span className="report-warning">Vanha kuntotieto</span>
-            )}
             {age === 'future' && (
               <span className="report-warning">
                 Tarkista raportin ajankohta
@@ -39,17 +44,11 @@ export function TrailCondition({
             )}
           </p>
           <p className="report-time">
-            {neutral ? 'Viimeksi ilmoitettu' : 'Kuntotieto päivitetty'}:{' '}
+            Raportti:{' '}
             <time dateTime={condition.reportedAt}>
               {formatReportTime(condition.reportedAt)}
             </time>
           </p>
-          {age === 'old' && (
-            <p className="report-warning-text">
-              Raportti on yli 48 tuntia vanha tai sen voimassaolo on päättynyt.
-              Nykyinen kunto voi poiketa ilmoitetusta.
-            </p>
-          )}
         </>
       ) : (
         <p className="condition-unavailable">
@@ -62,8 +61,10 @@ export function TrailCondition({
       )}
       {report?.maintenance && (
         <p className="maintenance-report">
-          Viimeisin huoltotieto:{' '}
-          {report.maintenance.label.toLocaleLowerCase('fi')}{' '}
+          {report.maintenance.value === 'maintenance_finished'
+            ? 'Huollettu'
+            : report.maintenance.label}
+          :{' '}
           <time dateTime={report.maintenance.reportedAt}>
             {formatReportTime(report.maintenance.reportedAt)}
           </time>
@@ -85,11 +86,11 @@ export function TrailCondition({
       )}
       <a
         className="source-link"
-        href={`https://palvelukartta.hel.fi/fi/unit/${trailId}`}
+        href={`https://servicemap.hel.fi/fi/unit/${trailId}`}
         target="_blank"
         rel="noreferrer"
       >
-        Avaa Palvelukartassa
+        Palvelukartta
         <span className="sr-only"> (avautuu uuteen välilehteen)</span>
       </a>
     </div>

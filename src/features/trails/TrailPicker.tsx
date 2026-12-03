@@ -35,7 +35,6 @@ export function TrailPicker({ selectedIds, onAdd, onClose }: Props) {
     >
       <div className="picker-header">
         <div>
-          <p className="eyebrow">Löydä oma reittisi</p>
           <h2 id="picker-title">Lisää latuja</h2>
         </div>
         <button
@@ -105,10 +104,6 @@ export function TrailPicker({ selectedIds, onAdd, onClose }: Props) {
           Latuja ei löytynyt. Kokeile toista nimeä tai kaupunkia.
         </p>
       )}
-      <p className="picker-footnote">
-        Ladut: Helsingin kaupungin palvelukartta. Kuntotiedot haetaan
-        seurattaville laduille.
-      </p>
     </dialog>
   );
 }

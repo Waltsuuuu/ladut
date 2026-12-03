@@ -1,4 +1,3 @@
-import { MorningReceipt } from '../features/morning/MorningReceipt';
 import { useState } from 'react';
 import {
   catalogueRetrievedOn,
@@ -19,7 +18,8 @@ import { TrailPicker } from '../features/trails/TrailPicker';
 import { useDevicePreferences } from '../features/device/useDevicePreferences';
 import { DevicePanel } from '../features/device/DevicePanel';
 import { useTrailReports } from '../features/trails/useTrailReports';
-import { formatReportTime } from '../features/trails/reports';
+import { Dialog } from './Dialog';
+import { Icon } from './Icon';
 
 export function App() {
   const {
@@ -35,15 +35,16 @@ export function App() {
     retrySync,
   } = useDevicePreferences();
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [removed, setRemoved] = useState<{
     trail: SavedTrail;
     index: number;
   } | null>(null);
   const [message, setMessage] = useState('');
+  const signedIn = device?.signedIn === true;
   const selectedIds = new Set(preferences.trails.map((trail) => trail.trailId));
-  const morningCount = morningTrailCount(preferences);
   const { snapshot, loading, error, refresh } = useTrailReports(
-    preferences.trails.length > 0,
+    signedIn && preferences.trails.length > 0,
   );
   const reportsById = new Map(
     snapshot?.reports.map((report) => [report.id, report]),
@@ -51,217 +52,272 @@ export function App() {
   const refreshFailed = Boolean(error || snapshot?.isFallback);
 
   return (
-    <main className="app-shell">
+    <main
+      className={`app-shell ${signedIn ? 'dashboard-shell' : 'welcome-shell'}`}
+    >
       <header className="app-header">
-        <p className="eyebrow">
-          Ladut <span aria-hidden="true">/</span> Helsinki & Vantaa
-        </p>
-        <h1>Omat ladut.</h1>
-        <p>
-          Vähemmän etsimistä.
-          <br />
-          Enemmän aikaa ladulla.
-        </p>
+        <div className="brand">
+          <img
+            src="/icons/apple-touch-icon.png"
+            alt=""
+            width="40"
+            height="40"
+          />
+          <h1>Ladut</h1>
+        </div>
+        {signedIn && (
+          <button
+            type="button"
+            className="button icon-button"
+            aria-label="Avaa asetukset"
+            onClick={() => setSettingsOpen(true)}
+          >
+            <Icon name="settings" />
+          </button>
+        )}
       </header>
-      <aside className="setup-notice">
-        <strong>Latutilanne lähteen viimeisimmän raportin mukaan.</strong>
-        <p>
-          Näet raportin ajankohdan jokaisella ladulla. Kirjaudu Google-tilillä
-          ja ota ilmoitukset käyttöön saadaksesi aamukoosteen valitsemistasi
-          laduista. Muutosilmoitukset eivät vielä ole käytössä.
-        </p>
-      </aside>
       {warning && (
         <p className="storage-warning" role="alert">
           {warning}
         </p>
       )}
-      <DevicePanel
-        device={device}
-        sync={sync}
-        error={deviceError}
-        signingIn={signingIn}
-        signIn={signIn}
-        signOut={signOut}
-        retrySync={retrySync}
-      />
-      <section className="morning-summary" aria-labelledby="morning-heading">
-        <div>
-          <p className="eyebrow">Hyvää huomenta</p>
-          <h2 id="morning-heading">Päivän ladut yhdessä koosteessa</h2>
-          <p>
-            {morningCount > 0
-              ? `${morningCount === 1 ? '1 valittu latu' : `${morningCount} valittua latua`} · aamukoosteeseen`
-              : 'Valitse koosteeseen ladut niiden ilmoitusasetuksista.'}
-          </p>
-        </div>
-        <label className="morning-time">
-          <span>Lähetysaika</span>
-          <input
-            type="time"
-            aria-describedby="morning-timezone"
-            value={preferences.morningTime}
-            required
-            onChange={(event) => {
-              if (isTime(event.target.value))
-                save({ ...preferences, morningTime: event.target.value });
-            }}
-          />
-          <small id="morning-timezone">Suomen aikaa</small>
-          <small>
-            {device?.signedIn && device.scheduledDelivery && device.subscribed
-              ? 'Aamukooste lähetetään kerran päivässä valitun ajan jälkeen. Ajan vaihtaminen ei lähetä toista koostetta samana päivänä.'
-              : 'Ajan valitseminen tallentaa toiveesi. Automaattinen lähetys edellyttää kirjautumista, ilmoituslupaa ja käynnissä olevaa ajastinta.'}
-          </small>
-        </label>
-      </section>
-      <MorningReceipt
-        summary={device?.signedIn ? device.morningSummary : null}
-      />
-      <section aria-labelledby="saved-trails-heading">
-        <div className="section-header">
-          <h2 id="saved-trails-heading">
-            Seurattavat ladut{' '}
-            <span className="trail-count">{preferences.trails.length}</span>
+      {!signedIn ? (
+        <section className="sign-in" aria-labelledby="sign-in-title">
+          <h2 id="sign-in-title">
+            Viimeisimmät latutiedot.
+            <br />
+            Helposti.
           </h2>
-          <button
-            type="button"
-            className="button button-primary"
-            onClick={() => setPickerOpen(true)}
-          >
-            ＋ Lisää latu
-          </button>
-        </div>
-        <div className="saved-feedback" role="status">
-          {message}
-        </div>
-        {preferences.trails.length > 0 && (
-          <div className="reports-toolbar">
-            <div role="status">
-              <p className="meta">
-                {loading
-                  ? 'Päivitetään latutietoja…'
-                  : snapshot
-                    ? `Tiedot haettu ${formatReportTime(snapshot.fetchedAt)}`
-                    : 'Latutietoja ei ole saatavilla'}
-              </p>
-              {refreshFailed && (
-                <p className="report-warning-text">
-                  {snapshot
-                    ? 'Päivitys ei onnistunut. Näytetään aiemmin haetut raportit.'
-                    : error}
-                </p>
-              )}
-            </div>
+          {device === null ? (
+            <p role="status">
+              {deviceError
+                ? 'Yhteyttä ei saatu.'
+                : 'Tarkistetaan kirjautumista…'}
+            </p>
+          ) : !device.ready ? (
+            <p role="status">Kirjautuminen ei ole juuri nyt käytettävissä.</p>
+          ) : (
             <button
+              className="button google-button"
               type="button"
-              className="button button-quiet"
-              disabled={loading}
-              onClick={refresh}
-            >
-              Päivitä tiedot
-            </button>
-          </div>
-        )}
-        {removed && (
-          <div className="undo-notice">
-            <span>{trailById.get(removed.trail.trailId)?.name} poistettu.</span>
-            <button
-              type="button"
-              className="button button-quiet"
+              disabled={signingIn}
               onClick={() => {
-                save(restoreTrail(preferences, removed.trail, removed.index));
-                setRemoved(null);
-                setMessage('Latu ja sen ilmoitusasetukset palautettu.');
+                void signIn();
               }}
             >
-              Kumoa
+              <span className="google-mark" aria-hidden="true">
+                G
+              </span>
+              {signingIn ? 'Siirrytään Googleen…' : 'Kirjaudu Googlella'}
             </button>
-          </div>
-        )}
-        {preferences.trails.length === 0 ? (
-          <div className="empty-state">
-            <span className="empty-symbol" aria-hidden="true">
-              ❄
-            </span>
-            <h3>Mistä lähdet hiihtämään?</h3>
-            <p>
-              Lisää suosikkilatusi Helsingistä ja Vantaalta. Valitse sitten,
-              mistä haluat ilmoituksen.
-            </p>
-            <button
-              type="button"
-              className="button button-primary"
-              onClick={() => setPickerOpen(true)}
-            >
-              Lisää ensimmäinen latu
-            </button>
-          </div>
-        ) : (
-          <div className="trail-list">
-            {preferences.trails.map((saved, index) => {
-              const trail = trailById.get(saved.trailId);
-              if (!trail) return null;
-              return (
-                <TrailCard
-                  key={trail.id}
-                  trail={trail}
-                  saved={saved}
-                  report={reportsById.get(trail.id)}
-                  loading={loading}
-                  hasSnapshot={snapshot !== null}
-                  refreshFailed={refreshFailed}
-                  onChange={(patch) => {
-                    save(updateNotifications(preferences, trail.id, patch));
-                    setMessage(`${trail.name}: ilmoitusvalinnat tallennettu.`);
-                  }}
-                  onRemove={() => {
-                    save(removeTrail(preferences, trail.id));
-                    setRemoved({ trail: saved, index });
-                    setMessage('');
-                  }}
-                />
-              );
-            })}
-          </div>
-        )}
-      </section>
-      <footer>
-        <p>
-          {device?.signedIn
-            ? 'Latuvalinnat tallennetaan Google-tiliisi liitetylle Ladut-tilille. Ilmoituslupa annetaan erikseen jokaisella puhelimella.'
-            : 'Valinnat tallennetaan tähän selaimeen. Kirjaudu Googlella tallentaaksesi ne tilillesi.'}
-        </p>
-        <p>
-          Lähde:{' '}
-          <a href="https://servicemap.hel.fi" target="_blank" rel="noreferrer">
-            Helsingin kaupungin palvelukartta
-          </a>{' '}
-          ·{' '}
-          <a
-            href="https://creativecommons.org/licenses/by/4.0/deed.fi"
-            target="_blank"
-            rel="noreferrer"
-          >
-            CC BY 4.0
-          </a>
-          . Latuluettelo päivitetty{' '}
-          {new Intl.DateTimeFormat('fi-FI').format(
-            new Date(`${catalogueRetrievedOn}T12:00:00Z`),
           )}
-        </p>
-      </footer>
-      {pickerOpen && (
-        <TrailPicker
-          selectedIds={selectedIds}
-          onClose={() => setPickerOpen(false)}
-          onAdd={(id) => {
-            if (!knownTrailIds.has(id)) return;
-            save(addTrail(preferences, id));
-            if (removed?.trail.trailId === id) setRemoved(null);
-            setMessage('Latu lisätty. Voit muuttaa sen ilmoitusasetuksia.');
-          }}
-        />
+          {deviceError && (
+            <>
+              <p className="report-warning-text" role="alert">
+                {deviceError}
+              </p>
+              {device === null && (
+                <button
+                  className="button"
+                  type="button"
+                  onClick={() => window.location.reload()}
+                >
+                  Yritä uudelleen
+                </button>
+              )}
+            </>
+          )}
+        </section>
+      ) : (
+        <>
+          <section aria-labelledby="saved-trails-heading">
+            <div className="section-header">
+              <h2 id="saved-trails-heading">
+                Omat ladut{' '}
+                <span className="trail-count">{preferences.trails.length}</span>
+              </h2>
+              <div className="section-actions">
+                {preferences.trails.length > 0 && (
+                  <button
+                    type="button"
+                    className="button icon-button button-quiet"
+                    disabled={loading}
+                    onClick={refresh}
+                    aria-label="Päivitä latutiedot"
+                  >
+                    <Icon name="refresh" />
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="button button-primary"
+                  onClick={() => setPickerOpen(true)}
+                >
+                  <Icon name="plus" />
+                  Lisää latu
+                </button>
+              </div>
+            </div>
+            <p className="sr-only" role="status">
+              {loading ? 'Päivitetään latutietoja…' : message}
+            </p>
+            {(sync === 'error' || deviceError) && (
+              <div className="undo-notice" role="alert">
+                <span>
+                  {sync === 'error'
+                    ? 'Valintoja ei voitu tallentaa tilillesi.'
+                    : deviceError}
+                </span>
+                <button
+                  type="button"
+                  className="button button-quiet"
+                  onClick={
+                    sync === 'error' ? retrySync : () => setSettingsOpen(true)
+                  }
+                >
+                  {sync === 'error' ? 'Yritä uudelleen' : 'Asetukset'}
+                </button>
+              </div>
+            )}
+            {refreshFailed && (
+              <p className="storage-warning" role="alert">
+                {snapshot
+                  ? 'Päivitys ei onnistunut. Näytetään aiemmin haetut raportit.'
+                  : error}
+              </p>
+            )}
+            {removed && (
+              <div className="undo-notice" role="status">
+                <span>
+                  {trailById.get(removed.trail.trailId)?.name} poistettu.
+                </span>
+                <button
+                  type="button"
+                  className="button button-quiet"
+                  onClick={() => {
+                    save(
+                      restoreTrail(preferences, removed.trail, removed.index),
+                    );
+                    setRemoved(null);
+                    setMessage('Latu palautettu.');
+                  }}
+                >
+                  Kumoa
+                </button>
+              </div>
+            )}
+            {preferences.trails.length === 0 ? (
+              <div className="empty-state">
+                <h3>Ei vielä omia latuja</h3>
+                <p>Lisää seurattavat ladut yllä olevasta painikkeesta.</p>
+              </div>
+            ) : (
+              <div className="trail-list">
+                {preferences.trails.map((saved, index) => {
+                  const trail = trailById.get(saved.trailId);
+                  if (!trail) return null;
+                  return (
+                    <TrailCard
+                      key={trail.id}
+                      trail={trail}
+                      saved={saved}
+                      report={reportsById.get(trail.id)}
+                      loading={loading}
+                      hasSnapshot={snapshot !== null}
+                      refreshFailed={refreshFailed}
+                      onChange={(patch) => {
+                        save(updateNotifications(preferences, trail.id, patch));
+                        setMessage('Ilmoitusasetukset tallennettu.');
+                      }}
+                      onRemove={() => {
+                        save(removeTrail(preferences, trail.id));
+                        setRemoved({ trail: saved, index });
+                        setMessage('');
+                      }}
+                    />
+                  );
+                })}
+              </div>
+            )}
+          </section>
+          {settingsOpen && (
+            <Dialog title="Asetukset" onClose={() => setSettingsOpen(false)}>
+              <section
+                className="settings-section"
+                aria-labelledby="morning-heading"
+              >
+                <h3 id="morning-heading">Päivän latutilanne</h3>
+                <label className="morning-time">
+                  <span>Lähetysaika</span>
+                  <input
+                    type="time"
+                    required
+                    value={preferences.morningTime}
+                    onChange={(event) => {
+                      if (isTime(event.target.value))
+                        save({
+                          ...preferences,
+                          morningTime: event.target.value,
+                        });
+                    }}
+                  />
+                </label>
+                <p className="meta">
+                  Suomen aikaa ·{' '}
+                  {morningTrailCount(preferences) === 1
+                    ? '1 latu mukana'
+                    : `${morningTrailCount(preferences)} latua mukana`}
+                </p>
+                <p className="meta">
+                  Yksi kooste päivässä. Valitse ladut niiden omista asetuksista.
+                </p>
+              </section>
+              <DevicePanel
+                device={device}
+                sync={sync}
+                error={deviceError}
+                signOut={async () => {
+                  await signOut();
+                  setSettingsOpen(false);
+                }}
+                retrySync={retrySync}
+              />
+              <div className="source-attribution">
+                <p>
+                  Lähde:{' '}
+                  <a
+                    href="https://servicemap.hel.fi/fi/"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Helsingin kaupungin Palvelukartta
+                  </a>{' '}
+                  ·{' '}
+                  <a
+                    href="https://creativecommons.org/licenses/by/4.0/deed.fi"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    CC BY 4.0
+                  </a>
+                </p>
+                <p>Latuluettelo {catalogueRetrievedOn}</p>
+              </div>
+            </Dialog>
+          )}
+          {pickerOpen && (
+            <TrailPicker
+              selectedIds={selectedIds}
+              onClose={() => setPickerOpen(false)}
+              onAdd={(id) => {
+                if (!knownTrailIds.has(id)) return;
+                save(addTrail(preferences, id));
+                if (removed?.trail.trailId === id) setRemoved(null);
+                setMessage('Latu lisätty.');
+              }}
+            />
+          )}
+        </>
       )}
     </main>
   );

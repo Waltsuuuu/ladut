@@ -2,9 +2,15 @@
 
 The Google sign-in release is deployed at **https://ladut.wheino.com/** as of 2026-12-03. Migration 002 was applied after saving an ignored private SQL backup. The Google web client uses exactly `https://ladut.wheino.com/api/auth.php`; credentials are installed outside `public_html`. `/api/device.php` returns `ready: true, signedIn: false`; the app and trail reports return HTTP 200. Credential and private deployment-archive URLs return 404. The live sign-in button successfully reaches Google's account chooser for the registered website.
 
-Google Auth Platform is **External / Testing**, with the owner's account registered as the initial test user. Public access is not enabled. The registered app home page is `https://ladut.wheino.com/` and authorized domain is `wheino.com`. Complete the remaining branding/privacy configuration and public-release checks before publishing to everyone.
+Google Auth Platform is **External / Testing**, with the owner's account registered as the initial test user. The app requests only `openid email`, so Google’s [basic-identity exception](https://support.google.com/cloud/answer/15549945?hl=en) permits users outside the test list. Only the owner’s completed sign-in has been verified; a second-account smoke test remains outstanding. The registered app home page is `https://ladut.wheino.com/` and authorized domain is `wheino.com`. The Publish app button is currently disabled until the remaining branding configuration is completed. This does not change the documented basic-identity exception.
 
 The existing runtime storage, database password and stable VAPID keys were preserved during the update. The private backend directory retains owner-only access (700); the Google credential JSON and private PHP configuration were set to 600. Historical code-based registration is disabled by the deployed account release. The owner has confirmed iPhone Google sign-in, a test push and a scheduled morning summary. Migration 003 is installed, and a one-minute Hostinger cron runs the private scheduler. Its first daily summary was accepted at 02:54:02 Helsinki time on 2026-12-03 on the first attempt; the subsequent run sent zero duplicates. Cron uses PHP 8.2.36 and the website uses PHP 8.3. Condition/maintenance change notifications are not implemented yet. See [morning scheduler setup](morning-notifications.md).
+
+## UI release — 2026-12-03
+
+The approved minimal redesign is deployed. The frontend-only archive replaced assets, icons, index, manifest and service worker, and added the ski background image. The PHP API, private configuration, database, runtime data and scheduler were not changed. The previous frontend build remains available in the ignored `output/ladut-name-deploy/` release for rollback.
+
+Live HTML, JavaScript and CSS match the built release byte for byte. The ski image is served successfully at its original dimensions, with a smaller re-encoded response from the hosting/CDN. Trail reports and the unsigned device-status endpoint return HTTP 200. The welcome page includes the logo favicon, and the dashboard retains source-date warnings, per-trail dialogs, removal undo, and morning settings. All UI review fixtures remain outside the deployment.
 
 ## Preflight
 

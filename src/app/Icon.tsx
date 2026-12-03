@@ -1,0 +1,34 @@
+export function Icon({
+  name,
+}: {
+  name: 'settings' | 'close' | 'plus' | 'refresh';
+}) {
+  return (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {name === 'settings' && (
+        <>
+          <path d="m9 3-.6 2.3-2 .9-2.2-.6-2 3.4 1.6 1.7v2.6L2.2 15l2 3.4 2.2-.6 2 .9L9 21h4l.6-2.3 2-.9 2.2.6 2-3.4-1.6-1.7v-2.6L19.8 9l-2-3.4-2.2.6-2-.9L13 3Z" />
+          <circle cx="11" cy="12" r="3" />
+        </>
+      )}
+      {name === 'close' && <path d="m6 6 12 12M6 18 18 6" />}
+      {name === 'plus' && <path d="M12 5v14M5 12h14" />}
+      {name === 'refresh' && (
+        <>
+          <path d="M20 7v5h-5M4 17v-5h5" />
+          <path d="M6.1 7a7 7 0 0 1 11.6-1L20 9M4 15l2.3 3A7 7 0 0 0 18 17" />
+        </>
+      )}
+    </svg>
+  );
+}
