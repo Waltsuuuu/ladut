@@ -633,6 +633,9 @@ fieldset:disabled {
   color: #a0382b;
   width: 100%;
 }
+.notification-notice-wrap {
+  overflow: hidden;
+}
 .notification-notice {
   position: relative;
   margin-bottom: 1.5rem;
@@ -641,27 +644,35 @@ fieldset:disabled {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 0.9rem;
+  box-shadow: 0 8px 24px #10271f26;
+  touch-action: pan-y;
+  transition:
+    transform 180ms ease,
+    opacity 180ms ease;
 }
-.notification-notice::before {
-  content: '';
+.notification-notice-close {
   position: absolute;
-  top: -0.45rem;
-  right: 0.9rem;
-  width: 0.8rem;
-  height: 0.8rem;
-  transform: rotate(45deg);
-  background: var(--surface);
-  border-top: 1px solid var(--border);
-  border-left: 1px solid var(--border);
+  top: 0.25rem;
+  right: 0.25rem;
+}
+.notification-notice[data-dragging='true'] {
+  transition: none;
+  cursor: grabbing;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.notification-notice[data-leaving='true'] {
+  pointer-events: none;
 }
 .notification-notice h2 {
+  padding-right: 2.25rem;
   font-size: 1rem;
 }
 .notification-notice p {
   margin-top: 0.5rem;
   font-size: 0.9375rem;
 }
-.notification-notice .button {
+.notification-notice > .button:not(.notification-notice-close) {
   margin-top: 0.85rem;
 }
 .device-panel {
@@ -898,7 +909,8 @@ fieldset:disabled {
   flex-shrink: 0;
 }
 @media (prefers-reduced-motion: reduce) {
-  .removal-notice {
+  .removal-notice,
+  .notification-notice {
     transition: none;
   }
 }

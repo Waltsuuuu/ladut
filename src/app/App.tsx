@@ -18,6 +18,7 @@ import { RemovalNotice } from '../features/trails/RemovalNotice';
 import { TrailPicker } from '../features/trails/TrailPicker';
 import { useDevicePreferences } from '../features/device/useDevicePreferences';
 import { DevicePanel } from '../features/device/DevicePanel';
+import { NotificationNotice } from '../features/device/NotificationNotice';
 import { useNotificationStatus } from '../features/device/useNotificationStatus';
 import { useTrailReports } from '../features/trails/useTrailReports';
 import { Dialog } from './Dialog';
@@ -80,33 +81,13 @@ export function App() {
           </button>
         )}
       </header>
-      {signedIn && notifications.enabled === false && (
-        <section
-          className="notification-notice"
-          aria-labelledby="notification-notice-title"
-        >
-          <h2 id="notification-notice-title">Ota ilmoitukset käyttöön</h2>
-          <p>
-            Saat valitsemiesi latujen päivitykset ja päivän latutilanteen
-            puhelimeesi. Avaa ilmoitusasetukset yläkulman rattaasta.
-          </p>
-          {notifications.support === 'install' && (
-            <p>
-              Lisää Ladut ensin iPhonen kotivalikkoon ja avaa sovellus sieltä.
-            </p>
-          )}
-          {notifications.support === 'unsupported' && (
-            <p>Ilmoitukset tarvitsevat niitä tukevan selaimen.</p>
-          )}
-          <button
-            type="button"
-            className="button"
-            onClick={() => setSettingsOpen(true)}
-          >
-            <Icon name="settings" />
-            Avaa ilmoitusasetukset
-          </button>
-        </section>
+      {device?.signedIn && notifications.enabled === false && (
+        <NotificationNotice
+          key={device.deviceId}
+          deviceId={device.deviceId}
+          support={notifications.support}
+          onOpenSettings={() => setSettingsOpen(true)}
+        />
       )}
       {warning && (
         <p className="storage-warning" role="alert">
