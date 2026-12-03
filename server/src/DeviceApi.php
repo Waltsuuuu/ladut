@@ -60,7 +60,7 @@ final class DeviceApi
         // Revalidate stored destinations before making any outbound push request.
         $subscription = DeviceInput::subscription(json_decode($device['subscription'], true, 16, JSON_THROW_ON_ERROR));
         $result = ($this->sendPush)($subscription, [
-            'title' => 'Antin ladut',
+            'title' => 'Ladut · Testi-ilmoitus',
             'body' => 'Testi-ilmoitus saapui! Ladut ovat nyt yhden napautuksen päässä.',
             'url' => '/',
             'tag' => 'antin-ladut-test',

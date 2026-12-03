@@ -63,13 +63,19 @@ final class MorningSummary
     {
         $prefix = $summary['unavailable'] ? 'Latutietojen haku ei onnistunut. ' : ($summary['isFallback'] ? 'Päivitys ei onnistunut; välimuistitiedot. ' : '');
         $lines = [];
+        $used = strlen($prefix);
         foreach (array_slice($summary['rows'], 0, 4) as $row) {
-            $lines[] = mb_substr($row['name'], 0, 65) . ': ' . mb_substr($row['detail'], 0, 160);
+            $line = mb_substr($row['name'], 0, 65) . ': ' . mb_substr($row['detail'], 0, 160);
+            // Keep complete preview rows and reserve room for the omitted-trail count.
+            if ($used + strlen($line) + 1 > 1100) break;
+            $lines[] = $line;
+            $used += strlen($line) + 1;
         }
-        $extra = count($summary['rows']) > 4 ? "\n+" . (count($summary['rows']) - 4) . ' muuta latua sovelluksessa.' : '';
+        $remaining = count($summary['rows']) - count($lines);
+        $extra = $remaining > 0 ? "\n+" . $remaining . ' muuta latua sovelluksessa.' : '';
         return [
-            'title' => 'Antin ladut · aamukooste',
-            'body' => mb_strcut($prefix . implode("\n", $lines), 0, 1200, 'UTF-8') . $extra,
+            'title' => 'Ladut · Päivän latutilanne',
+            'body' => $prefix . implode("\n", $lines) . $extra,
             'url' => '/?view=morning',
             'tag' => 'morning-' . $summary['date'],
         ];

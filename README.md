@@ -1,4 +1,4 @@
-# Antin ladut
+# Ladut
 
 A personal ski trail app for Helsinki and Vantaa. Built for an iPhone user who wants favourite trails, a daily morning summary, and optional condition-change alerts.
 

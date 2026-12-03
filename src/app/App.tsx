@@ -54,7 +54,7 @@ export function App() {
     <main className="app-shell">
       <header className="app-header">
         <p className="eyebrow">
-          Antin ladut <span aria-hidden="true">/</span> Helsinki & Vantaa
+          Ladut <span aria-hidden="true">/</span> Helsinki & Vantaa
         </p>
         <h1>Omat ladut.</h1>
         <p>

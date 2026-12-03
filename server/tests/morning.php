@@ -137,10 +137,23 @@ test('Helsinki local midnight expires old pending work instead of backfilling',f
     $scheduler->run(new DateTimeImmutable('2026-12-02T22:01:00Z'));
     check($state->sent===[] && $pdo->query('SELECT status FROM morning_deliveries')->fetchColumn()==='failed');
 });
+test('multiple trails appear as separate preview rows and overflow has an accurate count',function(): void {
+    $summary=['date'=>'2026-12-03','unavailable'=>false,'isFallback'=>false,'rows'=>[
+        ['name'=>'Hakunila','detail'=>'Hyvä · raportti 3.12.2026 06:00'],
+        ['name'=>'Paloheinä','detail'=>'Tyydyttävä · raportti 3.12.2026 06:15'],
+    ]];
+    $payload=MorningSummary::payload($summary);
+    check($payload['title']==='Ladut · Päivän latutilanne');
+    check(str_contains($payload['body'],"Hakunila: Hyvä") && str_contains($payload['body'],"\nPaloheinä: Tyydyttävä"));
+    check(!str_contains($payload['body'],'muuta latua'));
+    $summary['rows']=array_fill(0,6,['name'=>'Latu','detail'=>'Hyvä']);
+    $payload=MorningSummary::payload($summary);
+    check(substr_count($payload['body'],'Latu: Hyvä')===4 && str_contains($payload['body'],'+2 muuta latua'));
+});
 test('long notifications remain bounded while full summary retains all trails',function(): void {
     $summary=['date'=>'2026-12-03','unavailable'=>false,'isFallback'=>false,'rows'=>array_fill(0,200,['name'=>str_repeat('ä',200),'detail'=>str_repeat('ö',250)])];
     $payload=MorningSummary::payload($summary); check(strlen($payload['body'])<1400 && mb_check_encoding($payload['body'],'UTF-8'));
-    check(count($summary['rows'])===200 && str_contains($payload['body'],'196 muuta'));
+    check(count($summary['rows'])===200 && str_contains($payload['body'],'198 muuta'));
 });
 test('private CLI lock prevents overlapping jobs and health reflects recent successful runs',function(): void {
     global $keys;

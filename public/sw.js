@@ -10,8 +10,7 @@ self.addEventListener('push', (event) => {
   } catch {
     /* Always display a notification. */
   }
-  const title =
-    typeof payload.title === 'string' ? payload.title : 'Antin ladut';
+  const title = typeof payload.title === 'string' ? payload.title : 'Ladut';
   const body =
     typeof payload.body === 'string'
       ? payload.body
