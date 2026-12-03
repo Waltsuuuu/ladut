@@ -4,7 +4,7 @@ The Google sign-in release is deployed at **https://ladut.wheino.com/** as of 20
 
 Google Auth Platform is **External / Testing**, with the owner's account registered as the initial test user. Public access is not enabled. The registered app home page is `https://ladut.wheino.com/` and authorized domain is `wheino.com`. Complete the remaining branding/privacy configuration and public-release checks before publishing to everyone.
 
-The existing runtime storage, database password and stable VAPID keys were preserved during the update. The private backend directory retains owner-only access (700); the Google credential JSON and private PHP configuration were set to 600. Historical code-based registration is disabled by the deployed account release. Real Google callback completion in the iPhone Home Screen app and actual push delivery remain unverified. Automatic morning/change notifications are not implemented yet.
+The existing runtime storage, database password and stable VAPID keys were preserved during the update. The private backend directory retains owner-only access (700); the Google credential JSON and private PHP configuration were set to 600. Historical code-based registration is disabled by the deployed account release. The owner has confirmed iPhone Google sign-in, a test push and a scheduled morning summary. Migration 003 is installed, and a one-minute Hostinger cron runs the private scheduler. Its first daily summary was accepted at 02:54:02 Helsinki time on 2026-12-03 on the first attempt; the subsequent run sent zero duplicates. Cron uses PHP 8.2.36 and the website uses PHP 8.3. Condition/maintenance change notifications are not implemented yet. See [morning scheduler setup](morning-notifications.md).
 
 ## Preflight
 

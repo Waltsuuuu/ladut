@@ -1,6 +1,8 @@
 # Scheduled morning summaries
 
-Implemented locally; production cron activation is pending. The owner has confirmed successful Google login and receipt of a test push on iPhone. A test push does not invoke the daily scheduler.
+Deployed and activated on 2026-12-03. Hostinger runs the private CLI every minute. The first daily summary was accepted by the push service at **02:54:02 Europe/Helsinki** on the first attempt, and the owner confirmed it appeared on iPhone. A later cron run completed with zero new sends, confirming daily duplicate suppression. A test push remains separate from the daily scheduler.
+
+Migration 003 is installed and the pre-migration database backup is saved in ignored private storage. The actual command is `/usr/bin/php /home/u715470332/domains/ladut.wheino.com/antin-ladut-backend/bin/schedule.php` with `* * * * *`. The successful cron heartbeat reports PHP **8.2.36** (the website PHP is 8.3). The private script and heartbeat return 404 from public website URLs, and live trail reports still return HTTP 200.
 
 ## Delivery behaviour
 

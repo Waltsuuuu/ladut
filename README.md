@@ -4,7 +4,7 @@ A personal ski trail app for Helsinki and Vantaa. Built for an iPhone user who w
 
 ## Status
 
-Trail management and live conditions are deployed. Google sign-in with account-saved preferences and separate phone subscriptions is deployed and configured. The live sign-in button reaches Google; the OAuth app is in testing mode with the owner's account enabled. The owner has confirmed iPhone login and a received test notification. Morning delivery is implemented locally and awaiting cron activation; condition-change delivery remains a later milestone.
+Trail management and live conditions are deployed. Google sign-in with account-saved preferences and separate phone subscriptions is deployed and configured. The live sign-in button reaches Google; the OAuth app is in testing mode with the owner's account enabled. The owner has confirmed iPhone login and a received test notification. Morning delivery is active through Hostinger cron, and the owner has confirmed receipt of an actual scheduled summary. Condition-change delivery remains a later milestone.
 
 ## Stack
 
@@ -72,7 +72,7 @@ As features land, keep their components, data mapping, and types together under 
 
 The picker uses a compact snapshot of 154 source entries retrieved on 2026-12-02 from the city's [Service Map API](https://api.hel.fi/servicemap/v2/unit/?service=191&municipality=helsinki,vantaa&page_size=1000). It includes source IDs, Finnish names, and municipality only. Municipal service ownership can include trails outside city boundaries. `npm run catalogue:update` refreshes the picker snapshot explicitly; review changes before committing. The separate condition endpoint fetches current reports at runtime.
 
-Signed-out choices stay local. Google sign-in automatically creates a new account from current choices or restores an existing account's saved choices. Preferences belong to accounts; notification subscriptions belong to each signed-in device. Saves retain a local pending-draft fallback. The account panel can request notification permission, send a rate-limited test and log out. Automatic delivery is not scheduled yet. See [Google and notification setup](docs/notifications-setup.md).
+Signed-out choices stay local. Google sign-in automatically creates a new account from current choices or restores an existing account's saved choices. Preferences belong to accounts; notification subscriptions belong to each signed-in device. Saves retain a local pending-draft fallback. The account panel can request notification permission, send a rate-limited test and log out. Daily morning delivery runs from Hostinger cron; changing the time does not send a second daily summary after today’s has already been accepted. See [Google and notification setup](docs/notifications-setup.md).
 
 ## Planned behaviour
 
