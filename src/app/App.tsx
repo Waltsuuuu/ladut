@@ -265,6 +265,48 @@ export function App() {
                   Yksi kooste päivässä. Valitse ladut niiden omista asetuksista.
                 </p>
               </section>
+              <section
+                className="settings-section"
+                aria-labelledby="quiet-heading"
+              >
+                <h3 id="quiet-heading">Muutosilmoitusten hiljainen aika</h3>
+                <label className="morning-time">
+                  <span>Alkaa</span>
+                  <input
+                    type="time"
+                    required
+                    value={preferences.quietStart}
+                    onChange={(event) => {
+                      if (isTime(event.target.value))
+                        save({
+                          ...preferences,
+                          quietStart: event.target.value,
+                        });
+                    }}
+                  />
+                </label>
+                <label className="morning-time">
+                  <span>Päättyy</span>
+                  <input
+                    type="time"
+                    required
+                    value={preferences.quietEnd}
+                    onChange={(event) => {
+                      if (isTime(event.target.value))
+                        save({ ...preferences, quietEnd: event.target.value });
+                    }}
+                  />
+                </label>
+                <p className="meta">
+                  Suomen aikaa. Kunto- ja huoltoilmoitukset odottavat hiljaisen
+                  ajan päättymistä. Sama alkamis- ja päättymisaika poistaa
+                  hiljaisen ajan käytöstä.
+                </p>
+                <p className="meta">
+                  Päivän latutilanne lähetetään valitsemaasi lähetysaikaan myös
+                  hiljaisen ajan aikana.
+                </p>
+              </section>
               <DevicePanel
                 device={device}
                 sync={sync}

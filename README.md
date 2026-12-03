@@ -11,7 +11,7 @@ Easy ski-trail updates for anyone skiing in Helsinki, Vantaa and Espoo. Save you
 3. Read each trail’s condition, report date and latest available grooming time on its card.
 4. Tap **Kartta** to view the trail on an interactive map. Where route geometry is available, the map draws it; otherwise it clearly marks the trail’s location.
 5. Open a trail’s gear button to choose morning, grooming and condition-change notifications, pause its notifications or remove it.
-6. Open the header’s settings button to choose the morning delivery time and enable notifications on your device.
+6. Open the header’s settings button to choose the morning delivery time and quiet hours, and enable notifications on your device.
 
 Your saved trails and notification choices follow your Google account across devices. Notification permission is enabled separately on each device. The interface is in Finnish.
 
@@ -21,7 +21,7 @@ In Safari, open Ladut and choose **Share → Add to Home Screen**. Open the inst
 
 The morning notification is sent once a day after your selected time, in Finnish local time. It includes your selected trails even when conditions have not changed. Changing the time after today’s notification has been sent does not send another one that day.
 
-Each trail also has switches for new grooming reports and condition changes. Change alerts run from 07:00–22:00 Finnish time; overnight changes wait until morning. A report already covered by your morning notification does not send a duplicate change alert.
+Each trail also has switches for new grooming reports and condition changes. Change alerts wait during your saved quiet hours (22:00–07:00 Finnish time by default). Set the same start and end time to turn quiet hours off. Your daily summary keeps its chosen delivery time, including during quiet hours. A report already covered by your morning notification does not send a duplicate change alert.
 
 ### Reading trail reports
 

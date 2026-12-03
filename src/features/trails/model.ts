@@ -19,13 +19,21 @@ export interface SavedTrail {
 export interface Preferences {
   version: 1;
   morningTime: string;
+  quietStart: string;
+  quietEnd: string;
   trails: SavedTrail[];
 }
 
 export const STORAGE_KEY = 'antin-ladut.preferences.v1';
 
 export function emptyPreferences(): Preferences {
-  return { version: 1, morningTime: '07:00', trails: [] };
+  return {
+    version: 1,
+    morningTime: '07:00',
+    quietStart: '22:00',
+    quietEnd: '07:00',
+    trails: [],
+  };
 }
 
 export function isTime(value: unknown): value is string {
@@ -50,6 +58,10 @@ export function parsePreferences(
   ) {
     throw new Error('Invalid preferences');
   }
+  const quietStart = data.quietStart === undefined ? '22:00' : data.quietStart;
+  const quietEnd = data.quietEnd === undefined ? '07:00' : data.quietEnd;
+  if (!isTime(quietStart) || !isTime(quietEnd))
+    throw new Error('Invalid quiet hours');
   const seen = new Set<string>();
   const trails: SavedTrail[] = [];
   for (const item of data.trails) {
@@ -81,7 +93,13 @@ export function parsePreferences(
       },
     });
   }
-  return { version: 1, morningTime: data.morningTime, trails };
+  return {
+    version: 1,
+    morningTime: data.morningTime,
+    quietStart,
+    quietEnd,
+    trails,
+  };
 }
 
 export function addTrail(

@@ -26,7 +26,7 @@ if ($dsn === 'sqlite::memory:') { $sql = str_replace(' ENGINE=InnoDB DEFAULT CHA
 foreach (explode(';', $sql) as $statement) { if (trim($statement) !== '') $pdo->exec($statement); }
 $store = new DeviceStore($pdo);
 $now = 1800000000;
-$preferences = ['version'=>1,'morningTime'=>'07:00','trails'=>[['trailId'=>'54009','notifications'=>['enabled'=>true,'morning'=>true,'maintenance'=>false,'condition'=>true]]]];
+$preferences = ['version'=>1,'morningTime'=>'07:00','quietStart'=>'22:00','quietEnd'=>'07:00','trails'=>[['trailId'=>'54009','notifications'=>['enabled'=>true,'morning'=>true,'maintenance'=>false,'condition'=>true]]]];
 $keys = VAPID::createVapidKeys();
 $subscription = ['endpoint'=>'https://web.push.apple.com/test-token','keys'=>['p256dh'=>$keys['publicKey'],'auth'=>rtrim(strtr(base64_encode(random_bytes(16)), '+/', '-_'), '=')]];
 $sent = [];
@@ -36,6 +36,10 @@ $invoke = fn ($resource,$method,$body=[],$token=null,$at=null,$origin='https://l
 $tests = 0;
 function test(string $name, Closure $run): void { global $tests; $run(); ++$tests; echo "PASS $name\n"; }
 
+test('legacy preference records default to the previous quiet hours without a database migration', function () use ($preferences): void {
+    $legacy = $preferences; unset($legacy['quietStart'], $legacy['quietEnd']);
+    check(DeviceInput::preferences($legacy, ['54009'=>true]) === $preferences);
+});
 test('unauthenticated requests cannot read preferences, subscribe or send push', function () use ($invoke): void {
     check($invoke('device','GET')['body'] === ['ready'=>true,'signedIn'=>false]);
     rejected(fn () => $invoke('device','PUT'),401);
@@ -67,8 +71,15 @@ test('legacy pairing endpoint is disabled even for a valid-looking code', functi
     rejected(fn () => $invoke('device','POST',['code'=>'ABCD-EFGH-IJKL-MNOP','preferences'=>$preferences]),405);
 });
 test('preferences round-trip with independent toggles and strict trail validation', function () use ($invoke,$preferences,$token): void {
-    $next = $preferences; $next['morningTime']='08:15'; $next['trails'][0]['notifications']['enabled']=false;
+    $next = $preferences; $next['morningTime']='08:15'; $next['quietStart']='21:30'; $next['quietEnd']='08:45'; $next['trails'][0]['notifications']['enabled']=false;
     $invoke('device','PUT',['preferences'=>$next],$token);
+    check($invoke('device','GET',[],$token)['body']['preferences'] === $next);
+    foreach (['quietStart','quietEnd'] as $field) {
+        foreach (['24:00','7:00','12:60','',null,2200] as $invalid) {
+            $bad=[...$next,$field=>$invalid];
+            rejected(fn () => $invoke('device','PUT',['preferences'=>$bad],$token),400);
+        }
+    }
     check($invoke('device','GET',[],$token)['body']['preferences'] === $next);
     $bad=$next; $bad['trails'][0]['notifications']['enabled']='false';
     rejected(fn () => $invoke('device','PUT',['preferences'=>$bad],$token),400);
@@ -84,6 +95,9 @@ test('accounts are isolated and a second phone restores the account preferences'
     check($invoke('device','GET',[],$other['token'])['body']['preferences']['morningTime'] === '09:30');
     $secondPhone=$store->signIn(['sub'=>'google-user-one','email'=>'updated@example.com'], $preferences, $now);
     check($invoke('device','GET',[],$secondPhone['token'])['body']['preferences']['morningTime'] === '08:15');
+    check($invoke('device','GET',[],$secondPhone['token'])['body']['preferences']['quietStart'] === '21:30');
+    check($invoke('device','GET',[],$secondPhone['token'])['body']['preferences']['quietEnd'] === '08:45');
+    check($invoke('device','GET',[],$other['token'])['body']['preferences']['quietStart'] === '22:00');
     check($invoke('device','GET',[],$token)['body']['email'] === 'updated@example.com');
     $invoke('device','PUT',['preferences'=>$otherPreferences],$secondPhone['token']);
     check($invoke('device','GET',[],$token)['body']['preferences']['morningTime'] === '09:30');

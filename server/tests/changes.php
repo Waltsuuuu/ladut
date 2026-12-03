@@ -152,4 +152,79 @@ test('expired subscriptions are removed only if they were not replaced during se
 test('quiet-hour boundaries follow Finnish time through spring and autumn DST changes',function() {
     foreach(['2027-03-28T00:30:00Z'=>'2027-03-28T04:00:00Z','2026-10-25T00:30:00Z'=>'2026-10-25T05:00:00Z','2026-10-25T01:30:00Z'=>'2026-10-25T05:00:00Z'] as $from=>$to) check(TrailChanges::nextAllowed(new DateTimeImmutable($from))===(new DateTimeImmutable($to))->getTimestamp());
 });
+test('custom overnight quiet hours defer without spending attempts and release at the saved end',function() {
+    [$pdo,$devices,$phones,$events,$worker,$state,$device,$prefs,$now]=fixture();
+    $prefs['quietStart']='21:30'; $prefs['quietEnd']='08:45'; $devices->savePreferences($device['id'],$prefs); $worker->run($now);
+    $night=new DateTimeImmutable('2026-12-03T21:30:00+02:00'); change($state,$night); $worker->run($night);
+    $worker->run($night->modify('+1 minute')); check($state->sent===[]);
+    check((int)$pdo->query('SELECT attempts FROM change_deliveries')->fetchColumn()===0);
+    $worker->run(new DateTimeImmutable('2026-12-04T08:44:00+02:00')); check($state->sent===[]);
+    check($worker->run(new DateTimeImmutable('2026-12-04T08:45:00+02:00'))['sent']===1);
+    $worker->run(new DateTimeImmutable('2026-12-04T08:46:00+02:00')); check(count($state->sent)===1);
+});
+test('shortening quiet hours releases pending work on the next run and extending them still blocks',function() {
+    [$pdo,$devices,$phones,$events,$worker,$state,$device,$prefs,$now]=fixture(); $worker->run($now);
+    $night=new DateTimeImmutable('2026-12-03T22:00:00+02:00'); change($state,$night); $worker->run($night);
+    $prefs['quietStart']='22:00'; $prefs['quietEnd']='06:00'; $devices->savePreferences($device['id'],$prefs);
+    $early=new DateTimeImmutable('2026-12-04T06:00:00+02:00'); check($worker->run($early)['sent']===1);
+    $prefs['quietEnd']='09:00'; $devices->savePreferences($device['id'],$prefs);
+    change($state,$early->modify('+1 minute'),'maintenance'); $worker->run($early->modify('+1 minute')); check(count($state->sent)===1);
+    check($worker->run(new DateTimeImmutable('2026-12-04T09:00:00+02:00'))['sent']===1);
+});
+test('a retry crossing custom quiet hours waits without consuming further push attempts',function() {
+    [$pdo,$devices,$phones,$events,$worker,$state,$device,$prefs,$now]=fixture();
+    $prefs['quietStart']='10:01'; $prefs['quietEnd']='10:05'; $devices->savePreferences($device['id'],$prefs); $worker->run($now);
+    change($state,$now); $state->outcome=['success'=>false,'expired'=>false]; check($worker->run($now)['retry']===1);
+    check($state->sent[0][2]===60);
+    $state->outcome=['success'=>true,'expired'=>false];
+    foreach([1,2,3,4] as $minutes) $worker->run($now->modify("+$minutes minutes"));
+    check(count($state->sent)===1 && (int)$pdo->query('SELECT attempts FROM change_deliveries')->fetchColumn()===1);
+    check($worker->run($now->modify('+5 minutes'))['sent']===1 && count($state->sent)===2);
+    check($state->sent[0][1]['tag']===$state->sent[1][1]['tag']);
+});
+test('account quiet-hour edits while fetching defer a queued event before sending',function() {
+    [$pdo,$devices,$phones,$events,$worker,$state,$device,$prefs,$now]=fixture(); $worker->run($now); change($state,$now);
+    $prefs['quietStart']='09:00'; $prefs['quietEnd']='11:00';
+    $state->fetchHook=fn()=>$devices->savePreferences($device['id'],$prefs);
+    $worker->run($now); check($state->sent===[]);
+    $state->fetchHook=null; check($worker->run($now->modify('+1 hour'))['sent']===1);
+});
+test('different accounts use their own hours and equal times permit overnight change alerts',function() {
+    [$pdo,$devices,$phones,$events,$worker,$state,$device,$prefs,$now,$sub]=fixture();
+    $otherPrefs=[...$prefs,'quietStart'=>'00:00','quietEnd'=>'00:00'];
+    $other=$devices->signIn(['sub'=>'night-skier','email'=>'night@example.com'],$otherPrefs,$now->getTimestamp()); $devices->saveSubscription($other['id'],$sub);
+    $worker->run($now); $night=new DateTimeImmutable('2026-12-03T22:00:00+02:00'); change($state,$night);
+    check($worker->run($night)['sent']===1 && count($state->sent)===1);
+    check((int)$pdo->query("SELECT COUNT(*) FROM change_deliveries WHERE status='pending'")->fetchColumn()===1);
+    check($state->sent[0][2]===3600);
+});
+test('daytime, overnight and disabled quiet ranges have inclusive starts and exclusive ends',function() {
+    foreach([
+        ['2026-12-03T12:14:59+02:00','12:15','13:30','2026-12-03T12:14:59+02:00',1],
+        ['2026-12-03T12:15:00+02:00','12:15','13:30','2026-12-03T13:30:00+02:00',0],
+        ['2026-12-03T13:30:00+02:00','12:15','13:30','2026-12-03T13:30:00+02:00',3600],
+        ['2026-12-03T23:59:30+02:00','00:00','08:00','2026-12-03T23:59:30+02:00',30],
+        ['2026-12-04T00:00:00+02:00','00:00','08:00','2026-12-04T08:00:00+02:00',0],
+        ['2026-12-03T23:00:00+02:00','00:00','00:00','2026-12-03T23:00:00+02:00',3600],
+    ] as [$at,$start,$end,$next,$ttl]) {
+        $now=new DateTimeImmutable($at); $prefs=['quietStart'=>$start,'quietEnd'=>$end];
+        check(TrailChanges::nextAllowed($now,$prefs)===(new DateTimeImmutable($next))->getTimestamp(),$at);
+        check(TrailChanges::deliveryTtl($now,$prefs)===$ttl,'TTL '.$at);
+    }
+});
+test('custom DST boundaries cover the repeated hour and clamp skipped times to the clock jump',function() {
+    foreach([
+        ['2027-03-28T00:59:00Z','22:00','03:30','2027-03-28T01:00:00Z'],
+        ['2027-03-28T01:00:00Z','22:00','03:30','2027-03-28T01:00:00Z'],
+        ['2027-03-28T01:00:00Z','03:30','05:00','2027-03-28T02:00:00Z'],
+        ['2026-10-25T00:30:00Z','03:30','03:45','2026-10-25T01:45:00Z'],
+        ['2026-10-25T01:00:00Z','03:30','03:45','2026-10-25T01:45:00Z'],
+        ['2026-10-25T01:44:59Z','03:30','03:45','2026-10-25T01:45:00Z'],
+        ['2026-10-25T01:45:00Z','03:30','03:45','2026-10-25T01:45:00Z'],
+    ] as [$at,$start,$end,$next]) {
+        check(TrailChanges::nextAllowed(new DateTimeImmutable($at),['quietStart'=>$start,'quietEnd'=>$end])===(new DateTimeImmutable($next))->getTimestamp(),$at);
+    }
+    check(TrailChanges::deliveryTtl(new DateTimeImmutable('2026-10-25T00:29:30Z'),['quietStart'=>'03:30','quietEnd'=>'03:45'])===30);
+    check(TrailChanges::deliveryTtl(new DateTimeImmutable('2027-03-28T00:59:30Z'),['quietStart'=>'03:30','quietEnd'=>'05:00'])===30);
+});
 echo "$tests change-alert tests passed on ".($dsn==='sqlite::memory:'?'sqlite':'mysql')."\n";

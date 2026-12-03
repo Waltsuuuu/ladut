@@ -130,7 +130,9 @@ export function TrailCard({
                 />
               </label>
             </fieldset>
-            <p className="meta">Muutosilmoitukset klo 07–22 Suomen aikaa.</p>
+            <p className="meta">
+              Muutosilmoitukset noudattavat asetusten hiljaista aikaa.
+            </p>
           </section>
           <button
             type="button"

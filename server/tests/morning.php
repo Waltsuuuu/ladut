@@ -56,6 +56,14 @@ test('first due run sends once; unchanged reports and changed time cannot duplic
     $saved=$store->latestMorning($store->authenticate($device['token'],$now->getTimestamp())['account_id']);
     check($saved['date']==='2026-12-04' && count($saved['rows'])===1);
 });
+test('custom quiet hours do not delay the chosen morning summary or duplicate it',function(): void {
+    [$pdo,$store,$queue,$scheduler,$state,$device,$prefs,$now]=fixture();
+    $prefs['quietStart']='20:00'; $prefs['quietEnd']='10:00';
+    $store->savePreferences($device['id'],$prefs);
+    check($scheduler->run($now)['sent']===1);
+    $scheduler->run($now->modify('+1 minute'));
+    check(count($state->sent)===1);
+});
 test('one daily delivery per phone while preferences remain shared by account',function(): void {
     [$pdo,$store,$queue,$scheduler,$state,$device,$prefs,$now,$subscription]=fixture();
     $other=$store->signIn(['sub'=>'test-google','email'=>'person@example.com'],$prefs,$now->getTimestamp()); $store->saveSubscription($other['id'],$subscription);

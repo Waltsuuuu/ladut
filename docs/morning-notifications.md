@@ -7,6 +7,7 @@ Migration 003 is installed and the pre-migration database backup is saved in ign
 ## Delivery behaviour
 
 - A private PHP CLI job runs from Hostinger cron every minute. No VPS, browser timer, or public send endpoint is used.
+- Morning summaries keep the selected delivery time even during the account’s change-alert quiet hours.
 - Due time is interpreted in `Europe/Helsinki`. Delivery starts on the first cron run at/after the chosen local time; provider/device delays are possible.
 - Only signed-in, unexpired phone sessions with a stored push subscription and at least one trail with both `enabled` and `morning` selected are eligible.
 - A unique database key on phone ID + local calendar date prevents a second scheduled summary that day, even after changing the time or rerunning cron. Reports do not need to change for tomorrow's summary to send. Test notifications are separate.

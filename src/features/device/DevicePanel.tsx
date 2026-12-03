@@ -164,7 +164,7 @@ export function DevicePanel({
           )}
           <p className="meta">
             {device.changeDelivery
-              ? 'Muutosilmoitukset käytössä klo 07–22 Suomen aikaa.'
+              ? 'Muutosilmoitusten ajastin käytössä. Hiljainen aika määräytyy yllä olevista asetuksista.'
               : 'Muutosilmoitusten ajastin ei juuri nyt vastaa.'}
           </p>
           {!device.scheduledDelivery && (

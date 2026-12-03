@@ -15,6 +15,14 @@ final class DeviceInput
             || !is_array($value['trails'] ?? null) || !array_is_list($value['trails']) || count($value['trails']) > 200) {
             throw new ApiError(400, 'Virheelliset latuvalinnat.');
         }
+        $quiet = [];
+        foreach (['quietStart' => '22:00', 'quietEnd' => '07:00'] as $key => $default) {
+            $time = array_key_exists($key, $value) ? $value[$key] : $default;
+            if (!is_string($time) || !preg_match('/^([01]\d|2[0-3]):[0-5]\d$/D', $time)) {
+                throw new ApiError(400, 'Virheellinen hiljainen aika.');
+            }
+            $quiet[$key] = $time;
+        }
         $trails = [];
         $seen = [];
         foreach ($value['trails'] as $trail) {
@@ -36,7 +44,7 @@ final class DeviceInput
             }
             $trails[] = ['trailId' => $id, 'notifications' => $clean];
         }
-        return ['version' => 1, 'morningTime' => $value['morningTime'], 'trails' => $trails];
+        return ['version' => 1, 'morningTime' => $value['morningTime'], ...$quiet, 'trails' => $trails];
     }
 
     public static function subscription(mixed $value): array

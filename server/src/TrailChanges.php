@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Ladut;
 
 use DateTimeImmutable;
+use DateTimeZone;
 
 final class TrailChanges
 {
@@ -42,12 +43,60 @@ final class TrailChanges
             && ($report['expiresAt'] === null || new DateTimeImmutable($report['expiresAt']) > $now);
     }
 
-    public static function nextAllowed(DateTimeImmutable $now): int
+    public static function nextAllowed(DateTimeImmutable $now, array $preferences = []): int
     {
-        $local = MorningSummary::local($now);
-        if ($local->format('H:i') < '07:00') return $local->setTime(7, 0)->getTimestamp();
-        if ($local->format('H:i') >= '22:00') return $local->modify('tomorrow')->setTime(7, 0)->getTimestamp();
-        return $now->getTimestamp();
+        $at = $now->getTimestamp();
+        foreach (self::quietIntervals($now, $preferences) as [$start, $end]) {
+            if ($at >= $start && $at < $end) return $end;
+        }
+        return $at;
+    }
+
+    /** Keep an undelivered push from waiting in the provider queue into quiet hours. */
+    public static function deliveryTtl(DateTimeImmutable $now, array $preferences = []): int
+    {
+        $at = $now->getTimestamp();
+        if (self::nextAllowed($now, $preferences) > $at) return 0;
+        $ttl = 3600;
+        foreach (self::quietIntervals($now, $preferences) as [$start, $end]) {
+            if ($start > $at) $ttl = min($ttl, $start - $at);
+        }
+        return $ttl;
+    }
+
+    private static function quietIntervals(DateTimeImmutable $now, array $preferences): array
+    {
+        $start = $preferences['quietStart'] ?? '22:00';
+        $end = $preferences['quietEnd'] ?? '07:00';
+        if ($start === $end) return []; // Equal times disable quiet hours.
+        $today = new DateTimeImmutable(MorningSummary::local($now)->format('Y-m-d'), new DateTimeZone('UTC'));
+        $intervals = [];
+        foreach ([-1, 0, 1] as $days) {
+            $date = $today->modify("$days days");
+            $endDate = $start > $end ? $date->modify('+1 day') : $date;
+            $intervals[] = [self::boundary($date->format('Y-m-d'), $start, false), self::boundary($endDate->format('Y-m-d'), $end, true)];
+        }
+        return $intervals;
+    }
+
+    /** A repeated hour uses the earliest start and latest end; a skipped boundary moves to the clock jump. */
+    private static function boundary(string $date, string $time, bool $isEnd): int
+    {
+        $zone = new DateTimeZone('Europe/Helsinki');
+        $wall = (new DateTimeImmutable("$date $time", new DateTimeZone('UTC')))->getTimestamp();
+        $transitions = $zone->getTransitions($wall - 86400, $wall + 86400);
+        $matches = [];
+        foreach (array_unique(array_column($transitions, 'offset')) as $offset) {
+            $candidate = $wall - $offset;
+            if ((new DateTimeImmutable('@' . $candidate))->setTimezone($zone)->format('Y-m-d H:i') === "$date $time") $matches[] = $candidate;
+        }
+        if ($matches !== []) return $isEnd ? max($matches) : min($matches);
+        for ($i = 1; $i < count($transitions); ++$i) {
+            $before = $transitions[$i]['ts'] + $transitions[$i - 1]['offset'];
+            $after = $transitions[$i]['ts'] + $transitions[$i]['offset'];
+            if ($wall >= $before && $wall < $after) return $transitions[$i]['ts'];
+        }
+        throw new \RuntimeException('Quiet-hour boundary could not be resolved');
     }
 
     public static function payload(string $name, string $trailId, array $jobs): array

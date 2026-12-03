@@ -84,13 +84,13 @@ final class ChangeScheduler
                     continue;
                 }
                 $sendingAt = $now->modify('+' . (int) (microtime(true) - $started) . ' seconds');
-                $allowed = TrailChanges::nextAllowed($sendingAt);
+                $allowed = TrailChanges::nextAllowed($sendingAt, $prefs);
                 if ($allowed > $sendingAt->getTimestamp()) {
-                    foreach ($active as $job) $this->store->finish($job, 'pending', $at, $allowed, true);
+                    // Recheck account edits each minute without consuming a push attempt.
+                    foreach ($active as $job) $this->store->finish($job, 'pending', $at, min($allowed, $at + 60), true);
                     continue;
                 }
-                $end = MorningSummary::local($sendingAt)->setTime(22, 0)->getTimestamp();
-                $ttl = min(3600, $end - $sendingAt->getTimestamp(), min(array_column($active, 'expires_at')) - $sendingAt->getTimestamp());
+                $ttl = min(TrailChanges::deliveryTtl($sendingAt, $prefs), min(array_column($active, 'expires_at')) - $sendingAt->getTimestamp());
                 if ($ttl <= 0) {
                     foreach ($active as $job) $this->store->finish($job, 'failed', $at);
                     ++$counts['failed']; continue;
@@ -116,7 +116,6 @@ final class ChangeScheduler
         foreach ($jobs as $job) {
             $failed = $job['attempts'] >= 5;
             $next = $at + [60, 300, 900, 3600, 3600][$job['attempts'] - 1];
-            $next = TrailChanges::nextAllowed(new DateTimeImmutable('@' . $next));
             $this->store->finish($job, $failed ? 'failed' : 'pending', $at, $next);
             ++$counts[$failed ? 'failed' : 'retry'];
         }

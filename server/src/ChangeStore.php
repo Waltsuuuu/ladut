@@ -45,7 +45,7 @@ final class ChangeStore
             }
             $insert = $this->pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite' ? 'INSERT OR IGNORE' : 'INSERT IGNORE';
             $query = $this->pdo->prepare("$insert INTO change_deliveries (id, device_id, account_id, trail_id, kind, fingerprint, report, status, next_attempt, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?, ?)");
-            $query->execute([bin2hex(random_bytes(16)), $device['id'], $device['account_id'], $trailId, $kind, $fingerprint, json_encode($report, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR), TrailChanges::nextAllowed($now), $at, $at + 86400]);
+            $query->execute([bin2hex(random_bytes(16)), $device['id'], $device['account_id'], $trailId, $kind, $fingerprint, json_encode($report, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR), $at, $at, $at + 86400]);
             $queued = $query->rowCount() === 1;
             $this->pdo->commit(); return $queued ? 'queued' : 'unchanged';
         } catch (Throwable $error) { if ($this->pdo->inTransaction()) $this->pdo->rollBack(); throw $error; }

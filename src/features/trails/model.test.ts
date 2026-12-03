@@ -139,3 +139,39 @@ test('Espoo trails are searchable and restore alongside existing favourites', ()
     initial,
   );
 });
+
+test('legacy preferences keep the default quiet hours and custom hours round-trip', () => {
+  const legacy = { version: 1, morningTime: '06:15', trails: [] };
+  assert.deepEqual(parsePreferences(JSON.stringify(legacy), knownIds), {
+    ...legacy,
+    quietStart: '22:00',
+    quietEnd: '07:00',
+  });
+  for (const [quietStart, quietEnd] of [
+    ['21:15', '08:45'],
+    ['12:00', '13:00'],
+    ['00:00', '00:00'],
+  ]) {
+    const preferences = {
+      ...addTrail(emptyPreferences(), '1'),
+      quietStart: quietStart!,
+      quietEnd: quietEnd!,
+    };
+    assert.deepEqual(
+      parsePreferences(JSON.stringify(preferences), knownIds),
+      preferences,
+    );
+  }
+});
+test('quiet-hour storage rejects malformed values instead of silently resetting them', () => {
+  for (const field of ['quietStart', 'quietEnd']) {
+    for (const invalid of ['24:00', '7:00', '12:60', '', null, 2200]) {
+      assert.throws(() =>
+        parsePreferences(
+          JSON.stringify({ ...emptyPreferences(), [field]: invalid }),
+          knownIds,
+        ),
+      );
+    }
+  }
+});
