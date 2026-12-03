@@ -8,7 +8,7 @@ Easy ski-trail updates for anyone skiing in Helsinki, Vantaa and Espoo. Save you
 
 1. Sign in with Google. A Ladut account is created automatically on your first visit.
 2. Tap **Lisää latu** to find and add trails by name or area.
-3. Read each trail’s condition, report date and latest available grooming time on its card.
+3. Read each trail’s condition and how many minutes, hours or days ago it was groomed. The exact condition-report date and time appear at the bottom of its card.
 4. Tap **Kartta** to view the trail on an interactive map. Where route geometry is available, the map draws it; otherwise it clearly marks the trail’s location.
 5. Open a trail’s gear button to choose morning, grooming and condition-change notifications, pause its notifications or remove it.
 6. Open the header’s settings button to choose the morning delivery time and quiet hours, and enable notifications on your device.

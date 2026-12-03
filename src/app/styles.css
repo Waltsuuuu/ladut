@@ -278,7 +278,7 @@ h1 {
 .trail-condition {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: 'warning warning' 'condition map' 'report report' 'maintenance maintenance' 'notice notice';
+  grid-template-areas: 'warning warning' 'condition map' 'maintenance maintenance' 'notice notice' 'report report';
   gap: 0.15rem 0.6rem;
   align-items: center;
   padding-top: 0.75rem;
@@ -300,6 +300,7 @@ h1 {
 .trail-condition > .maintenance-report {
   grid-area: maintenance;
   margin: 0;
+  margin-top: 0.3rem;
 }
 .trail-condition > .source-notice {
   grid-area: notice;
@@ -370,6 +371,9 @@ h1 {
   margin-top: 0.55rem;
 }
 .maintenance-report {
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 600;
   margin-top: 0.15rem;
 }
 .report-warning {

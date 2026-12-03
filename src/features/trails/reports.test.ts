@@ -5,6 +5,7 @@ import {
   reportAge,
   formatReportTime,
   formatReportAge,
+  formatMaintenanceAge,
 } from './reports.ts';
 
 const report = {
@@ -89,5 +90,52 @@ test('visible report age uses source time with elapsed-hour and day boundaries',
   assert.equal(
     formatReportAge('2026-12-04T07:00:00Z', now),
     'Ajankohta tulevaisuudessa',
+  );
+});
+
+test('grooming age uses elapsed minutes, hours and days with Finnish singular/plural forms', () => {
+  const at = Date.parse('2026-12-04T10:00:00Z');
+  for (const [seconds, expected] of [
+    [0, 'alle minuutti sitten'],
+    [59, 'alle minuutti sitten'],
+    [60, '1 minuutti sitten'],
+    [119, '1 minuutti sitten'],
+    [120, '2 minuuttia sitten'],
+    [3599, '59 minuuttia sitten'],
+    [3600, '1 tunti sitten'],
+    [7200, '2 tuntia sitten'],
+    [86399, '23 tuntia sitten'],
+    [86400, '1 päivä sitten'],
+    [172800, '2 päivää sitten'],
+    [1036800, '12 päivää sitten'],
+  ] as const) {
+    assert.equal(
+      formatMaintenanceAge(new Date(at - seconds * 1000).toISOString(), at),
+      expected,
+    );
+  }
+  assert.equal(
+    formatMaintenanceAge(new Date(at + 300_000).toISOString(), at),
+    'alle minuutti sitten',
+  );
+  assert.equal(
+    formatMaintenanceAge(new Date(at + 300_001).toISOString(), at),
+    'Ajankohta tulevaisuudessa',
+  );
+});
+test('grooming age follows actual elapsed time across Finnish DST changes', () => {
+  assert.equal(
+    formatMaintenanceAge(
+      '2027-03-28T02:30:00+02:00',
+      Date.parse('2027-03-28T04:30:00+03:00'),
+    ),
+    '1 tunti sitten',
+  );
+  assert.equal(
+    formatMaintenanceAge(
+      '2026-10-25T03:30:00+03:00',
+      Date.parse('2026-10-25T03:30:00+02:00'),
+    ),
+    '1 tunti sitten',
   );
 });
