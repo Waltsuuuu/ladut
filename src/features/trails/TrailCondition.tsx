@@ -44,16 +44,16 @@ export function TrailCondition({
   const neutral = age !== 'current' || refreshFailed;
   return (
     <div className="trail-condition">
-      {condition ? (
-        <>
-          {age === 'old' && (
-            <div className="stale-report">
-              <strong>
-                Vanha raportti · {formatReportAge(condition.reportedAt, now)}
-              </strong>
-              <p>Kunto voi olla muuttunut.</p>
-            </div>
-          )}
+      {condition && age === 'old' && (
+        <div className="stale-report">
+          <strong>
+            Vanha raportti · {formatReportAge(condition.reportedAt, now)}
+          </strong>
+          <p>Kunto voi olla muuttunut.</p>
+        </div>
+      )}
+      <div className="condition-summary">
+        {condition ? (
           <p className="condition-heading">
             <span
               className={`condition-badge condition-${neutral ? 'unknown' : condition.quality}`}
@@ -66,29 +66,29 @@ export function TrailCondition({
               </span>
             )}
           </p>
-        </>
-      ) : (
-        <p className="condition-unavailable">
-          {loading && !hasSnapshot
-            ? 'Haetaan kuntotietoja…'
-            : !hasSnapshot
-              ? 'Kuntotietoja ei juuri nyt saada'
-              : 'Lähteessä ei ole kuntoraporttia tälle ladulle'}
-        </p>
-      )}
-      {maintenance && (
-        <p className="maintenance-report">
-          {reportAge(maintenance, now) === 'future'
-            ? 'Huoltotieto: '
-            : `${maintenance.value === 'maintenance_finished' ? 'Huollettu' : maintenance.label} `}
-          <time
-            dateTime={maintenance.reportedAt}
-            title={formatReportTime(maintenance.reportedAt)}
-          >
-            {formatMaintenanceAge(maintenance.reportedAt, now)}
-          </time>
-        </p>
-      )}
+        ) : (
+          <p className="condition-unavailable">
+            {loading && !hasSnapshot
+              ? 'Haetaan kuntotietoja…'
+              : !hasSnapshot
+                ? 'Kuntotietoja ei juuri nyt saada'
+                : 'Lähteessä ei ole kuntoraporttia tälle ladulle'}
+          </p>
+        )}
+        {maintenance && (
+          <p className="maintenance-report">
+            {reportAge(maintenance, now) === 'future'
+              ? 'Huoltotieto: '
+              : `${maintenance.value === 'maintenance_finished' ? 'Huollettu' : maintenance.label} `}
+            <time
+              dateTime={maintenance.reportedAt}
+              title={formatReportTime(maintenance.reportedAt)}
+            >
+              {formatMaintenanceAge(maintenance.reportedAt, now)}
+            </time>
+          </p>
+        )}
+      </div>
       {report?.notice && (
         <details className="source-notice">
           <summary>

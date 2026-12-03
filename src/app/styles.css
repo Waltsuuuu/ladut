@@ -278,7 +278,7 @@ h1 {
 .trail-condition {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: 'warning warning' 'condition map' 'maintenance maintenance' 'notice notice' 'report report';
+  grid-template-areas: 'warning warning' 'condition map' 'notice notice' 'report report';
   gap: 0.15rem 0.6rem;
   align-items: center;
   padding-top: 0.75rem;
@@ -286,9 +286,15 @@ h1 {
 .trail-condition > .stale-report {
   grid-area: warning;
 }
-.trail-condition > .condition-heading,
-.trail-condition > .condition-unavailable {
+.condition-summary {
   grid-area: condition;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.3rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .trail-condition > .report-time {
   grid-area: report;
@@ -297,16 +303,15 @@ h1 {
   padding-top: 0.5rem;
   border-top: 1px solid var(--card-border);
 }
-.trail-condition > .maintenance-report {
-  grid-area: maintenance;
+.condition-summary > .maintenance-report {
   margin: 0;
-  margin-top: 0.3rem;
 }
 .trail-condition > .source-notice {
   grid-area: notice;
 }
 .map-button {
   grid-area: map;
+  align-self: stretch;
   font-size: 0.875rem;
   padding: 0.4rem 0.65rem;
   border-color: var(--card-border);
@@ -372,8 +377,9 @@ h1 {
 }
 .maintenance-report {
   color: var(--text);
-  font-size: 1rem;
-  font-weight: 600;
+  font-size: 0.875rem;
+  font-weight: 550;
+  line-height: 1.4;
   margin-top: 0.15rem;
 }
 .report-warning {
