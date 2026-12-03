@@ -99,6 +99,14 @@ final class DeviceStore
         }
     }
 
+    public function latestMorning(string $accountId): ?array
+    {
+        $query = $this->pdo->prepare("SELECT summary FROM morning_deliveries WHERE account_id = ? AND status = 'sent' AND summary IS NOT NULL ORDER BY local_date DESC, sent_at DESC LIMIT 1");
+        $query->execute([$accountId]);
+        $summary = $query->fetchColumn();
+        return $summary === false ? null : json_decode($summary, true, 64, JSON_THROW_ON_ERROR);
+    }
+
     public function revoke(string $id): void
     {
         $this->pdo->prepare('DELETE FROM devices WHERE id = ?')->execute([$id]);

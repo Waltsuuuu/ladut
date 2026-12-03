@@ -4,7 +4,7 @@ A personal ski trail app for Helsinki and Vantaa. Built for an iPhone user who w
 
 ## Status
 
-Trail management and live conditions are deployed. Google sign-in with account-saved preferences and separate phone subscriptions is deployed and configured. The live sign-in button reaches Google; the OAuth app is in testing mode with the owner's account enabled. Full iPhone login and push delivery remain unverified. Automated morning/change delivery is still a later milestone.
+Trail management and live conditions are deployed. Google sign-in with account-saved preferences and separate phone subscriptions is deployed and configured. The live sign-in button reaches Google; the OAuth app is in testing mode with the owner's account enabled. The owner has confirmed iPhone login and a received test notification. Morning delivery is implemented locally and awaiting cron activation; condition-change delivery remains a later milestone.
 
 ## Stack
 
@@ -39,6 +39,7 @@ npm run check:php
 npm run test:php
 npm run test:devices
 npm run test:auth
+npm run test:morning
 npm run build
 npm run format:check
 ```

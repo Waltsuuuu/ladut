@@ -12,3 +12,6 @@ require_once __DIR__ . '/src/PushSender.php';
 require_once __DIR__ . '/src/DeviceRuntime.php';
 require_once __DIR__ . '/src/GoogleLogin.php';
 require_once __DIR__ . '/src/AuthRuntime.php';
+require_once __DIR__ . '/src/MorningSummary.php';
+require_once __DIR__ . '/src/MorningStore.php';
+require_once __DIR__ . '/src/MorningScheduler.php';

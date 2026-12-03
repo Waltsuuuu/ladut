@@ -40,14 +40,15 @@ Keep each milestone small enough to review, verify, and commit separately.
 - Implemented rate-limited test sending, denied-permission guidance and expired-subscription cleanup.
 - Notification clicks open the app on its own origin; automatic trail/summary deep links remain future work.
 - Google OAuth client/consent setup, migration 002 and deployment are complete. The live login reaches Google's account chooser. Google remains External / Testing with the owner's account registered.
-- Still required: full iPhone Google sign-in, observed push delivery, and branding/privacy/publication before opening sign-in to everyone. See [setup](notifications-setup.md).
+- Owner confirmed iPhone Google sign-in and receipt of a test push. Branding/privacy/publication remain before opening sign-in to everyone. See [setup](notifications-setup.md).
 
-## 6. Daily summary and change alerts
+## 6. Daily summary — implemented locally, cron activation pending
 
-- Use backend notification preferences and local delivery time for unattended delivery.
-- Implement the CLI scheduler, locking, outbox, duplicate suppression, retries and quiet hours.
-- Test unchanged morning summaries, new maintenance with unchanged condition, stale source data, repeated cron runs, retries, and Helsinki daylight saving transitions.
-- Verify an actual morning summary on Dad's phone.
+- Private CLI scheduler, exclusive lock, durable outbox, one delivery per phone/Helsinki date, bounded retries and expired endpoint cleanup.
+- Honest stale/fallback/unavailable content; full private summary in the app, bounded push body.
+- Tests cover unchanged next-day summaries, repeat runs/time changes, multiple phones, pause/opt-out, retries/leases and Helsinki midnight/DST.
+- Migration 003 and Hostinger cron still need activation and a real scheduled push check. See [morning setup](morning-notifications.md).
+- Condition/maintenance change alerts and quiet-hour handling remain later work.
 
 ## 7. Hostinger release
 

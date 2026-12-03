@@ -222,8 +222,9 @@ export function DevicePanel({
             </div>
           )}
           <p className="meta">
-            Testi-ilmoitukset ovat käytettävissä. Automaattiset aamukoosteet ja
-            muutosilmoitukset otetaan käyttöön seuraavassa vaiheessa.
+            {device.scheduledDelivery
+              ? 'Aamukoosteiden ajastin on käynnissä. Kooste lähetetään ensimmäisellä tarkistuksella valitun ajan jälkeen, kerran päivässä. Muutosilmoitukset eivät vielä ole käytössä.'
+              : 'Testi-ilmoitukset toimivat. Aamukoosteiden ajastin ei juuri nyt ole käytössä tai sen viimeisintä ajoa ei ole vahvistettu. Pelkkä ajan vaihtaminen ei tällöin lähetä ilmoitusta.'}
           </p>
           <details className="device-disconnect">
             <summary>Kirjaudu ulos tältä laitteelta</summary>

@@ -1,3 +1,4 @@
+import { MorningReceipt } from '../features/morning/MorningReceipt';
 import { useState } from 'react';
 import {
   catalogueRetrievedOn,
@@ -66,8 +67,8 @@ export function App() {
         <strong>Latutilanne lähteen viimeisimmän raportin mukaan.</strong>
         <p>
           Näet raportin ajankohdan jokaisella ladulla. Kirjaudu Google-tilillä
-          alla ottaaksesi testi-ilmoitukset käyttöön. Automaattiset ilmoitukset
-          otetaan käyttöön myöhemmin.
+          ja ota ilmoitukset käyttöön saadaksesi aamukoosteen valitsemistasi
+          laduista. Muutosilmoitukset eivät vielä ole käytössä.
         </p>
       </aside>
       {warning && (
@@ -90,7 +91,7 @@ export function App() {
           <h2 id="morning-heading">Päivän ladut yhdessä koosteessa</h2>
           <p>
             {morningCount > 0
-              ? `${morningCount === 1 ? '1 valittu latu' : `${morningCount} valittua latua`} · joka aamu`
+              ? `${morningCount === 1 ? '1 valittu latu' : `${morningCount} valittua latua`} · aamukoosteeseen`
               : 'Valitse koosteeseen ladut niiden ilmoitusasetuksista.'}
           </p>
         </div>
@@ -107,8 +108,16 @@ export function App() {
             }}
           />
           <small id="morning-timezone">Suomen aikaa</small>
+          <small>
+            {device?.signedIn && device.scheduledDelivery && device.subscribed
+              ? 'Aamukooste lähetetään kerran päivässä valitun ajan jälkeen. Ajan vaihtaminen ei lähetä toista koostetta samana päivänä.'
+              : 'Ajan valitseminen tallentaa toiveesi. Automaattinen lähetys edellyttää kirjautumista, ilmoituslupaa ja käynnissä olevaa ajastinta.'}
+          </small>
         </label>
       </section>
+      <MorningReceipt
+        summary={device?.signedIn ? device.morningSummary : null}
+      />
       <section aria-labelledby="saved-trails-heading">
         <div className="section-header">
           <h2 id="saved-trails-heading">

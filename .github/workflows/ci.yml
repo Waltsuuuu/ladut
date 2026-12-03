@@ -36,7 +36,10 @@ jobs:
       - run: npm run test:auth
       - run: npm run test:php
       - run: npm run test:devices
-      - run: npm run test:devices
+      - run: npm run test:morning
+      - run: |
+          npm run test:devices
+          npm run test:morning
         env:
           ANTIN_TEST_MYSQL_DSN: mysql:host=127.0.0.1;port=3306;dbname=antin_ladut_test;charset=utf8mb4
           ANTIN_TEST_MYSQL_USER: root

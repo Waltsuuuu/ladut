@@ -1,6 +1,6 @@
 # Google sign-in and notification setup
 
-The Google account release replaces one-use pairing codes and is **deployed with its production OAuth client and migration 002 as of 2026-12-03**. The live login button reaches Google's account chooser. Google Auth Platform remains External / Testing with the owner's account as the first test user; it is not publicly open yet. Full Google callback completion inside the iPhone Home Screen app and real push delivery remain release checks. Automatic morning/change delivery is a later milestone.
+The Google account release replaces one-use pairing codes and is **deployed with its production OAuth client and migration 002 as of 2026-12-03**. The live login button reaches Google's account chooser. Google Auth Platform remains External / Testing with the owner's account as the first test user; it is not publicly open yet. The owner has confirmed successful iPhone Google login and receipt of a test push. Morning delivery is implemented locally and awaiting migration/cron activation; see [morning setup](morning-notifications.md). Condition-change delivery remains later work.
 
 ## Account behaviour
 

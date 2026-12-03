@@ -14,6 +14,7 @@ final class DeviceApi
         private string $origin,
         private string $publicKey,
         private Closure $sendPush,
+        private bool $scheduledDelivery = false,
     ) {
     }
 
@@ -94,7 +95,8 @@ final class DeviceApi
             'preferences' => json_decode($device['account_preferences'], true, 32, JSON_THROW_ON_ERROR),
             'publicKey' => $this->publicKey,
             'subscribed' => $device['subscription'] !== null,
-            'scheduledDelivery' => false,
+            'scheduledDelivery' => $this->scheduledDelivery,
+            'morningSummary' => $this->store->latestMorning($device['account_id']),
         ];
     }
 }

@@ -1,3 +1,5 @@
+import { parseMorningSummary } from '../morning/model';
+import type { MorningSummary } from '../morning/model';
 import { knownTrailIds } from '../trails/catalogue';
 import { parsePreferences } from '../trails/model';
 import type { Preferences } from '../trails/model';
@@ -13,6 +15,8 @@ export type DeviceStatus =
       preferences: Preferences;
       publicKey: string;
       subscribed: boolean;
+      scheduledDelivery: boolean;
+      morningSummary: MorningSummary | null;
     };
 
 export async function deviceRequest(
@@ -86,6 +90,11 @@ export function parseDeviceStatus(value: unknown): DeviceStatus {
     email: value.email,
     publicKey: value.publicKey,
     subscribed: value.subscribed,
+    scheduledDelivery:
+      'scheduledDelivery' in value && value.scheduledDelivery === true,
+    morningSummary: parseMorningSummary(
+      'morningSummary' in value ? value.morningSummary : null,
+    ),
     preferences: parsePreferences(
       JSON.stringify(value.preferences),
       knownTrailIds,

@@ -55,7 +55,7 @@ final class DeviceRuntime
             $catalogue = json_decode(file_get_contents($directory . '/catalogue.json'), true, 32, JSON_THROW_ON_ERROR);
             $knownIds = array_fill_keys(array_column($catalogue['trails'], 'id'), true);
             $sender = new PushSender($keys, $config['vapidSubject'] ?? $config['origin']);
-            $api = new DeviceApi(self::store($config), $knownIds, $config['origin'], $keys['publicKey'], $sender->send(...));
+            $api = new DeviceApi(self::store($config), $knownIds, $config['origin'], $keys['publicKey'], $sender->send(...), self::schedulerActive($directory, $config));
             $raw = file_get_contents('php://input', false, null, 0, 65537);
             if ($raw === false || strlen($raw) > 65536) {
                 throw new ApiError(413, 'Pyyntö on liian suuri.');
@@ -87,6 +87,18 @@ final class DeviceRuntime
             http_response_code(503);
             self::json(['error' => 'Laitepalvelu ei ole juuri nyt käytettävissä. Valinnat säilyvät tässä selaimessa.']);
         }
+    }
+
+    public static function schedulerActive(string $directory, array $config): bool
+    {
+        if (($config['morningDeliveryEnabled'] ?? false) !== true) return false;
+        $file = $directory . '/storage/scheduler-status.json';
+        if (!is_file($file)) return false;
+        try {
+            $status = json_decode(file_get_contents($file), true, 8, JSON_THROW_ON_ERROR);
+            $last = $status['lastRunAt'] ?? null;
+            return is_int($last) && $last <= time() + 60 && time() - $last <= 600;
+        } catch (Throwable) { return false; }
     }
 
     public static function cookieName(string $origin): string

@@ -20,7 +20,8 @@
     "preview": "vite preview",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test:auth": "php server/tests/google-login.php"
+    "test:auth": "php server/tests/google-login.php",
+    "test:morning": "php server/tests/morning.php"
   },
   "dependencies": {
     "react": "^19.3.1",

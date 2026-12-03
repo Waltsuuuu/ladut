@@ -14,5 +14,6 @@ return [
         'clientId' => 'YOUR_CLIENT_ID.apps.googleusercontent.com',
         'clientSecret' => 'YOUR_CLIENT_SECRET',
     ],
+    'morningDeliveryEnabled' => false, // Enable only after migration 003 and cron setup.
     'vapidSubject' => 'https://ladut.wheino.com',
 ];

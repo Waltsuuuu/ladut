@@ -20,8 +20,8 @@ $dsn = getenv('ANTIN_TEST_MYSQL_DSN') ?: 'sqlite::memory:';
 if ($dsn !== 'sqlite::memory:' && !preg_match('/(?:^|[;:])dbname=antin_ladut_test(?:;|$)/D', $dsn)) { throw new RuntimeException('Refusing to use a non-test database'); }
 $pdo = new PDO($dsn, getenv('ANTIN_TEST_MYSQL_USER') ?: null, getenv('ANTIN_TEST_MYSQL_PASSWORD') ?: null);
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-foreach (['auth_limits', 'pairing_limits', 'pairing_codes', 'devices', 'accounts'] as $table) { $pdo->exec("DROP TABLE IF EXISTS $table"); }
-$sql = file_get_contents(dirname(__DIR__) . '/migrations/001_devices.sql') . "\n" . file_get_contents(dirname(__DIR__) . '/migrations/002_google_accounts.sql');
+foreach (['morning_deliveries', 'auth_limits', 'pairing_limits', 'pairing_codes', 'devices', 'accounts'] as $table) { $pdo->exec("DROP TABLE IF EXISTS $table"); }
+$sql = file_get_contents(dirname(__DIR__) . '/migrations/001_devices.sql') . "\n" . file_get_contents(dirname(__DIR__) . '/migrations/002_google_accounts.sql') . "\n" . file_get_contents(dirname(__DIR__) . '/migrations/003_morning_delivery.sql');
 if ($dsn === 'sqlite::memory:') { $sql = str_replace(' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4', '', $sql); }
 foreach (explode(';', $sql) as $statement) { if (trim($statement) !== '') $pdo->exec($statement); }
 $store = new DeviceStore($pdo);
