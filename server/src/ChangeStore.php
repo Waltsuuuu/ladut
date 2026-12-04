@@ -40,7 +40,7 @@ final class ChangeStore
             $this->pdo->prepare("UPDATE change_deliveries SET status = 'superseded', lease_until = 0 WHERE device_id = ? AND trail_id = ? AND kind = ? AND status IN ('pending', 'sending')")->execute([$device['id'], $trailId, $kind]);
             $changed = $kind === 'maintenance' || $value !== $old['value_key'];
             $fingerprint = TrailChanges::fingerprint($report);
-            if (!$changed || !TrailChanges::fresh($report, $now) || $this->covered($device['id'], $trailId, $kind, $fingerprint, $now)) {
+            if (!$changed || !TrailChanges::fresh($report, $now) || $this->covered($device['id'], $trailId, $kind, $fingerprint, $now, json_decode($device['preferences'], true, 32, JSON_THROW_ON_ERROR))) {
                 $this->pdo->commit(); return 'unchanged';
             }
             $insert = $this->pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite' ? 'INSERT OR IGNORE' : 'INSERT IGNORE';
@@ -61,14 +61,15 @@ final class ChangeStore
         }
     }
 
-    public function covered(string $deviceId, string $trailId, string $kind, string $fingerprint, DateTimeImmutable $now): bool
+    public function covered(string $deviceId, string $trailId, string $kind, string $fingerprint, DateTimeImmutable $now, array $preferences = []): bool
     {
-        $query = $this->pdo->prepare("SELECT summary FROM morning_deliveries WHERE device_id = ? AND local_date = ? AND status = 'sent'");
-        $query->execute([$deviceId, MorningSummary::local($now)->format('Y-m-d')]);
-        $summary = $query->fetchColumn();
-        if (!is_string($summary)) return false;
-        foreach (json_decode($summary, true, 32, JSON_THROW_ON_ERROR)['rows'] ?? [] as $row) {
-            if ($row['trailId'] === $trailId && ($row['reportKeys'][$kind] ?? null) === $fingerprint) return true;
+        $query = $this->pdo->prepare("SELECT summary FROM morning_deliveries WHERE device_id = ? AND sent_at >= ? AND sent_at < ? AND status = 'sent'");
+        $query->execute([$deviceId, ...MorningSummary::dayBounds($now, $preferences)]);
+        foreach ($query->fetchAll(PDO::FETCH_COLUMN) as $summary) {
+            if (!is_string($summary)) continue;
+            foreach (json_decode($summary, true, 32, JSON_THROW_ON_ERROR)['rows'] ?? [] as $row) {
+                if ($row['trailId'] === $trailId && ($row['reportKeys'][$kind] ?? null) === $fingerprint) return true;
+            }
         }
         return false;
     }

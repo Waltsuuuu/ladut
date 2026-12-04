@@ -21,9 +21,13 @@ In Safari, open Ladut and choose **Share → Add to Home Screen**. Open the inst
 
 App updates keep your existing home-screen installation. If an update is not visible, close and reopen Ladut; you do not need to add it to the Home Screen again.
 
-The morning notification is sent once a day after your selected time, in Finnish local time. It includes your selected trails even when conditions have not changed. Changing the time after today’s notification has been sent does not send another one that day.
+The currently deployed morning notification is sent once a day after your selected time, in Finnish local time. It includes your selected trails even when conditions have not changed. Changing the time after today’s notification has been sent does not send another one that day.
 
 Each trail also has switches for new grooming reports and condition changes. Change alerts wait during your saved quiet hours (22:00–07:00 Finnish time by default). Set the same start and end time to turn quiet hours off. Your daily summary keeps its chosen delivery time, including during quiet hours. A report already covered by your morning notification does not send a duplicate change alert.
+
+### Local-time settings update (not deployed yet)
+
+The repository version saves your device’s timezone when you edit the delivery time or quiet hours. This schedule follows your account across devices, including daylight saving changes. Existing schedules keep their timing until edited. When using a device in a different timezone, settings offer **Käytä tämän laitteen aikaa**. The settings text explains the daily trail message and quiet hours more briefly. See [account timezone scheduling](docs/morning-notifications.md#account-timezone-scheduling-not-deployed-yet) for migration and verification details.
 
 ### Reading trail reports
 

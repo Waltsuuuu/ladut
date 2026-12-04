@@ -18,21 +18,22 @@ final class MorningScheduler
     {
         $deadline ??= microtime(true) + 40;
         $at = $now->getTimestamp();
-        $date = MorningSummary::local($now)->format('Y-m-d');
         $known = array_fill_keys(array_keys($this->catalogue), true);
         $counts = ['sent' => 0, 'retry' => 0, 'cancelled' => 0, 'failed' => 0];
-        $this->store->expire($date, $at);
+        $this->store->cleanup($at);
         foreach ($this->store->devices($at) as $device) {
             try {
                 $preferences = DeviceInput::preferences(json_decode($device['preferences'], true, 32, JSON_THROW_ON_ERROR), $known);
-                if (MorningSummary::due($preferences, $now)) $this->store->enqueue($device, $date, $at);
+                $date = MorningSummary::local($now, $preferences)->format('Y-m-d');
+                $this->store->expire($device['id'], $date, $preferences['timeZone'], $at);
+                if (MorningSummary::due($preferences, $now)) $this->store->enqueue($device, $date, $at, MorningSummary::dayBounds($now, $preferences), $preferences['timeZone']);
             } catch (Throwable) { /* A corrupt preference record must not block other phones. */ }
         }
         $snapshot = null; $loaded = false;
         // Bound runtime below the next one-minute cron tick; remaining jobs wait safely.
         $started = microtime(true);
         for ($processed = 0; $processed < 100 && microtime(true) < $deadline; ++$processed) {
-            $job = $this->store->claim($date, $at);
+            $job = $this->store->claim(null, $at);
             if ($job === null) break;
             try {
                 $device = $this->store->device($job['device_id'], $at);
@@ -40,6 +41,10 @@ final class MorningScheduler
                     $this->store->finish($job, 'cancelled', $at); ++$counts['cancelled']; continue;
                 }
                 $preferences = DeviceInput::preferences(json_decode($device['preferences'], true, 32, JSON_THROW_ON_ERROR), $known);
+                $date = MorningSummary::local($now, $preferences)->format('Y-m-d');
+                if ($job['local_date'] !== $date || $job['time_zone'] !== $preferences['timeZone']) {
+                    $this->store->finish($job, 'failed', $at); ++$counts['failed']; continue;
+                }
                 if (MorningSummary::selected($preferences) === []) {
                     $this->store->finish($job, 'cancelled', $at); ++$counts['cancelled']; continue;
                 }
@@ -60,10 +65,10 @@ final class MorningScheduler
                 $this->store->summary($job, $summary);
                 $subscription = DeviceInput::subscription(json_decode($device['subscription'], true, 16, JSON_THROW_ON_ERROR));
                 $sendingAt = $now->modify('+' . (int) (microtime(true) - $started) . ' seconds');
-                if (MorningSummary::local($sendingAt)->format('Y-m-d') !== $date) {
+                if (MorningSummary::local($sendingAt, $preferences)->format('Y-m-d') !== $date) {
                     $this->store->finish($job, 'failed', $at); ++$counts['failed']; continue;
                 }
-                $midnight = MorningSummary::local($sendingAt)->modify('tomorrow')->setTime(0, 0)->getTimestamp();
+                $midnight = MorningSummary::local($sendingAt, $preferences)->modify('tomorrow')->setTime(0, 0)->getTimestamp();
                 $result = ($this->send)($subscription, MorningSummary::payload($summary), min(3600, $midnight - $sendingAt->getTimestamp()));
                 if ($result['success']) {
                     $this->store->finish($job, 'sent', $at); ++$counts['sent'];

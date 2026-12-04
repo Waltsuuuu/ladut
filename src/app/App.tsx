@@ -8,6 +8,8 @@ import {
   addTrail,
   isTime,
   morningTrailCount,
+  deviceTimeZone,
+  updateSchedule,
   removeTrail,
   restoreTrail,
   updateNotifications,
@@ -247,6 +249,20 @@ export function App() {
           </section>
           {settingsOpen && (
             <Dialog title="Asetukset" onClose={() => setSettingsOpen(false)}>
+              {preferences.timeZone !== deviceTimeZone() && (
+                <div className="settings-section">
+                  <p className="meta">
+                    Aikataulu on tallennettu eri aikavyöhykkeelle.
+                  </p>
+                  <button
+                    type="button"
+                    className="button button-quiet"
+                    onClick={() => save(updateSchedule(preferences, {}))}
+                  >
+                    Käytä tämän laitteen aikaa
+                  </button>
+                </div>
+              )}
               <section
                 className="settings-section"
                 aria-labelledby="morning-heading"
@@ -260,21 +276,22 @@ export function App() {
                     value={preferences.morningTime}
                     onChange={(event) => {
                       if (isTime(event.target.value))
-                        save({
-                          ...preferences,
-                          morningTime: event.target.value,
-                        });
+                        save(
+                          updateSchedule(preferences, {
+                            morningTime: event.target.value,
+                          }),
+                        );
                     }}
                   />
                 </label>
                 <p className="meta">
-                  Suomen aikaa ·{' '}
                   {morningTrailCount(preferences) === 1
                     ? '1 latu mukana'
                     : `${morningTrailCount(preferences)} latua mukana`}
                 </p>
                 <p className="meta">
-                  Yksi kooste päivässä. Valitse ladut niiden omista asetuksista.
+                  Päivittäinen viesti valitsemiesi latujen tilanteesta. Valitse
+                  mukaan otettavat ladut niiden omista asetuksista.
                 </p>
               </section>
               <section
@@ -290,10 +307,11 @@ export function App() {
                     value={preferences.quietStart}
                     onChange={(event) => {
                       if (isTime(event.target.value))
-                        save({
-                          ...preferences,
-                          quietStart: event.target.value,
-                        });
+                        save(
+                          updateSchedule(preferences, {
+                            quietStart: event.target.value,
+                          }),
+                        );
                     }}
                   />
                 </label>
@@ -305,18 +323,20 @@ export function App() {
                     value={preferences.quietEnd}
                     onChange={(event) => {
                       if (isTime(event.target.value))
-                        save({ ...preferences, quietEnd: event.target.value });
+                        save(
+                          updateSchedule(preferences, {
+                            quietEnd: event.target.value,
+                          }),
+                        );
                     }}
                   />
                 </label>
                 <p className="meta">
-                  Suomen aikaa. Kunto- ja huoltoilmoitukset odottavat hiljaisen
-                  ajan päättymistä. Sama alkamis- ja päättymisaika poistaa
-                  hiljaisen ajan käytöstä.
+                  Kunto- ja huoltoilmoitukset odottavat hiljaisen ajan loppuun.
+                  Päivän latutilanne lähetetään silti ajallaan.
                 </p>
                 <p className="meta">
-                  Päivän latutilanne lähetetään valitsemaasi lähetysaikaan myös
-                  hiljaisen ajan aikana.
+                  Poista hiljainen aika asettamalla sama alku- ja loppuaika.
                 </p>
               </section>
               <DevicePanel

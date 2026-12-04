@@ -69,20 +69,20 @@ final class TrailChanges
         $start = $preferences['quietStart'] ?? '22:00';
         $end = $preferences['quietEnd'] ?? '07:00';
         if ($start === $end) return []; // Equal times disable quiet hours.
-        $today = new DateTimeImmutable(MorningSummary::local($now)->format('Y-m-d'), new DateTimeZone('UTC'));
+        $today = new DateTimeImmutable(MorningSummary::local($now, $preferences)->format('Y-m-d'), new DateTimeZone('UTC'));
         $intervals = [];
         foreach ([-1, 0, 1] as $days) {
             $date = $today->modify("$days days");
             $endDate = $start > $end ? $date->modify('+1 day') : $date;
-            $intervals[] = [self::boundary($date->format('Y-m-d'), $start, false), self::boundary($endDate->format('Y-m-d'), $end, true)];
+            $intervals[] = [self::boundary($date->format('Y-m-d'), $start, false, $preferences['timeZone'] ?? 'Europe/Helsinki'), self::boundary($endDate->format('Y-m-d'), $end, true, $preferences['timeZone'] ?? 'Europe/Helsinki')];
         }
         return $intervals;
     }
 
     /** A repeated hour uses the earliest start and latest end; a skipped boundary moves to the clock jump. */
-    private static function boundary(string $date, string $time, bool $isEnd): int
+    private static function boundary(string $date, string $time, bool $isEnd, string $timeZone): int
     {
-        $zone = new DateTimeZone('Europe/Helsinki');
+        $zone = new DateTimeZone($timeZone);
         $wall = (new DateTimeImmutable("$date $time", new DateTimeZone('UTC')))->getTimestamp();
         $transitions = $zone->getTransitions($wall - 86400, $wall + 86400);
         $matches = [];

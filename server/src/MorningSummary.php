@@ -9,9 +9,15 @@ use DateTimeZone;
 
 final class MorningSummary
 {
-    public static function local(DateTimeImmutable $now): DateTimeImmutable
+    public static function local(DateTimeImmutable $now, array $preferences = []): DateTimeImmutable
     {
-        return $now->setTimezone(new DateTimeZone('Europe/Helsinki'));
+        return $now->setTimezone(new DateTimeZone($preferences['timeZone'] ?? 'Europe/Helsinki'));
+    }
+
+    public static function dayBounds(DateTimeImmutable $now, array $preferences = []): array
+    {
+        $start = self::local($now, $preferences)->setTime(0, 0);
+        return [$start->getTimestamp(), $start->modify('+1 day')->getTimestamp()];
     }
 
     public static function selected(array $preferences): array
@@ -23,7 +29,7 @@ final class MorningSummary
     {
         // Lexical local wall-clock comparison handles both occurrences in autumn,
         // and a skipped spring time becomes due at the first later wall-clock time.
-        return self::local($now)->format('H:i') >= $preferences['morningTime'] && self::selected($preferences) !== [];
+        return self::local($now, $preferences)->format('H:i') >= $preferences['morningTime'] && self::selected($preferences) !== [];
     }
 
     public static function build(array $preferences, array $catalogue, ?array $snapshot, DateTimeImmutable $now): array
@@ -51,7 +57,8 @@ final class MorningSummary
             $rows[] = ['trailId' => $id, 'name' => $catalogue[$id]['name'], 'condition' => $label, 'detail' => $detail, 'reportKeys' => ['condition' => $condition ? TrailChanges::fingerprint($condition) : null, 'maintenance' => $maintenance ? TrailChanges::fingerprint($maintenance) : null]];
         }
         return [
-            'date' => self::local($now)->format('Y-m-d'),
+            'date' => self::local($now, $preferences)->format('Y-m-d'),
+            'timeZone' => $preferences['timeZone'] ?? 'Europe/Helsinki',
             'createdAt' => $now->format(DATE_ATOM),
             'isFallback' => $snapshot['isFallback'] ?? false,
             'unavailable' => $snapshot === null,

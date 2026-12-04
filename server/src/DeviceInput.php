@@ -15,6 +15,10 @@ final class DeviceInput
             || !is_array($value['trails'] ?? null) || !array_is_list($value['trails']) || count($value['trails']) > 200) {
             throw new ApiError(400, 'Virheelliset latuvalinnat.');
         }
+        $zone = array_key_exists('timeZone', $value) ? $value['timeZone'] : 'Europe/Helsinki';
+        if (!is_string($zone) || strlen($zone) > 64 || ($zone !== 'UTC' && !str_contains($zone, '/')) || !in_array($zone, \DateTimeZone::listIdentifiers(\DateTimeZone::ALL_WITH_BC), true)) {
+            throw new ApiError(400, 'Virheellinen aikavyöhyke.');
+        }
         $quiet = [];
         foreach (['quietStart' => '22:00', 'quietEnd' => '07:00'] as $key => $default) {
             $time = array_key_exists($key, $value) ? $value[$key] : $default;
@@ -44,7 +48,7 @@ final class DeviceInput
             }
             $trails[] = ['trailId' => $id, 'notifications' => $clean];
         }
-        return ['version' => 1, 'morningTime' => $value['morningTime'], ...$quiet, 'trails' => $trails];
+        return ['version' => 1, 'morningTime' => $value['morningTime'], 'timeZone' => $zone, ...$quiet, 'trails' => $trails];
     }
 
     public static function subscription(mixed $value): array

@@ -21,12 +21,12 @@ if ($dsn !== 'sqlite::memory:' && !preg_match('/(?:^|[;:])dbname=ladut_test(?:;|
 $pdo = new PDO($dsn, getenv('LADUT_TEST_MYSQL_USER') ?: null, getenv('LADUT_TEST_MYSQL_PASSWORD') ?: null);
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 foreach (['morning_deliveries', 'auth_limits', 'pairing_limits', 'pairing_codes', 'devices', 'accounts'] as $table) { $pdo->exec("DROP TABLE IF EXISTS $table"); }
-$sql = file_get_contents(dirname(__DIR__) . '/migrations/001_devices.sql') . "\n" . file_get_contents(dirname(__DIR__) . '/migrations/002_google_accounts.sql') . "\n" . file_get_contents(dirname(__DIR__) . '/migrations/003_morning_delivery.sql');
+$sql = file_get_contents(dirname(__DIR__) . '/migrations/001_devices.sql') . "\n" . file_get_contents(dirname(__DIR__) . '/migrations/002_google_accounts.sql') . "\n" . file_get_contents(dirname(__DIR__) . '/migrations/003_morning_delivery.sql') . "\n" . file_get_contents(dirname(__DIR__) . '/migrations/005_schedule_timezones.sql');
 if ($dsn === 'sqlite::memory:') { $sql = str_replace(' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4', '', $sql); }
 foreach (explode(';', $sql) as $statement) { if (trim($statement) !== '') $pdo->exec($statement); }
 $store = new DeviceStore($pdo);
 $now = 1800000000;
-$preferences = ['version'=>1,'morningTime'=>'07:00','quietStart'=>'22:00','quietEnd'=>'07:00','trails'=>[['trailId'=>'54009','notifications'=>['enabled'=>true,'morning'=>true,'maintenance'=>false,'condition'=>true]]]];
+$preferences = ['version'=>1,'morningTime'=>'07:00','timeZone'=>'Europe/Helsinki','quietStart'=>'22:00','quietEnd'=>'07:00','trails'=>[['trailId'=>'54009','notifications'=>['enabled'=>true,'morning'=>true,'maintenance'=>false,'condition'=>true]]]];
 $keys = VAPID::createVapidKeys();
 $subscription = ['endpoint'=>'https://web.push.apple.com/test-token','keys'=>['p256dh'=>$keys['publicKey'],'auth'=>rtrim(strtr(base64_encode(random_bytes(16)), '+/', '-_'), '=')]];
 $sent = [];
@@ -37,7 +37,7 @@ $tests = 0;
 function test(string $name, Closure $run): void { global $tests; $run(); ++$tests; echo "PASS $name\n"; }
 
 test('legacy preference records default to the previous quiet hours without a database migration', function () use ($preferences): void {
-    $legacy = $preferences; unset($legacy['quietStart'], $legacy['quietEnd']);
+    $legacy = $preferences; unset($legacy['quietStart'], $legacy['quietEnd'], $legacy['timeZone']);
     check(DeviceInput::preferences($legacy, ['54009'=>true]) === $preferences);
 });
 test('unauthenticated requests cannot read preferences, subscribe or send push', function () use ($invoke): void {
@@ -157,4 +157,18 @@ test('revocation and session expiry remove access', function () use ($invoke,$st
     rejected(fn () => $invoke('test','POST',[],$token),401);
     check(!$invoke('device','GET',[],$token)['body']['signedIn']);
 });
+test('named schedule timezones round-trip across account devices while invalid zones are rejected', function () use ($invoke,$store,$preferences,$token,$now): void {
+    $token = $store->signIn(['sub'=>'google-user-one','email'=>'one@example.com'],$preferences,$now)['token'];
+    $next = [...$preferences, 'timeZone'=>'America/New_York'];
+    $invoke('device','PUT',['preferences'=>$next],$token);
+    check($invoke('device','GET',[],$token)['body']['preferences']['timeZone'] === 'America/New_York');
+    $other = $store->signIn(['sub'=>'google-user-one','email'=>'one@example.com'],$preferences,$now);
+    check($invoke('device','GET',[],$other['token'])['body']['preferences']['timeZone'] === 'America/New_York');
+    foreach (['Mars/Olympus','+02:00','CET','PST','',null,2] as $zone) rejected(fn () => $invoke('device','PUT',['preferences'=>[...$next,'timeZone'=>$zone]],$other['token']),400);
+    foreach (['Asia/Kathmandu','Australia/Lord_Howe','UTC'] as $zone) {
+        $invoke('device','PUT',['preferences'=>[...$next,'timeZone'=>$zone]],$other['token']);
+        check($invoke('device','GET',[],$other['token'])['body']['preferences']['timeZone'] === $zone);
+    }
+});
+
 echo "$tests device tests passed on ".$pdo->getAttribute(PDO::ATTR_DRIVER_NAME)."\n";

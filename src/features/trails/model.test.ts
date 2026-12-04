@@ -4,6 +4,8 @@ import {
   addTrail,
   emptyPreferences,
   isTime,
+  isTimeZone,
+  updateSchedule,
   matchesSearch,
   morningTrailCount,
   parsePreferences,
@@ -144,6 +146,7 @@ test('legacy preferences keep the default quiet hours and custom hours round-tri
   const legacy = { version: 1, morningTime: '06:15', trails: [] };
   assert.deepEqual(parsePreferences(JSON.stringify(legacy), knownIds), {
     ...legacy,
+    timeZone: 'Europe/Helsinki',
     quietStart: '22:00',
     quietEnd: '07:00',
   });
@@ -174,4 +177,54 @@ test('quiet-hour storage rejects malformed values instead of silently resetting 
       );
     }
   }
+});
+
+test('schedule edits adopt the saving device timezone while retaining the other wall-clock settings', () => {
+  const old = {
+    ...emptyPreferences(),
+    timeZone: 'Europe/Helsinki',
+    morningTime: '07:00',
+    quietStart: '22:00',
+    quietEnd: '06:00',
+  };
+  const next = updateSchedule(
+    old,
+    { morningTime: '08:15' },
+    'America/New_York',
+  );
+  assert.equal(next.timeZone, 'America/New_York');
+  assert.equal(next.morningTime, '08:15');
+  assert.equal(next.quietStart, '22:00');
+  assert.equal(old.timeZone, 'Europe/Helsinki');
+  assert.equal(updateSchedule(old, {}, 'Asia/Tokyo').morningTime, '07:00');
+  assert.deepEqual(parsePreferences(JSON.stringify(next), knownIds), next);
+});
+test('named zones, UTC and non-hour offsets validate; malformed zones and numeric offsets do not', () => {
+  for (const zone of [
+    'Europe/Helsinki',
+    'America/New_York',
+    'Asia/Kathmandu',
+    'Australia/Lord_Howe',
+    'UTC',
+  ])
+    assert.equal(isTimeZone(zone), true);
+  for (const zone of [
+    '',
+    'Mars/Olympus',
+    '+02:00',
+    'CET',
+    'PST',
+    '../Helsinki',
+    null,
+    2,
+  ]) {
+    assert.equal(isTimeZone(zone), false);
+    assert.throws(() =>
+      parsePreferences(
+        JSON.stringify({ ...emptyPreferences(), timeZone: zone }),
+        knownIds,
+      ),
+    );
+  }
+  assert.throws(() => updateSchedule(emptyPreferences(), {}, 'Mars/Olympus'));
 });

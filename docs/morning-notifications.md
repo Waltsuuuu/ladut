@@ -4,7 +4,7 @@ Deployed and activated on 2026-12-03. Hostinger runs the private CLI every minut
 
 Migration 003 is installed and the pre-migration database backup is saved in ignored private storage. The cron command invokes `bin/schedule.php` inside the installation’s private backend directory, with `* * * * *`. The successful cron heartbeat reports PHP **8.2.36** (the website PHP is 8.3). The private script and heartbeat return 404 from public website URLs, and live trail reports still return HTTP 200.
 
-## Delivery behaviour
+## Deployed delivery behaviour
 
 - A private PHP CLI job runs from Hostinger cron every minute. No VPS, browser timer, or public send endpoint is used.
 - Morning summaries keep the selected delivery time even during the account’s change-alert quiet hours.
@@ -41,3 +41,15 @@ To pause unattended delivery, disable the private config flag or pause the cron 
 ## Verification
 
 `npm run test:morning` runs scheduler scenarios on SQLite; CI repeats them on its isolated MySQL database. Tests cover daily uniqueness, unchanged next-day summaries, shared-account/multiple-phone delivery, pause/subscription settings, retries/backoff/limits, lease recovery, opt-out during fetch, expired endpoint replacement, unavailable/stale/fallback data, local midnight and both Helsinki DST transitions. A real private CLI integration verifies overlap locking and heartbeat activation without contacting any provider.
+
+## Account timezone scheduling (not deployed yet)
+
+The repository settings update removes the redundant “Suomen aikaa” captions. The daily-message help now says that the user receives a daily message about chosen trails and chooses them in each trail’s settings. Quiet-hour copy retains only deferred change alerts, the independent daily message and equal-times disabling.
+
+Version-1 account preferences now contain a validated IANA `timeZone`, shared across devices. New local preferences start in the device’s named timezone. Old records without the field still mean `Europe/Helsinki`; neither signing in nor changing a trail silently reschedules them. Editing a delivery/quiet-hour time saves the editing device’s timezone for all three wall-clock times. If the stored zone differs, a small **Käytä tämän laitteen aikaa** action adopts the current zone without requiring a changed clock value. Opening settings or merely travelling does not change the stored schedule. Numeric offsets and ambiguous timezone abbreviations are rejected; named zones retain DST rules.
+
+Both schedulers evaluate the saved zone. Each phone’s current local date, midnight expiry and push TTL are evaluated independently, so accounts on opposite sides of UTC midnight do not expire one another’s jobs. Morning delivery uses a phone/date/timezone unique key plus a sent-in-current-local-day guard; changing zones does not immediately resend an already delivered message, and the next day can still send even if its date label was used earlier in another timezone. Pending work from the previous timezone expires; retries recheck current preferences after source fetches. Skipped local times become due at the first later wall time; repeated times still deliver once. Daily summaries remain independent of change-alert quiet hours. Morning fingerprints suppress covered change alerts using the account’s actual local-day bounds, including after a timezone edit. Source-report timestamps continue to use Finnish local time.
+
+Apply `005_schedule_timezones.sql` once after the existing delivery migrations, with scheduled work paused and a private database backup. This replaces the morning-delivery table with a copy that adds `time_zone` and the matching uniqueness key, preserving every historical summary, attempt count, lease and delivery timestamp. Existing rows receive `Europe/Helsinki`. Deploy the matching backend, bootstrap and frontend together; restart scheduled work only after migration and code are in place. Preference JSON needs no separate migration. Keep the backup until the upgraded system is verified. This update is not deployed yet.
+
+Automated checks cover timezone validation and account/device round trips, legacy defaults, different local dates in one run, account-local midnight expiry, zone edits with pending/sent work, next-day delivery, American spring/autumn DST, fractional offsets and Lord Howe’s half-hour DST, provider TTL, morning/change duplicate suppression, and preservation of existing rows during migration. The existing suites also run unchanged Finnish-time scenarios; CI repeats database tests on isolated MySQL. Actual device delivery in another timezone remains a separate integration check.

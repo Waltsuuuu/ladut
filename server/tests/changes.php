@@ -16,7 +16,7 @@ function fixture(): array {
     $pdo = new PDO($dsn, getenv('LADUT_TEST_MYSQL_USER') ?: null, getenv('LADUT_TEST_MYSQL_PASSWORD') ?: null);
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     foreach (['change_deliveries','trail_change_state','morning_deliveries','auth_limits','pairing_limits','pairing_codes','devices','accounts'] as $table) $pdo->exec("DROP TABLE IF EXISTS $table");
-    foreach (['001_devices.sql','002_google_accounts.sql','003_morning_delivery.sql','004_change_alerts.sql'] as $file) {
+    foreach (['001_devices.sql','002_google_accounts.sql','003_morning_delivery.sql','004_change_alerts.sql','005_schedule_timezones.sql'] as $file) {
         $sql = file_get_contents(dirname(__DIR__) . '/migrations/' . $file);
         if ($dsn === 'sqlite::memory:') $sql = str_replace(' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4', '', $sql);
         $pdo->exec($sql);
@@ -227,4 +227,45 @@ test('custom DST boundaries cover the repeated hour and clamp skipped times to t
     check(TrailChanges::deliveryTtl(new DateTimeImmutable('2026-10-25T00:29:30Z'),['quietStart'=>'03:30','quietEnd'=>'03:45'])===30);
     check(TrailChanges::deliveryTtl(new DateTimeImmutable('2027-03-28T00:59:30Z'),['quietStart'=>'03:30','quietEnd'=>'05:00'])===30);
 });
+test('quiet hours and provider TTL follow named zones including fractional offsets', function () {
+    $ny = ['timeZone'=>'America/New_York','quietStart'=>'22:00','quietEnd'=>'07:00'];
+    $at = new DateTimeImmutable('2026-12-04T03:00:00Z');
+    check(TrailChanges::nextAllowed($at,$ny) === (new DateTimeImmutable('2026-12-04T12:00:00Z'))->getTimestamp());
+    check(TrailChanges::deliveryTtl(new DateTimeImmutable('2026-12-04T02:59:00Z'),$ny) === 60);
+    $nepal = [...$ny,'timeZone'=>'Asia/Kathmandu'];
+    check(TrailChanges::nextAllowed(new DateTimeImmutable('2026-12-03T16:15:00Z'),$nepal) === (new DateTimeImmutable('2026-12-04T01:15:00Z'))->getTimestamp());
+    $utc = [...$ny,'timeZone'=>'UTC'];
+    check(TrailChanges::nextAllowed(new DateTimeImmutable('2026-12-03T22:00:00Z'),$utc) === (new DateTimeImmutable('2026-12-04T07:00:00Z'))->getTimestamp());
+});
+test('quiet-hour boundaries cover American and half-hour daylight-saving transitions', function () {
+    $ny = ['timeZone'=>'America/New_York','quietStart'=>'01:30','quietEnd'=>'01:45'];
+    foreach (['2027-11-07T05:40:00Z','2027-11-07T06:40:00Z'] as $date) check(TrailChanges::nextAllowed(new DateTimeImmutable($date),$ny) === (new DateTimeImmutable('2027-11-07T06:45:00Z'))->getTimestamp());
+    $ny['quietStart'] = '02:30'; $ny['quietEnd'] = '04:00';
+    check(TrailChanges::nextAllowed(new DateTimeImmutable('2027-03-14T07:00:00Z'),$ny) === (new DateTimeImmutable('2027-03-14T08:00:00Z'))->getTimestamp());
+    $island = ['timeZone'=>'Australia/Lord_Howe','quietStart'=>'01:30','quietEnd'=>'01:45'];
+    foreach (['2027-04-03T14:40:00Z','2027-04-03T15:10:00Z'] as $date) check(TrailChanges::nextAllowed(new DateTimeImmutable($date),$island) === (new DateTimeImmutable('2027-04-03T15:15:00Z'))->getTimestamp());
+});
+test('account timezone edits immediately re-evaluate queued change alerts without spending retries', function () {
+    [$pdo,$devices,$phones,$events,$worker,$state,$device,$prefs,$now] = fixture();
+    $now = new DateTimeImmutable('2026-12-04T03:00:00Z');
+    $prefs['timeZone'] = 'America/New_York'; $devices->savePreferences($device['id'],$prefs);
+    $worker->run($now); change($state,$now); $worker->run($now); check($state->sent === []);
+    check((int)$pdo->query('SELECT attempts FROM change_deliveries')->fetchColumn() === 0);
+    $prefs['timeZone'] = 'Asia/Tokyo'; $devices->savePreferences($device['id'],$prefs);
+    check($worker->run($now->modify('+1 minute'))['sent'] === 1);
+});
+test('morning coverage uses the account local day across Helsinki midnight and timezone edits', function () {
+    [$pdo,$devices,$phones,$events,$worker,$state,$device,$prefs,$now,$sub,$catalogue] = fixture();
+    $now = new DateTimeImmutable('2026-12-03T21:55:00Z');
+    $prefs['timeZone'] = 'America/New_York'; $devices->savePreferences($device['id'],$prefs);
+    $worker->run($now); change($state,$now);
+    $row = $phones->devices($now->getTimestamp())[0];
+    $phones->enqueue($row,'2026-12-03',$now->getTimestamp(),MorningSummary::dayBounds($now,$prefs),$prefs['timeZone']);
+    $job = $phones->claim('2026-12-03',$now->getTimestamp());
+    $phones->summary($job,MorningSummary::build($prefs,$catalogue,$state->snapshot,$now)); $phones->finish($job,'sent',$now->getTimestamp());
+    $worker->run($now->modify('+10 minutes')); check($state->sent === []);
+    $prefs['timeZone'] = 'Pacific/Honolulu'; $devices->savePreferences($device['id'],$prefs);
+    $worker->run($now->modify('+11 minutes')); check($state->sent === []);
+});
+
 echo "$tests change-alert tests passed on ".($dsn==='sqlite::memory:'?'sqlite':'mysql')."\n";
