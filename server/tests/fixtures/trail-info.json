@@ -1,0 +1,18 @@
+{
+  "lipas-id": 527319,
+  "type": {
+    "type-code": 4402
+  },
+  "status": "active",
+  "properties": {
+    "free-use?": true,
+    "route-length-km": 3,
+    "surface-material": ["sawdust"],
+    "lit-route-length-km": 3,
+    "ski-track-freestyle?": true,
+    "ski-track-traditional?": true,
+    "may-be-shown-in-excursion-map-fi?": true,
+    "may-be-shown-in-harrastuspassi-fi?": true
+  },
+  "event-date": "2026-12-02T10:53:29.819949398Z"
+}

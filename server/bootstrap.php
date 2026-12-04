@@ -18,3 +18,7 @@ require_once __DIR__ . '/src/MorningScheduler.php';
 require_once __DIR__ . '/src/TrailChanges.php';
 require_once __DIR__ . '/src/ChangeStore.php';
 require_once __DIR__ . '/src/ChangeScheduler.php';
+
+require_once __DIR__ . '/src/JsonSourceCache.php';
+require_once __DIR__ . '/src/WeatherMapper.php';
+require_once __DIR__ . '/src/TrailDetails.php';

@@ -81,3 +81,9 @@ Never cache account API responses or rewrite API/service-worker requests to the 
 Keep the previous frontend/backend package and a private database backup. Pause cron before restoring a compatible code release. Preserve current secrets, VAPID keys and runtime data; do not casually restore an older database over newer account preferences. Schema rollback needs a separate reviewed recovery plan. Confirm public API behaviour and a real scheduler heartbeat after recovery.
 
 Delivery history and failure counters are private. Inspect them without publishing account identifiers, subscriptions, SQL errors or credentials. Deployment uses reviewed ZIP uploads; automated Hostinger deployment is not configured.
+
+## Next release: trail weather and details (not deployed)
+
+The repository includes a new `api/trail-details.php` entry point and `JsonSourceCache`, `TrailDetails` and `WeatherMapper` backend classes loaded by the matching bootstrap. The standard packager includes the endpoint and classes automatically. Update the frontend and matching backend together when deployment is explicitly requested; preserve all existing secrets, database data and `storage/`. No migrations or weather API key are needed for the current non-commercial API. PHP needs outbound HTTPS access to `api.hel.fi`, `api.lipas.fi` and `api.open-meteo.com`; new private `storage/details/` directories are created on demand.
+
+Local verification of this change is recorded in [architecture](architecture.md#expandable-trail-weather-and-facts). No files have been uploaded to Hostinger for this feature. Before closing a future deployment, verify real API data, missing-fact omission, a source outage, independent map/settings actions and scrolling in the installed iPhone app. Never move the new runtime cache into `public_html`.

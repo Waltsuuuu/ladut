@@ -34,6 +34,7 @@ jobs:
       - run: npm test
       - run: npm run check:php
       - run: npm run test:auth
+      - run: npm run test:details
       - run: npm run test:php
       - run: npm run test:devices
       - run: npm run test:morning

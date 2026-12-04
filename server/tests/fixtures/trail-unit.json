@@ -1,0 +1,17 @@
+{
+  "id": 81088,
+  "location": {
+    "type": "Point",
+    "coordinates": [24.664904, 60.24039]
+  },
+  "identifiers": [
+    {
+      "namespace": "lipas",
+      "value": "621764"
+    },
+    {
+      "namespace": "internal",
+      "value": "50217"
+    }
+  ]
+}
