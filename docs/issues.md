@@ -4,7 +4,7 @@ Items recorded for later work. Recording an issue does not change the app or dep
 
 ## 001 — Fill the full iPhone screen with the background image
 
-- **Status:** Implemented locally — installed iPhone verification pending
+- **Status:** Deployed 4 December 2026 — installed iPhone verification pending
 - **Reported:** 3 December 2026
 - **Observed:** The image now reaches the top of the iPhone screen, but a green bar remains at the bottom when no favourite trails have been added. With trails added, the background looks correct.
 - **Expected:** The ski image fills typical phone screens from top to bottom, including the empty state and bottom safe area. Scrolling should not reveal the solid green background. Preserve the working coverage at the top.
@@ -14,7 +14,7 @@ Items recorded for later work. Recording an issue does not change the app or dep
 
 ## 002 — Let users choose their quiet hours
 
-- **Status:** Implemented locally — deployment and real-device delivery verification pending
+- **Status:** Deployed 4 December 2026 — real-device delivery verification pending
 - **Reported:** 3 December 2026
 - **Previous behaviour:** Change notifications use fixed quiet hours of 22:00–07:00 Finnish time.
 - **Expected:** Users can choose and save their own quiet-hour start and end times in settings instead of being restricted to the fixed schedule.
@@ -24,7 +24,7 @@ Items recorded for later work. Recording an issue does not change the app or dep
 
 ## 003 — Add Espoo trails and other coverage available with the same effort
 
-- **Status:** Implemented locally — deployment and real-device delivery verification pending
+- **Status:** Deployed 4 December 2026 — real-device delivery verification pending
 - **Reported:** 3 December 2026
 - **Expected:** Users can find and save Espoo trails and use the same condition reports, grooming times, maps and notification choices as for Helsinki and Vantaa. Include other Finnish cities, or nationwide coverage, in the same change only if reliable update data can be added with comparable effort.
 - **Initial code findings:** Both `scripts/update-trail-catalogue.mjs` and `server/src/SourceClient.php` restrict Service Map service 191 to Helsinki/Vantaa. The catalogue script also validates those municipalities explicitly. `src/features/trails/model.ts`, `catalogue.ts` and `TrailPicker.tsx` hard-code the two cities in types, validation, labels and filters. `server/src/ReportMapper.php` already maps observations independently of municipality, but requires a complete single-page response. Source requests currently have an eight-second timeout and a 2 MB response limit. Maps use Service Map unit IDs and optional linked LIPAS routes; route availability must be checked for added trails.
@@ -32,3 +32,5 @@ Items recorded for later work. Recording an issue does not change the app or dep
 - **Implementation:** Added Espoo only, following the requested priority. The refreshed catalogue contains 219 trails (65 Espoo, 49 Helsinki, 105 Vantaa), retaining every previous trail ID. On 3 December 2026, the actual PHP source client successfully mapped the combined feed within its existing limits; 63 Espoo units had condition and maintenance observations. Oittaa unit 81088 also passed location and linked LIPAS route parsing. These checks verify source compatibility, not notification delivery on a phone. Wider coverage remains deferred. Frontend build, formatting, frontend tests, PHP mapper/cache tests, and device/morning/change scheduler suites passed.
 - **Scope decision before implementation:** Inspect service 191 catalogue and observation responses for Espoo, Kirkkonummi and any other municipalities offered by the same feed. Confirm usable condition/grooming observations, original timestamps, stable IDs, attribution and request limits. Include additional cities only when they use the existing report contract and remain within a small, reviewable change. If other major cities or nationwide coverage need separate providers, authentication, scraping, different report mapping or substantial pagination/performance work, record a separate follow-up rather than expanding this issue. A national route catalogue alone is not evidence of condition updates.
 - **Acceptance:** Espoo trails are searchable by name and municipality, can be saved and restored across devices, and retain separate source condition/grooming timestamps, stale/missing-report warnings and map fallbacks. Existing Helsinki/Vantaa favourites and notification delivery remain intact. Newly covered trails work with daily summaries and change alerts without duplicate notifications. Refresh the catalogue and update coverage/attribution documentation only for verified municipalities; do not imply that every trail has recent reports or that nationwide updates are supported. Add meaningful mapping/validation regression tests, verify complete source retrieval within hosting limits, and run the relevant frontend/backend checks, including `npm run build` and `npm run format:check`, when implementing.
+
+Deployment evidence for issues 001–003, preserved account/device data and remaining device checks is recorded in the [deployment guide](deployment.md#espoo-and-interface-update-deployed-4-december-2026).

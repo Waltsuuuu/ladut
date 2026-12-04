@@ -44,15 +44,26 @@ For a manual layout, copy PHP source, bootstrap, dependencies, catalogue, migrat
 
 Browser preference keys, authentication cookie names, existing environment-variable names and the packaged backend directory retain stable compatibility identifiers. Changing those requires a separate migration; publishing or renaming the GitHub repository does not require changing them.
 
-## Espoo and interface update (prepared 4 December 2026)
+## Espoo and interface update (deployed 4 December 2026)
 
-This upgrade adds Espoo coverage, configurable quiet hours, the mobile background fix, a dismissible notification reminder, and aligned condition/grooming cards. It requires no database migration. Existing accounts, saved trail choices, device sessions, subscriptions, notification history and VAPID keys must be preserved. Missing quiet-hour fields use the previous 22:00–07:00 default until the user saves different hours.
+Deployed code through `e9b306b`: Espoo coverage, configurable quiet hours, the mobile background fix, a dismissible notification reminder, clearer sign-out styling, and aligned condition/grooming cards. No database migration was needed. Missing quiet-hour fields retain the previous 22:00–07:00 default until the user saves different hours.
 
-The reviewed incremental archive contains only the built frontend, the five changed PHP classes (`SourceClient`, `DeviceInput`, `TrailChanges`, `ChangeStore`, `ChangeScheduler`) and the updated catalogue. It excludes configuration, storage, vendor dependencies and SQL files. Stage it privately, take fresh database/code backups, then copy these files into the existing installation. Deploy `ChangeScheduler` after its supporting classes; prevent a cron run from seeing a partial backend update. Upload frontend assets before replacing `index.html` and retain older hashed assets for already-open clients.
+Fresh database and code backups were taken before deployment. The database export is in ignored private `server/storage/backup-pre-espoo-2026-12-04.sql` (mode 600). Remote rollback archives `backup-backend-2026-12-04.zip` and `backup-frontend-2026-12-04.zip` are outside the public document root; the backend archive has owner-only permissions. Existing configuration, storage, vendor dependencies, Google credentials and stable VAPID keys were preserved. The database was not replaced or migrated.
+
+The first incremental upload missed an earlier, undeployed PHP namespace rename and temporarily caused trail API failures and interrupted scheduler execution. The correction replaced all 16 backend classes, all five matching public PHP entry points and the scheduler CLI together. The catalogue and frontend were also updated. Cron was restored at its existing path and command. Future incremental packages must be compared against the actual deployed revision, including compatible callers, rather than assuming earlier repository commits are already live.
+
+Verified after the correction:
+
+- Database checks before and after deployment retained **2 accounts and 6 device records**, with matching fingerprints covering identities, preferences, account links, subscription data and creation times. No account or subscription values are recorded here.
+- The authenticated browser restored its two existing favourites. Settings retained the morning time and default quiet hours; the live picker showed 219 trails, including 65 in the Espoo filter. No preferences were changed during these checks.
+- The public trail API returned HTTP 200 with 219 reports and no fallback, including Oittaa's condition observation. Live HTML, all four built JS/CSS assets, manifest and service worker matched the prepared release byte for byte. Signed-out device status returned readiness without account data.
+- Private configuration, bootstrap, scheduler storage and backup/release archive paths returned HTTP 404 through the public origin.
+- A real cron heartbeat at **02:28:01 Europe/Helsinki on 4 December 2026** included both workers and zero failures or retries. Signed-in settings subsequently showed delivery health active. No synthetic heartbeat or test push was sent.
+- Before packaging, all 117 frontend/backend tests, PHP syntax checks, build and formatting checks passed. Installed iPhone safe-area/overscroll behaviour, actual custom-hour delivery and the first natural change alert still require device verification.
+
+The optional production POST-method smoke check was rejected by automatic approval review; final HTTP verification used read-only GET requests.
 
 Existing home-screen installations keep the same manifest ID, URL, scope, cookie name, service worker URL and push keys. The service worker has no fetch handler or page cache. Users should close and reopen an already-open app to load the new version; removing and reinstalling it is unnecessary.
-
-Deployment verification for this release is pending. Record the observed database checks, backup location, code release and cron/API results here after deployment; do not infer success from a prepared ZIP.
 
 ## Verification
 

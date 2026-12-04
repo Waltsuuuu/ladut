@@ -29,7 +29,7 @@ The CLI shares a 45-second work budget between morning and change delivery. Sour
 
 Deploy the frontend and updated private PHP source together. No new SQL migration, cron command or configuration flag is required. `quietStart` and `quietEnd` are validated `HH:mm` fields in the existing account preference JSON (version 1). Missing fields retain the previous 22:00–07:00 policy; malformed values are rejected. Saving settings persists the fields for all devices on that account. Test notifications remain user-triggered and are not delayed by quiet hours.
 
-The local implementation passes preference validation/round-trip and account isolation tests, custom overnight/daytime scheduling, disabled quiet hours, edits during pending work and source fetch, retry attempt preservation, TTL bounds, default/custom DST boundaries, and morning-summary independence. Deployment and actual phone delivery under custom hours remain unverified.
+The local implementation passes preference validation/round-trip and account isolation tests, custom overnight/daytime scheduling, disabled quiet hours, edits during pending work and source fetch, retry attempt preservation, TTL bounds, default/custom DST boundaries, and morning-summary independence. The compatible backend/frontend release was deployed on 4 December 2026, with a successful real heartbeat from both workers and existing preferences preserved. Actual phone delivery under custom hours remains unverified. See the [deployment record](deployment.md#espoo-and-interface-update-deployed-4-december-2026).
 
 ## Tests
 
