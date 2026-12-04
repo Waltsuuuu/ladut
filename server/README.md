@@ -57,7 +57,7 @@ Google account APIs and MySQL persistence are deployed, with dependencies locked
 
 ## Setup and scheduled delivery
 
-Copy `config.example.php` to ignored `config.local.php` outside the public web root. Apply migrations 001–004 in order to the app database, then configure the Google OAuth client and origin. Install dependencies with Composer. Run `php server/bin/setup.php` for the supported private setup commands; see its usage before generating keys. Never replace existing VAPID keys during an update.
+Copy `config.example.php` to ignored `config.local.php` outside the public web root. Apply migrations 001–005 in order to the app database, then configure the Google OAuth client and origin. Install dependencies with Composer. Run `php server/bin/setup.php` for the supported private setup commands; see its usage before generating keys. Never replace existing VAPID keys during an update.
 
 Hostinger cron invokes private `bin/schedule.php` every minute. The shared lock and work budget cover both morning and change workers. Enable the corresponding private flags only after migrations and cron are installed. Runtime health is written to private `storage/scheduler-status.json`. See [morning summaries](../docs/morning-notifications.md) and [change alerts](../docs/change-notifications.md) for retries, quiet hours, deduplication and verification.
 
@@ -65,6 +65,6 @@ The Espoo/quiet-hours interface update requires no additional migration. Preserv
 
 Run `npm run check:php`, `npm run test:php`, `npm run test:auth`, `npm run test:devices`, `npm run test:morning` and `npm run test:changes`. Scheduler/device suites use SQLite locally and isolated MySQL in CI. The test scripts reject databases outside their explicit test configuration. Never run them against production.
 
-## Account timezone update (not deployed yet)
+## Account timezone update
 
-The repository includes `005_schedule_timezones.sql`, which adds a timezone to daily-delivery uniqueness while preserving delivery history and pending state. Apply it once with scheduled work paused and a private backup before using the matching scheduler code. Account preference JSON stores `timeZone`; old records default to Helsinki. Both daily summaries and quiet hours follow that zone. See [the scheduling guide](../docs/morning-notifications.md#account-timezone-scheduling-not-deployed-yet). This update is not deployed yet.
+The repository includes `005_schedule_timezones.sql`, which adds a timezone to daily-delivery uniqueness while preserving delivery history and pending state. Apply it once with scheduled work paused and a private backup before using the matching scheduler code. Account preference JSON stores `timeZone`; old records default to Helsinki. Both daily summaries and quiet hours follow that zone. See [the scheduling guide](../docs/morning-notifications.md#account-timezone-scheduling). Deployed on 5 December 2026; see the [release verification](../docs/deployment.md#weather-and-local-time-settings-deployed-5-december-2026).

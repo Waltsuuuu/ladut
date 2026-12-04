@@ -1,6 +1,6 @@
 # Roadmap
 
-Status as of 4 December 2026. Existing features are deployed at [ladut.wheino.com](https://ladut.wheino.com/). Automated checks are distinguished from real-device delivery checks.
+Status as of 5 December 2026. Existing features are deployed at [ladut.wheino.com](https://ladut.wheino.com/). Automated checks are distinguished from real-device delivery checks.
 
 ## Completed
 
@@ -14,9 +14,9 @@ Status as of 4 December 2026. Existing features are deployed at [ladut.wheino.co
 - **Change alerts:** Independent grooming and condition switches, quiet baseline seeding, fresh-source detection, coalescing, user-configurable account-wide quiet hours in Helsinki time, morning-summary duplicate suppression, retries and expiry. Migration 004 and the live cron worker are verified; the first naturally triggered change alert still needs an iPhone delivery check.
 - **Hosting:** HTTPS deployment, private configuration/runtime storage outside the public web root, migrations 001–004, and a one-minute locked cron job. Build, frontend/PHP tests and isolated MySQL CI checks pass.
 
-## Implemented, awaiting deployment
+## Weather update (deployed 5 December 2026)
 
-- **Expandable trail cards:** whole-card tapping with scroll/drag suppression; on-demand current/two-hour area weather from Open-Meteo; verified LIPAS skiing styles, lighting coverage and route length; unknown facts omitted; minimal attribution and source-time tooltips. PHP uses private, independently locked caches with bounded fallbacks and retries. Real source integration and browser interaction checks passed locally. This feature has not been deployed to Hostinger; real iPhone touch/scroll checks remain outstanding. See [architecture](architecture.md#expandable-trail-weather-and-facts).
+- **Expandable trail cards:** whole-card tapping with scroll/drag suppression; on-demand current/two-hour area weather from Open-Meteo; verified LIPAS skiing styles, lighting coverage and route length; unknown facts omitted; minimal attribution and source-time tooltips. PHP uses private, independently locked caches with bounded fallbacks and retries. Real source integration and browser interaction checks passed locally. Live source fetching and browser rendering are verified; real iPhone touch/scroll checks remain outstanding. See [architecture](architecture.md#expandable-trail-weather-and-facts).
 
 ## Next work
 
@@ -29,6 +29,6 @@ Status as of 4 December 2026. Existing features are deployed at [ladut.wheino.co
 
 See [deployment](deployment.md), [morning summaries](morning-notifications.md) and [change alerts](change-notifications.md) for operational setup and verification boundaries.
 
-## Separate settings update (not deployed yet)
+## Settings update (deployed 5 December 2026)
 
-Shorter daily-message and quiet-hour help, plus account-local scheduling using the timezone of the device where a schedule is saved. Legacy schedules keep their timing until edited. Migration 005 preserves daily delivery history and supports timezone-aware uniqueness and retries. See [account timezone scheduling](morning-notifications.md#account-timezone-scheduling-not-deployed-yet). This change is separate from the trail-weather feature and is not deployed yet.
+Shorter daily-message and quiet-hour help, plus account-local scheduling using the timezone of the device where a schedule is saved. Legacy schedules keep their timing until edited. Migration 005 preserves daily delivery history and supports timezone-aware uniqueness and retries. See [account timezone scheduling](morning-notifications.md#account-timezone-scheduling). This fix was reviewed separately from the trail-weather feature. Both are now deployed.
