@@ -12,3 +12,5 @@ These instructions are for coding agents working in this repository. User and de
 - Update docs when architecture, setup, or delivery behaviour changes. Do not claim live data or push works until verified.
 
 - Keep `README.md` focused on using the app, local development and links to deeper documentation. Put agent working rules here, and keep deployment history and verification details in the relevant `docs/` guide.
+
+- Always ask for and receive explicit user approval before opening a new pull request, including a draft PR. Complete the changes and relevant checks first, then present the proposed PR title, description and validation for approval. Approval for one PR does not authorize subsequent PRs.
