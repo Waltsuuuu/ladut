@@ -54,6 +54,7 @@ const original =
   "$serverDirectory = getenv('ANTIN_LADUT_SERVER_DIR') ?: dirname(__DIR__, 2);";
 for (const file of [
   'trails.php',
+  'trail-details.php',
   'device.php',
   'push.php',
   'push-test.php',

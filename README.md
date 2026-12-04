@@ -31,6 +31,12 @@ The cards show the latest reports supplied by the city, with condition and groom
 
 Coverage is based on the city’s Helsinki, Vantaa and Espoo trail catalogue. Some trails may have no recent report, and temporary source outages can affect updates.
 
+### Trail weather and details (awaiting deployment)
+
+The repository version adds expandable favourite cards. Tap the card to show or hide an icon-and-temperature weather strip and available skiing styles, lighting coverage and trail length. Scrolling does not toggle the card; map, settings and source links remain independent. The trail-name button also works with a keyboard.
+
+Weather is an area-level Open-Meteo model estimate plus four future slots two hours apart, shown in Finnish local time. LIPAS supplies trail facts; missing facts are omitted. Lighting coverage does not mean the lights are currently on, and no lighting hours are assumed. Minimal provider/licence links stay beside the data, with exact source/fetch times on the time elements and source-link tooltips. Old-data warnings remain visible. These changes have been checked locally against real sources but have not been deployed to Hostinger. See [weather and trail details](docs/architecture.md#expandable-trail-weather-and-facts).
+
 ## Local development
 
 ### Stack and requirements
@@ -75,6 +81,7 @@ npm run build
 npm test
 npm run check:php
 npm run test:php
+npm run test:details
 npm run test:devices
 npm run test:auth
 npm run test:morning

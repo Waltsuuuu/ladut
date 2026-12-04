@@ -1,7 +1,17 @@
 export function Icon({
   name,
 }: {
-  name: 'settings' | 'close' | 'plus' | 'refresh' | 'map' | 'pin';
+  name:
+    | 'settings'
+    | 'close'
+    | 'plus'
+    | 'refresh'
+    | 'map'
+    | 'pin'
+    | 'ski'
+    | 'light'
+    | 'length'
+    | 'chevron';
 }) {
   return (
     <svg
@@ -21,6 +31,17 @@ export function Icon({
           <circle cx="11" cy="12" r="3" />
         </>
       )}
+      {name === 'ski' && (
+        <>
+          <circle cx="14" cy="3.5" r="2" fill="currentColor" stroke="none" />
+          <path d="m12 7-3 5 5 3-3 5M12 7l4 4h4M9 12l-3 7M18 10l3 10M2 21h16q3 0 4-2" />
+        </>
+      )}
+      {name === 'light' && (
+        <path d="M8 15c0-2-3-3-3-7a7 7 0 0 1 14 0c0 4-3 5-3 7ZM9 19h6m-5 3h4M9 15h6" />
+      )}
+      {name === 'length' && <path d="M3 12h18m-5-5 5 5-5 5M8 7l-5 5 5 5" />}
+      {name === 'chevron' && <path d="m6 9 6 6 6-6" />}
       {name === 'close' && <path d="m6 6 12 12M6 18 18 6" />}
       {name === 'pin' && (
         <>

@@ -11,6 +11,7 @@
     "check:php": "node scripts/check-php.mjs",
     "dev:api": "php -S 127.0.0.1:8080 -t server/public",
     "test:php": "php server/tests/run.php",
+    "test:details": "php server/tests/details.php",
     "catalogue:update": "node scripts/update-trail-catalogue.mjs",
     "test": "node --test src/features/*/*.test.ts",
     "test:devices": "php server/tests/devices.php",

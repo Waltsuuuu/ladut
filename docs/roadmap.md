@@ -14,6 +14,10 @@ Status as of 4 December 2026. Existing features are deployed at [ladut.wheino.co
 - **Change alerts:** Independent grooming and condition switches, quiet baseline seeding, fresh-source detection, coalescing, user-configurable account-wide quiet hours in Helsinki time, morning-summary duplicate suppression, retries and expiry. Migration 004 and the live cron worker are verified; the first naturally triggered change alert still needs an iPhone delivery check.
 - **Hosting:** HTTPS deployment, private configuration/runtime storage outside the public web root, migrations 001–004, and a one-minute locked cron job. Build, frontend/PHP tests and isolated MySQL CI checks pass.
 
+## Implemented, awaiting deployment
+
+- **Expandable trail cards:** whole-card tapping with scroll/drag suppression; on-demand current/two-hour area weather from Open-Meteo; verified LIPAS skiing styles, lighting coverage and route length; unknown facts omitted; minimal attribution and source-time tooltips. PHP uses private, independently locked caches with bounded fallbacks and retries. Real source integration and browser interaction checks passed locally. This feature has not been deployed to Hostinger; real iPhone touch/scroll checks remain outstanding. See [architecture](architecture.md#expandable-trail-weather-and-facts).
+
 ## Next work
 
 1. Verify the deployed Espoo coverage, iPhone empty-state background fix and user-configurable quiet hours on a real device. Track requirements and acceptance checks in the [issue log](issues.md).

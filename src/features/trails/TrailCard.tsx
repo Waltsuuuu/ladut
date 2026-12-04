@@ -5,6 +5,8 @@ import { cityName } from './catalogue';
 import type { SavedTrail, Trail, TrailNotifications } from './model';
 import { TrailCondition } from './TrailCondition';
 import type { TrailReport } from './reports';
+import { TrailDetailsPanel } from './TrailDetailsPanel';
+import { useCardTap } from './useCardTap';
 
 const TrailMap = lazy(() =>
   import('./TrailMap').then((module) => ({ default: module.TrailMap })),
@@ -33,9 +35,17 @@ export function TrailCard({
 }: Props) {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [mapOpen, setMapOpen] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const tap = useCardTap(() => setExpanded((value) => !value));
   const n = saved.notifications;
   return (
-    <article className="trail-card" aria-labelledby={`trail-${trail.id}`}>
+    <article
+      className="trail-card trail-card-expandable"
+      aria-labelledby={`trail-${trail.id}`}
+      ref={tap.ref}
+      onClick={tap.onClick}
+      data-expanded={expanded}
+    >
       <div className="trail-card-header">
         <p className="eyebrow">
           <Icon name="pin" />
@@ -50,13 +60,32 @@ export function TrailCard({
           <Icon name="settings" />
         </button>
       </div>
-      <h2 id={`trail-${trail.id}`}>{trail.name}</h2>
+      <h2 id={`trail-${trail.id}`}>
+        <button
+          type="button"
+          className="trail-card-toggle"
+          data-trail-toggle
+          aria-expanded={expanded}
+          aria-controls={`trail-details-${trail.id}`}
+        >
+          {trail.name}
+          <span className="sr-only"> · Sää ja ladun tiedot</span>
+          <span className="expand-chevron">
+            <Icon name="chevron" />
+          </span>
+        </button>
+      </h2>
       <TrailCondition
         onMap={() => setMapOpen(true)}
         report={report}
         loading={loading}
         hasSnapshot={hasSnapshot}
         refreshFailed={refreshFailed}
+        expansion={
+          <div id={`trail-details-${trail.id}`} hidden={!expanded}>
+            {expanded && <TrailDetailsPanel id={trail.id} />}
+          </div>
+        }
       />
       {mapOpen && (
         <Dialog

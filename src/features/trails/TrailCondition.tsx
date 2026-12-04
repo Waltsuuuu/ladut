@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
 import {
   formatMaintenanceAge,
   formatReportAge,
@@ -14,6 +15,7 @@ interface Props {
   loading: boolean;
   hasSnapshot: boolean;
   refreshFailed: boolean;
+  expansion?: ReactNode;
 }
 
 export function TrailCondition({
@@ -22,6 +24,7 @@ export function TrailCondition({
   loading,
   hasSnapshot,
   refreshFailed,
+  expansion,
 }: Props) {
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
@@ -102,6 +105,9 @@ export function TrailCondition({
             </time>
           </p>
         </details>
+      )}
+      {expansion && (
+        <div className="trail-expansion-container">{expansion}</div>
       )}
       {condition && (
         <p className="report-time">
