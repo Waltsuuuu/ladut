@@ -22,7 +22,7 @@ function fixture(): array {
     $pdo=new PDO($dsn,getenv('LADUT_TEST_MYSQL_USER')?:null,getenv('LADUT_TEST_MYSQL_PASSWORD')?:null);
     $pdo->setAttribute(PDO::ATTR_ERRMODE,PDO::ERRMODE_EXCEPTION);
     foreach(['morning_deliveries','auth_limits','pairing_limits','pairing_codes','devices','accounts'] as $table) $pdo->exec("DROP TABLE IF EXISTS $table");
-    foreach(['001_devices.sql','002_google_accounts.sql','003_morning_delivery.sql'] as $name) {
+    foreach(['001_devices.sql','002_google_accounts.sql','003_morning_delivery.sql','005_schedule_timezones.sql'] as $name) {
         $sql=file_get_contents(dirname(__DIR__).'/migrations/'.$name);
         if($dsn==='sqlite::memory:') $sql=str_replace(' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4','',$sql);
         $pdo->exec($sql);
@@ -171,7 +171,7 @@ test('private CLI lock prevents overlapping jobs and health reflects recent succ
     foreach(['bootstrap.php','src','vendor','catalogue.json'] as $name) symlink(dirname(__DIR__).'/'.$name,$directory.'/'.$name);
     mkdir($directory.'/bin',0700); copy(dirname(__DIR__).'/bin/schedule.php',$directory.'/bin/schedule.php');
     $pdo=new PDO('sqlite:'.$directory.'/app.sqlite');
-    foreach(['001_devices.sql','002_google_accounts.sql','003_morning_delivery.sql','004_change_alerts.sql'] as $name) $pdo->exec(str_replace(' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4','',file_get_contents(dirname(__DIR__).'/migrations/'.$name)));
+    foreach(['001_devices.sql','002_google_accounts.sql','003_morning_delivery.sql','004_change_alerts.sql','005_schedule_timezones.sql'] as $name) $pdo->exec(str_replace(' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4','',file_get_contents(dirname(__DIR__).'/migrations/'.$name)));
     $config=['origin'=>'https://example.test','database'=>['dsn'=>'sqlite:'.$directory.'/app.sqlite'],'morningDeliveryEnabled'=>true,'changeDeliveryEnabled'=>true];
     file_put_contents($directory.'/config.local.php','<?php return '.var_export($config,true).';');
     file_put_contents($directory.'/storage/vapid.json',json_encode($keys));
@@ -198,4 +198,81 @@ test('private CLI lock prevents overlapping jobs and health reflects recent succ
         rmdir($directory.'/bin'); rmdir($directory.'/storage'); rmdir($directory);
     }
 });
+test('accounts on different local calendar dates are scheduled independently in the same run', function (): void {
+    [$pdo,$store,$queue,$scheduler,$state,$device,$prefs,$now,$subscription] = fixture();
+    $prefs['morningTime'] = '23:00'; $prefs['timeZone'] = 'Pacific/Kiritimati';
+    $store->savePreferences($device['id'], $prefs);
+    $otherPrefs = [...$prefs, 'timeZone' => 'Pacific/Honolulu'];
+    $other = $store->signIn(['sub'=>'other-zone','email'=>'other@example.com'], $otherPrefs, $now->getTimestamp());
+    $store->saveSubscription($other['id'], $subscription);
+    $at = new DateTimeImmutable('2026-12-03T09:00:00Z');
+    check($scheduler->run($at)['sent'] === 2);
+    $dates = $pdo->query('SELECT local_date FROM morning_deliveries ORDER BY local_date')->fetchAll(PDO::FETCH_COLUMN);
+    check($dates === ['2026-12-02', '2026-12-03']);
+    $scheduler->run($at->modify('+1 minute')); check(count($state->sent) === 2);
+});
+test('retry expiry follows the account local midnight rather than Helsinki midnight', function (): void {
+    [$pdo,$store,$queue,$scheduler,$state,$device,$prefs] = fixture();
+    $prefs['timeZone'] = 'Pacific/Honolulu'; $prefs['morningTime'] = '11:00';
+    $store->savePreferences($device['id'], $prefs);
+    $at = new DateTimeImmutable('2026-12-03T21:59:00Z');
+    $state->outcome = null; check($scheduler->run($at)['retry'] === 1);
+    $state->outcome = ['success'=>true,'expired'=>false];
+    check($scheduler->run($at->modify('+2 minutes'))['sent'] === 1);
+    check($pdo->query('SELECT local_date FROM morning_deliveries')->fetchColumn() === '2026-12-03');
+    $prefs['morningTime'] = '23:59'; $store->savePreferences($device['id'], $prefs);
+    $state->outcome = null;
+    $scheduler->run(new DateTimeImmutable('2026-12-05T09:59:00Z'));
+    $scheduler->run(new DateTimeImmutable('2026-12-05T10:00:00Z'));
+    check($pdo->query("SELECT status FROM morning_deliveries WHERE local_date='2026-12-04'")->fetchColumn() === 'failed');
+});
+test('timezone edits cannot resend during the same local day or suppress the following day', function (): void {
+    [$pdo,$store,$queue,$scheduler,$state,$device,$prefs] = fixture();
+    $prefs['timeZone'] = 'Pacific/Kiritimati'; $prefs['morningTime'] = '23:00';
+    $store->savePreferences($device['id'], $prefs);
+    $at = new DateTimeImmutable('2026-12-03T09:00:00Z');
+    check($scheduler->run($at)['sent'] === 1);
+    $prefs['timeZone'] = 'Pacific/Honolulu'; $store->savePreferences($device['id'], $prefs);
+    $scheduler->run($at->modify('+1 minute')); check(count($state->sent) === 1);
+    check($scheduler->run($at->modify('+1 day'))['sent'] === 1);
+    $scheduler->run($at->modify('+1 day +1 minute')); check(count($state->sent) === 2);
+    check((int)$pdo->query("SELECT COUNT(*) FROM morning_deliveries WHERE local_date='2026-12-03'")->fetchColumn() === 2);
+});
+test('a timezone edit replaces pending work without sending the old-zone job', function (): void {
+    [$pdo,$store,$queue,$scheduler,$state,$device,$prefs,$now] = fixture();
+    $state->outcome = null; $scheduler->run($now);
+    $prefs['timeZone'] = 'America/New_York'; $store->savePreferences($device['id'], $prefs);
+    $state->outcome = ['success'=>true,'expired'=>false];
+    $scheduler->run($now->modify('+1 minute')); check(count($state->sent) === 1);
+    check($scheduler->run(new DateTimeImmutable('2026-12-03T12:00:00Z'))['sent'] === 1);
+    check($pdo->query("SELECT status FROM morning_deliveries WHERE time_zone='Europe/Helsinki'")->fetchColumn() === 'failed');
+});
+test('American DST skips become due and repeated local times send only once', function (): void {
+    [$pdo,$store,$queue,$scheduler,$state,$device,$prefs] = fixture();
+    $prefs['timeZone'] = 'America/New_York'; $prefs['morningTime'] = '02:30';
+    check(!MorningSummary::due($prefs, new DateTimeImmutable('2027-03-14T06:59:00Z')));
+    check(MorningSummary::due($prefs, new DateTimeImmutable('2027-03-14T07:00:00Z')));
+    $prefs['morningTime'] = '01:30'; $store->savePreferences($device['id'], $prefs);
+    $scheduler->run(new DateTimeImmutable('2027-11-07T05:30:00Z'));
+    $scheduler->run(new DateTimeImmutable('2027-11-07T06:30:00Z'));
+    check(count($state->sent) === 1);
+    [$start,$end] = MorningSummary::dayBounds(new DateTimeImmutable('2027-03-14T12:00:00Z'), $prefs); check($end-$start === 23*3600);
+    [$start,$end] = MorningSummary::dayBounds(new DateTimeImmutable('2027-11-07T12:00:00Z'), $prefs); check($end-$start === 25*3600);
+});
+test('timezone migration preserves historical summaries and pending retry state', function (): void {
+    [$pdo,$store,$queue,$scheduler,$state,$device,$prefs,$now] = fixture();
+    $pdo->exec('DROP TABLE morning_deliveries');
+    $pdo->exec(str_replace(' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4', '', file_get_contents(dirname(__DIR__).'/migrations/003_morning_delivery.sql')));
+    $insert = $pdo->prepare('INSERT INTO morning_deliveries (id,device_id,account_id,local_date,status,attempts,next_attempt,lease_until,summary,created_at,sent_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)');
+    $accountId = $queue->device($device['id'], $now->getTimestamp())['account_id'];
+    $summary = '{"date":"2026-12-02","rows":[]}';
+    $insert->execute(['old-sent',$device['id'],$accountId,'2026-12-02','sent',1,0,0,$summary,$now->getTimestamp()-86400,$now->getTimestamp()-86400]);
+    $insert->execute(['old-pending',$device['id'],$accountId,'2026-12-03','pending',2,$now->getTimestamp()+300,0,null,$now->getTimestamp(),null]);
+    $pdo->exec(str_replace(' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4', '', file_get_contents(dirname(__DIR__).'/migrations/005_schedule_timezones.sql')));
+    $sent = $pdo->query("SELECT * FROM morning_deliveries WHERE id='old-sent'")->fetch(PDO::FETCH_ASSOC);
+    check($sent['summary'] === $summary && $sent['time_zone'] === 'Europe/Helsinki' && (int)$sent['sent_at'] === $now->getTimestamp()-86400);
+    $pending = $pdo->query("SELECT * FROM morning_deliveries WHERE id='old-pending'")->fetch(PDO::FETCH_ASSOC);
+    check($pending['status'] === 'pending' && (int)$pending['attempts'] === 2 && (int)$pending['next_attempt'] === $now->getTimestamp()+300);
+});
+
 echo "$tests morning scheduler tests passed on ".($dsn==='sqlite::memory:'?'sqlite':'mysql')."\n";

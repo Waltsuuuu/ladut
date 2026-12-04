@@ -40,3 +40,7 @@ The local implementation passes preference validation/round-trip and account iso
 Deployed on 3 December 2026 after a private database backup and migration 004. The existing cron produced a successful heartbeat at 16:41 Helsinki time with `counts.changes` and no worker failures. The database contained six initial tracking baselines and no change deliveries, confirming that activation did not enqueue historical reports. The deployed frontend assets matched the local build, the public trail API returned 154 reports, and private configuration and heartbeat paths returned 404 over the public website. The runtime config was restricted to mode 600.
 
 The first naturally occurring source change has not yet been verified end to end on iPhone. Earlier test pushes and morning summaries were confirmed on the device; they do not establish that a real change-triggered notification has been displayed.
+
+## Account-local schedules (not deployed yet)
+
+The repository settings update saves a named account timezone when a user edits a schedule. Quiet intervals, DST boundaries, pending retries and provider TTL use that zone; morning-summary suppression uses the same local-day bounds. Older preferences retain `Europe/Helsinki` until edited. See [account timezone scheduling](morning-notifications.md#account-timezone-scheduling-not-deployed-yet) for migration 005, settings behaviour and verification. This update is not deployed yet.

@@ -5,7 +5,7 @@ These instructions are for coding agents working in this repository. User and de
 - Frontend: React and strict TypeScript with Vite. Backend: PHP on Hostinger shared hosting. No production Node server or VPS.
 - Keep scope small and changes reviewable. Group frontend code under `src/features/<feature>/`; avoid speculative abstraction. Extract shared components only after a second real use, and avoid empty framework layers or premature dependencies.
 - UI language is Finnish. Use readable type, accessible controls, and clear source timestamps. Distinguish source reports from inferred conditions; never present sample data as live.
-- Use `Europe/Helsinki` for user schedules and handle daylight saving transitions. Jobs must be safe to repeat and must not overlap. Preserve daily summaries even when reports are unchanged.
+- Use the account’s saved IANA timezone for user schedules and handle daylight saving transitions. Keep `Europe/Helsinki` as the legacy schedule default and for Finnish trail-report timestamps. Jobs must be safe to repeat and must not overlap. Preserve daily summaries even when reports are unchanged.
 - Store secrets, subscription endpoints, and runtime data outside Git and the public document root. No private information in `VITE_*` variables.
 - Keep `output/` as ignored local visual exploration, separate from application source.
 - Run `npm run build` and `npm run format:check` for relevant changes. Add meaningful tests for data mapping, scheduler decisions, retries and duplicate suppression when those are implemented. Avoid tests that only mirror static markup.

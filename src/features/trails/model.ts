@@ -19,6 +19,7 @@ export interface SavedTrail {
 export interface Preferences {
   version: 1;
   morningTime: string;
+  timeZone: string;
   quietStart: string;
   quietEnd: string;
   trails: SavedTrail[];
@@ -30,6 +31,7 @@ export function emptyPreferences(): Preferences {
   return {
     version: 1,
     morningTime: '07:00',
+    timeZone: deviceTimeZone(),
     quietStart: '22:00',
     quietEnd: '07:00',
     trails: [],
@@ -38,6 +40,43 @@ export function emptyPreferences(): Preferences {
 
 export function isTime(value: unknown): value is string {
   return typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
+}
+
+/** Named zones keep DST rules; numeric offsets are not schedule timezones. */
+export function isTimeZone(value: unknown): value is string {
+  if (
+    typeof value !== 'string' ||
+    value.length > 64 ||
+    (value !== 'UTC' && !value.includes('/')) ||
+    !/^[A-Za-z_]+(?:\/[A-Za-z0-9_+.-]+)*$/.test(value)
+  )
+    return false;
+  try {
+    new Intl.DateTimeFormat('fi-FI', { timeZone: value });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function deviceTimeZone(): string {
+  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  return isTimeZone(zone) ? zone : 'Europe/Helsinki';
+}
+
+export function updateSchedule(
+  preferences: Preferences,
+  patch: Partial<Pick<Preferences, 'morningTime' | 'quietStart' | 'quietEnd'>>,
+  zone = deviceTimeZone(),
+): Preferences {
+  if (!isTimeZone(zone)) throw new Error('Invalid schedule timezone');
+  return {
+    ...preferences,
+    ...patch,
+    timeZone: new Intl.DateTimeFormat('fi-FI', {
+      timeZone: zone,
+    }).resolvedOptions().timeZone,
+  };
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -58,6 +97,9 @@ export function parsePreferences(
   ) {
     throw new Error('Invalid preferences');
   }
+  const timeZone =
+    data.timeZone === undefined ? 'Europe/Helsinki' : data.timeZone;
+  if (!isTimeZone(timeZone)) throw new Error('Invalid schedule timezone');
   const quietStart = data.quietStart === undefined ? '22:00' : data.quietStart;
   const quietEnd = data.quietEnd === undefined ? '07:00' : data.quietEnd;
   if (!isTime(quietStart) || !isTime(quietEnd))
@@ -96,6 +138,8 @@ export function parsePreferences(
   return {
     version: 1,
     morningTime: data.morningTime,
+    timeZone: new Intl.DateTimeFormat('fi-FI', { timeZone }).resolvedOptions()
+      .timeZone,
     quietStart,
     quietEnd,
     trails,

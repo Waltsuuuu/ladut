@@ -71,7 +71,7 @@ final class ChangeScheduler
                         ? TrailChanges::fingerprint($current) === $job['fingerprint']
                         : TrailChanges::value($current) === TrailChanges::value($previous) && TrailChanges::time($current) >= TrailChanges::time($previous));
                     if (!$matches || !TrailChanges::fresh($current, $now) || !TrailChanges::fresh($previous, $now)
-                        || $this->store->covered($device['id'], $job['trail_id'], $job['kind'], TrailChanges::fingerprint($current), $now)) {
+                        || $this->store->covered($device['id'], $job['trail_id'], $job['kind'], TrailChanges::fingerprint($current), $now, $prefs)) {
                         $this->store->finish($job, 'cancelled', $at); ++$counts['cancelled']; continue;
                     }
                     $active[] = $job;

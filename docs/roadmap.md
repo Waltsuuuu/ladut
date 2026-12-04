@@ -24,3 +24,7 @@ Status as of 4 December 2026. Existing features are deployed at [ladut.wheino.co
 6. Reassess shared-hosting throughput and map tile provision if usage grows. Large-scale capacity has not been measured.
 
 See [deployment](deployment.md), [morning summaries](morning-notifications.md) and [change alerts](change-notifications.md) for operational setup and verification boundaries.
+
+## Separate settings update (not deployed yet)
+
+Shorter daily-message and quiet-hour help, plus account-local scheduling using the timezone of the device where a schedule is saved. Legacy schedules keep their timing until edited. Migration 005 preserves daily delivery history and supports timezone-aware uniqueness and retries. See [account timezone scheduling](morning-notifications.md#account-timezone-scheduling-not-deployed-yet). This change is separate from the trail-weather feature and is not deployed yet.

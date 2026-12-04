@@ -64,3 +64,7 @@ Hostinger cron invokes private `bin/schedule.php` every minute. The shared lock 
 The Espoo/quiet-hours interface update requires no additional migration. Preserve the existing database, private config, `storage/` and VAPID keys. Quiet-hour start/end are optional fields in the existing account preference JSON and default to 22:00–07:00 for older records. See the [deployment guide](../docs/deployment.md#espoo-and-interface-update-deployed-4-december-2026) for the verified upgrade and compatibility requirements.
 
 Run `npm run check:php`, `npm run test:php`, `npm run test:auth`, `npm run test:devices`, `npm run test:morning` and `npm run test:changes`. Scheduler/device suites use SQLite locally and isolated MySQL in CI. The test scripts reject databases outside their explicit test configuration. Never run them against production.
+
+## Account timezone update (not deployed yet)
+
+The repository includes `005_schedule_timezones.sql`, which adds a timezone to daily-delivery uniqueness while preserving delivery history and pending state. Apply it once with scheduled work paused and a private backup before using the matching scheduler code. Account preference JSON stores `timeZone`; old records default to Helsinki. Both daily summaries and quiet hours follow that zone. See [the scheduling guide](../docs/morning-notifications.md#account-timezone-scheduling-not-deployed-yet). This update is not deployed yet.
