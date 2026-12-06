@@ -70,9 +70,6 @@ export function TrailCard({
         >
           {trail.name}
           <span className="sr-only"> · Sää ja ladun tiedot</span>
-          <span className="expand-chevron">
-            <Icon name="chevron" />
-          </span>
         </button>
       </h2>
       <TrailCondition
@@ -81,6 +78,11 @@ export function TrailCard({
         loading={loading}
         hasSnapshot={hasSnapshot}
         refreshFailed={refreshFailed}
+        expansionIndicator={
+          <span className="expand-chevron" aria-hidden="true">
+            <Icon name="chevron" />
+          </span>
+        }
         expansion={
           <div id={`trail-details-${trail.id}`} hidden={!expanded}>
             {expanded && <TrailDetailsPanel id={trail.id} />}
