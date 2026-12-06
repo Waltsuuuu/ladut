@@ -400,6 +400,7 @@ export function App() {
               onMove={(id, direction) =>
                 save(moveTrail(preferences, id, direction))
               }
+              onReorder={(trails) => save({ ...preferences, trails })}
               onClose={() => setViewOpen(false)}
             />
           )}

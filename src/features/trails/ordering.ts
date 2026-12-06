@@ -5,8 +5,8 @@ import type { TrailReport } from './reports.ts';
 export const orderLabels = {
   manual: 'Oma järjestys',
   nearest: 'Lähin ensin',
-  groomed: 'Viimeksi huollettu ensin',
-  condition: 'Paras raportoitu kunto ensin',
+  groomed: 'Viimeksi huollettu',
+  condition: 'Paras raportoitu kunto',
 };
 export type TrailOrder = keyof typeof orderLabels;
 export interface FavouriteView {
@@ -94,6 +94,37 @@ export function moveTrail(
   const trails = [...preferences.trails];
   [trails[index], trails[target]] = [trails[target], trails[index]];
   return { ...preferences, trails };
+}
+
+export function reorderTrails(
+  trails: SavedTrail[],
+  id: string,
+  target: number,
+): SavedTrail[] {
+  const index = trails.findIndex((trail) => trail.trailId === id);
+  if (
+    index < 0 ||
+    !Number.isInteger(target) ||
+    target < 0 ||
+    target >= trails.length ||
+    index === target
+  )
+    return trails;
+  const ordered = [...trails];
+  const [trail] = ordered.splice(index, 1);
+  ordered.splice(target, 0, trail);
+  return ordered;
+}
+
+export function dragTarget(centers: readonly number[], y: number): number {
+  if (!Number.isFinite(y)) return -1;
+  return centers.reduce(
+    (nearest, center, index) =>
+      nearest < 0 || Math.abs(center - y) < Math.abs(centers[nearest] - y)
+        ? index
+        : nearest,
+    -1,
+  );
 }
 
 export function visibleFavourites(

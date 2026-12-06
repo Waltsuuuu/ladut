@@ -10,6 +10,8 @@ import {
 import type { SavedTrail, Trail } from './model.ts';
 import type { ConditionReport, TrailReport } from './reports.ts';
 import {
+  reorderTrails,
+  dragTarget,
   currentLocation,
   defaultView,
   distanceKm,
@@ -341,4 +343,27 @@ test('filtering changes only the view; clearing it restores the manual order and
     ),
     ['3'],
   );
+});
+
+test('drag reorder moves across several rows, preserves choices and safely rejects invalid drops', () => {
+  const moved = reorderTrails(saved, '3', 3);
+  assert.deepEqual(ids(moved), ['2', '1', '4', '3']);
+  assert.equal(moved[3], saved[0]);
+  assert.deepEqual(ids(saved), ['3', '2', '1', '4']);
+  assert.deepEqual(ids(reorderTrails(moved, '3', 0)), ids(saved));
+  for (const target of [-1, 4, NaN, 1.5])
+    assert.equal(reorderTrails(saved, '3', target), saved);
+  assert.equal(reorderTrails(saved, '3', 0), saved);
+  assert.equal(reorderTrails(saved, 'missing', 1), saved);
+});
+
+test('drag targets use row centres and scroll offset, clamping at the list ends', () => {
+  const centers = [20, 80, 170, 250];
+  assert.equal(dragTarget(centers, -100), 0);
+  assert.equal(dragTarget(centers, 100), 1);
+  assert.equal(dragTarget(centers, 180), 2);
+  assert.equal(dragTarget(centers, 100 + 150), 3);
+  assert.equal(dragTarget(centers, 1000), 3);
+  assert.equal(dragTarget([], 20), -1);
+  assert.equal(dragTarget(centers, NaN), -1);
 });

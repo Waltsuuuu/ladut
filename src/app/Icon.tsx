@@ -7,6 +7,7 @@ export function Icon({
     | 'plus'
     | 'refresh'
     | 'filter'
+    | 'grip'
     | 'map'
     | 'pin'
     | 'ski'
@@ -44,6 +45,12 @@ export function Icon({
       {name === 'length' && <path d="M3 12h18m-5-5 5 5-5 5M8 7l-5 5 5 5" />}
       {name === 'chevron' && <path d="m6 9 6 6 6-6" />}
       {name === 'filter' && <path d="M3 4h18l-7 8v7l-4 2v-9Z" />}
+      {name === 'grip' && (
+        <path
+          d="M8 5h.01M16 5h.01M8 12h.01M16 12h.01M8 19h.01M16 19h.01"
+          strokeWidth="3"
+        />
+      )}
       {name === 'close' && <path d="m6 6 12 12M6 18 18 6" />}
       {name === 'pin' && (
         <>

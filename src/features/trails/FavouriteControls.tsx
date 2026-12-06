@@ -5,12 +5,14 @@ import { cityName, trailById } from './catalogue';
 import { orderLabels } from './ordering';
 import type { FavouriteView, TrailOrder } from './ordering';
 import type { SavedTrail } from './model';
+import { useTrailReorder } from './useTrailReorder';
 
 interface Props {
   view: FavouriteView;
   trails: SavedTrail[];
   onChange: (view: FavouriteView) => void;
   onMove: (id: string, direction: -1 | 1) => void;
+  onReorder: (trails: SavedTrail[]) => void;
   onClose: () => void;
 }
 
@@ -19,9 +21,14 @@ export function FavouriteControls({
   trails,
   onChange,
   onMove,
+  onReorder,
   onClose,
 }: Props) {
   const [message, setMessage] = useState('');
+  const reorder = useTrailReorder(trails, (ordered) => {
+    onReorder(ordered);
+    setMessage('Järjestys muutettu.');
+  });
   return (
     <Dialog
       title="Omien latujen näkymä"
@@ -65,40 +72,41 @@ export function FavouriteControls({
             </option>
           ))}
         </select>
-        <p className="meta">
-          Näyttövalinnat säilyvät tässä selaimessa. Suodatus ei muuta omia
-          latuja tai ilmoitusvalintoja.
-        </p>
         {view.order === 'nearest' && (
-          <p className="meta">
-            Sijaintisi pysyy tällä sivulla eikä sitä tallenneta tai lähetetä
-            Ladut-palveluun. Etäisyys on linnuntietä ladun luettelopisteeseen,
-            ei ajomatka. Sijainti vanhenee 10 minuutissa.
-          </p>
+          <p className="meta">Etäisyys linnuntietä. Sijaintia ei tallenneta.</p>
         )}
-        <button
-          type="button"
-          className="button button-quiet"
-          onClick={() => onChange({ order: 'manual', city: 'all' })}
-        >
-          Palauta oletusnäkymä
-        </button>
+        {(view.order !== 'manual' || view.city !== 'all') && (
+          <button
+            type="button"
+            className="button button-quiet"
+            onClick={() => onChange({ order: 'manual', city: 'all' })}
+          >
+            Nollaa
+          </button>
+        )}
       </div>
       {view.order === 'manual' && (
-        <section
-          className="settings-section"
-          aria-labelledby="manual-order-heading"
-        >
-          <h3 id="manual-order-heading">Oma järjestys</h3>
-          <p className="meta">
-            Siirrä kaikkia omia latuja nuolilla. Järjestys tallentuu tilillesi
-            ja säilyy, kun vaihdat järjestystapaa.
-          </p>
-          <ol className="manual-trail-order">
-            {trails.map((saved, index) => {
+        <section aria-label="Oma järjestys">
+          <ol
+            className="manual-trail-order"
+            ref={reorder.list}
+            {...reorder.events}
+          >
+            {reorder.ordered.map((saved, index) => {
               const name = trailById.get(saved.trailId)?.name ?? 'Latu';
               return (
-                <li key={saved.trailId}>
+                <li
+                  key={saved.trailId}
+                  data-trail-id={saved.trailId}
+                  data-dragging={reorder.dragging === saved.trailId}
+                >
+                  <span
+                    className="trail-drag-grip"
+                    aria-hidden="true"
+                    {...reorder.grip(saved.trailId)}
+                  >
+                    <Icon name="grip" />
+                  </span>
                   <span>{name}</span>
                   <div>
                     {([-1, 1] as const).map((direction) => (
@@ -107,9 +115,10 @@ export function FavouriteControls({
                         type="button"
                         className={`button icon-button button-quiet ${direction === -1 ? 'move-up' : ''}`}
                         disabled={
-                          direction === -1
+                          Boolean(reorder.dragging) ||
+                          (direction === -1
                             ? index === 0
-                            : index === trails.length - 1
+                            : index === trails.length - 1)
                         }
                         aria-label={`Siirrä ${name} ${direction === -1 ? 'ylemmäs' : 'alemmas'}`}
                         onClick={() => {
