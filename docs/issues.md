@@ -34,3 +34,35 @@ Items recorded for later work. Recording an issue does not change the app or dep
 - **Acceptance:** Espoo trails are searchable by name and municipality, can be saved and restored across devices, and retain separate source condition/grooming timestamps, stale/missing-report warnings and map fallbacks. Existing Helsinki/Vantaa favourites and notification delivery remain intact. Newly covered trails work with daily summaries and change alerts without duplicate notifications. Refresh the catalogue and update coverage/attribution documentation only for verified municipalities; do not imply that every trail has recent reports or that nationwide updates are supported. Add meaningful mapping/validation regression tests, verify complete source retrieval within hosting limits, and run the relevant frontend/backend checks, including `npm run build` and `npm run format:check`, when implementing.
 
 Deployment evidence for issues 001–003, preserved account/device data and remaining device checks is recorded in the [deployment guide](deployment.md#espoo-and-interface-update-deployed-4-december-2026).
+
+## 004 — Reuse weather details when reopening a trail card
+
+- **Status:** Todo
+- **Reported:** 5 December 2026
+- **Observed:** Reopening a favourite card briefly shows loading. Code inspection confirms that closing unmounts the details panel, so reopening starts another request to the app's detail API. The backend already caches upstream data; this does not mean every tap requests Open-Meteo again.
+- **Expected:** Cache successful details per trail in the frontend so reopening promptly shows available data without a loading flash. Share in-flight requests, refresh expired data in the background, and retain source timestamps and stale-data warnings. Keep retries available after errors and ensure cached forecasts advance correctly as time passes.
+- **Acceptance:** Repeated close/open actions within the freshness window reuse data without another request or loading flash. Expired data refreshes without blanking usable content. Trail data stays isolated by ID; visibility changes do not cause unnecessary fresh-cache requests. Choose and document a bounded freshness window during implementation.
+
+## 005 — Align the card expansion indicator with the report line
+
+- **Status:** Todo
+- **Reported:** 5 December 2026
+- **Expected:** Move the clickable/expandable card indicator to the far right of the bottom report row, aligned with the `Raportti:` text. Preserve whole-card opening/closing and scroll protection.
+- **Acceptance:** Check collapsed and expanded cards, long/wrapped report text, and especially `Lähteessä ei ole kuntoraporttia tälle ladulle`. Keep the indicator aligned with that bottom row even when no report timestamp exists; no overlap, awkward floating icon or extra clutter. Preserve accessible expansion state and keyboard operation.
+
+## 006 — Add a compact favourites filter and ordering control
+
+- **Status:** Todo
+- **Reported:** 5 December 2026
+- **Expected:** Add a funnel icon next to refresh for filtering or organizing the user's chosen trails. Keep the main view focused on essential ski information at a glance.
+- **Initial scope:** Manual ordering and nearest-first ordering. Consider only useful additional choices: recently groomed first, best reported condition first, and filters for skiing style or lighting. These additional choices are candidates to assess when designing the control, not a requirement to include every option.
+- **Acceptance:** Make the selected ordering clear, preserve the user's manual order when switching modes, and persist the choice. Request location only when nearest-first is selected; handle denial/unavailability without blocking the list. Clearly handle unknown location, missing reports and stale conditions instead of implying accuracy. Keep the control compact and accessible, with a clear way to reset filters; filtering must not remove favourites or change notification selections.
+
+## 007 — Clean up deployment leftovers and define backup retention
+
+- **Status:** Todo
+- **Reported:** 5 December 2026
+- **Observed:** Deployment records show dated frontend/backend rollback archives and extracted release staging directories outside the public root. These consume disk space and file entries as deployments accumulate; current hosting usage and the full remote inventory have not been measured. Inactive archives do not themselves run or slow application requests.
+- **Expected:** Inventory remote release ZIPs, extracted staging folders, backups and obsolete deployment-only files, including their sizes, dates and any live references. Remove redundant upload/extraction copies after verifying a successful deployment. Keep a bounded, clearly labelled rollback set rather than every release indefinitely.
+- **Proposed retention:** Keep the two most recent verified rollback sets (frontend, backend and an appropriate private database backup), retaining a compatible pre-migration recovery set until the migration is verified and its recovery needs are reviewed. Keep a verified private copy off the hosting account before deleting its last remote copy. Git history can recover tracked source, but cannot replace private configuration, credentials or database backups.
+- **Acceptance:** Confirm live paths and cron references before removal. Preserve the active frontend/backend, configuration, credentials, VAPID keys, vendor dependencies, runtime storage and delivery history. Keep retained sensitive backups outside the public root with restricted permissions. Record the inventory, retained recovery sets and reclaimed space; recheck the app, APIs and a real cron heartbeat afterwards. Add the retention/cleanup steps to the deployment guide so future releases do not accumulate indefinitely.
