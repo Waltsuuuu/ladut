@@ -39,39 +39,45 @@ export function FavouriteControls({
         <label className="field-label" htmlFor="favourite-order">
           Järjestys
         </label>
-        <select
-          id="favourite-order"
-          value={view.order}
-          onChange={(event) =>
-            onChange({ ...view, order: event.target.value as TrailOrder })
-          }
-        >
-          {Object.entries(orderLabels).map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </select>
+        <div className="favourite-select">
+          <select
+            id="favourite-order"
+            value={view.order}
+            onChange={(event) =>
+              onChange({ ...view, order: event.target.value as TrailOrder })
+            }
+          >
+            {Object.entries(orderLabels).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+          <Icon name="chevron" />
+        </div>
         <label className="field-label" htmlFor="favourite-city">
           Kaupunki
         </label>
-        <select
-          id="favourite-city"
-          value={view.city}
-          onChange={(event) =>
-            onChange({
-              ...view,
-              city: event.target.value as FavouriteView['city'],
-            })
-          }
-        >
-          <option value="all">Kaikki kaupungit</option>
-          {(['helsinki', 'vantaa', 'espoo'] as const).map((city) => (
-            <option key={city} value={city}>
-              {cityName(city)}
-            </option>
-          ))}
-        </select>
+        <div className="favourite-select">
+          <select
+            id="favourite-city"
+            value={view.city}
+            onChange={(event) =>
+              onChange({
+                ...view,
+                city: event.target.value as FavouriteView['city'],
+              })
+            }
+          >
+            <option value="all">Kaikki kaupungit</option>
+            {(['helsinki', 'vantaa', 'espoo'] as const).map((city) => (
+              <option key={city} value={city}>
+                {cityName(city)}
+              </option>
+            ))}
+          </select>
+          <Icon name="chevron" />
+        </div>
         {view.order === 'nearest' && (
           <p className="meta">Etäisyys linnuntietä. Sijaintia ei tallenneta.</p>
         )}

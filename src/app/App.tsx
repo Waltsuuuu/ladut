@@ -97,6 +97,14 @@ export function App() {
     now,
     refreshFailed,
   );
+  const viewLabel = [
+    view.order !== 'manual' ? orderLabels[view.order] : '',
+    view.city !== 'all'
+      ? `${cityName(view.city)} · ${visible.length}/${preferences.trails.length} latua`
+      : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
   function changeView(next: FavouriteView) {
     favouriteView.save(next);
     if (next.order !== view.order) {
@@ -234,14 +242,9 @@ export function App() {
                 </button>
               </div>
             </div>
-            {preferences.trails.length > 0 && (
+            {preferences.trails.length > 0 && viewLabel && (
               <div className="favourite-view-status">
-                <p className="meta">
-                  {orderLabels[view.order]}
-                  {view.city !== 'all'
-                    ? ` · ${cityName(view.city)} · ${visible.length}/${preferences.trails.length} latua`
-                    : ''}
-                </p>
+                <p className="meta">{viewLabel}</p>
                 {view.city !== 'all' && (
                   <button
                     type="button"

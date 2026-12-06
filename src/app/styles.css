@@ -1128,11 +1128,26 @@ fieldset:disabled {
   display: grid;
   gap: 0.5rem;
 }
+.favourite-select {
+  position: relative;
+}
+.favourite-select > svg {
+  position: absolute;
+  right: 0.875rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+  pointer-events: none;
+}
 .favourite-fields select {
+  appearance: none;
+  -webkit-appearance: none;
   min-width: 0;
   width: 100%;
   min-height: 44px;
-  padding: 0.5rem;
+  padding: 0.5rem 2.75rem 0.5rem 0.75rem;
   color: var(--text);
   background: var(--surface);
   border: 1px solid var(--border);
