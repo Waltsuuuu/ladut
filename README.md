@@ -16,11 +16,11 @@ Easy ski-trail updates for anyone skiing in Helsinki, Vantaa and Espoo. Save you
 
 Your saved trails and notification choices follow your Google account across devices. Notification permission is enabled separately on each device. If notifications are off, a card directs you to the settings gear where you can enable trail updates and the daily summary. Dismiss the card with its X button or a sideways swipe; it stays hidden for the current browser session. The interface is in Finnish.
 
-### Favourites view (implemented in source; not deployed)
+### Favourites view
 
 The funnel beside refresh opens ordering and city filtering. Choose **Oma järjestys** and drag the grips or use the arrows to arrange all your favourites; that order follows your account. Other choices show the nearest trails, latest completed grooming or best current reported condition while preserving your manual order. The selected view stays in this browser. **Nollaa** returns to manual order and all cities without changing favourites or notification choices.
 
-Nearest-first asks for location only when you select it or press **Käytä sijaintia** / **Päivitä sijainti**. Reloading a saved nearest view waits for that action. Your position stays on the page, expires after ten minutes and is not sent to Ladut. Distances are approximate straight-line distances to city catalogue points. If location is unavailable, the list keeps your manual order. Old or missing reports follow current reports in the report-based modes. See [ordering and data details](docs/architecture.md#favourites-ordering-and-filtering-issue-006-not-deployed).
+Nearest-first asks for location only when you select it or press **Käytä sijaintia** / **Päivitä sijainti**. Reloading a saved nearest view waits for that action. Your position stays on the page, expires after ten minutes and is not sent to Ladut. Distances are approximate straight-line distances to city catalogue points. If location is unavailable, the list keeps your manual order. Old or missing reports follow current reports in the report-based modes. See [ordering and data details](docs/architecture.md#favourites-ordering-and-filtering).
 
 ### Notifications on iPhone
 
@@ -45,6 +45,8 @@ The cards show the latest reports supplied by the city, with condition and groom
 Coverage is based on the city’s Helsinki, Vantaa and Espoo trail catalogue. Some trails may have no recent report, and temporary source outages can affect updates.
 
 ### Weather and trail details
+
+Reopening a card reuses its details for 15 minutes. Expired details refresh in the background while available content stays visible; source-age warnings remain in force.
 
 Tap a favourite card to show or hide a simple weather strip: the current temperature and weather icon, followed by four forecast slots two hours apart. The expanded card also shows available skiing styles, lighting coverage and trail length. Unknown details are omitted. The map, settings and source links work independently, and the trail-name button supports keyboard navigation.
 

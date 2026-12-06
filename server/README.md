@@ -1,6 +1,6 @@
 # PHP backend
 
-PHP API and scheduled Web Push for Ladut: public city reports, Google sign-in, account preferences, device subscriptions, morning summaries and change alerts. Requires PHP 8.2+, curl, mbstring, OpenSSL, PDO, Composer dependencies, MySQL/MariaDB and a writable private `storage/` directory. Only the report endpoint can run without account configuration or a database.
+PHP API and scheduled Web Push for Ladut: public city reports, Google sign-in, account preferences, device subscriptions, morning summaries and change alerts. Requires PHP 8.2+, curl, mbstring, OpenSSL, PDO, Composer dependencies, MySQL/MariaDB and a writable private `storage/` directory. The public report and trail-detail endpoints can run without account configuration or a database.
 
 ```sh
 npm run dev:api
@@ -68,3 +68,7 @@ Run `npm run check:php`, `npm run test:php`, `npm run test:auth`, `npm run test:
 ## Account timezone update
 
 The repository includes `005_schedule_timezones.sql`, which adds a timezone to daily-delivery uniqueness while preserving delivery history and pending state. Apply it once with scheduled work paused and a private backup before using the matching scheduler code. Account preference JSON stores `timeZone`; old records default to Helsinki. Both daily summaries and quiet hours follow that zone. See [the scheduling guide](../docs/morning-notifications.md#account-timezone-scheduling). Deployed on 5 December 2026; see the [release verification](../docs/deployment.md#weather-and-local-time-settings-deployed-5-december-2026).
+
+## Frontend-only updates
+
+The weather-details cache, report-row chevron and favourites ordering/filtering are deployed frontend features. They require no PHP update or database migration. Manual ordering uses the existing account preference array; browser view options and geolocation remain frontend concerns. Preserve the active backend, private configuration, vendor dependencies, storage and scheduled workers during these updates. See [current deployment and retention](../docs/deployment.md).

@@ -37,9 +37,9 @@ Deployment evidence for issues 001–003, preserved account/device data and rema
 
 ## 004 — Reuse weather details when reopening a trail card
 
-- **Status:** Merged in PR #3 on 6 December 2026; not deployed
+- **Status:** Deployed 6 December 2026 — merged in PR #3; installed iPhone verification pending
 - **Reported:** 5 December 2026
-- **Observed:** Reopening a favourite card briefly shows loading. Code inspection confirms that closing unmounts the details panel, so reopening starts another request to the app's detail API. The backend already caches upstream data; this does not mean every tap requests Open-Meteo again.
+- **Previous behaviour:** Reopening a favourite card briefly showed loading. Closing unmounted the details panel, so reopening started another request to the app's detail API. The backend already caches upstream data; this does not mean every tap requests Open-Meteo again.
 - **Expected:** Cache successful details per trail in the frontend so reopening promptly shows available data without a loading flash. Share in-flight requests, refresh expired data in the background, and retain source timestamps and stale-data warnings. Keep retries available after errors and ensure cached forecasts advance correctly as time passes.
 - **Acceptance:** Repeated close/open actions within the freshness window reuse data without another request or loading flash. Expired data refreshes without blanking usable content. Trail data stays isolated by ID; visibility changes do not cause unnecessary fresh-cache requests. Choose and document a bounded freshness window during implementation.
 
@@ -48,7 +48,7 @@ Deployment evidence for issues 001–003, preserved account/device data and rema
 
 ## 005 — Align the card expansion indicator with the report line
 
-- **Status:** Merged in PR #4 on 6 December 2026; not deployed
+- **Status:** Deployed 6 December 2026 — merged in PR #4; installed iPhone verification pending
 - **Reported:** 5 December 2026
 - **Expected:** Move the clickable/expandable card indicator to the far right of the bottom report row, aligned with the `Raportti:` text. Preserve whole-card opening/closing and scroll protection.
 - **Acceptance:** Check collapsed and expanded cards, long/wrapped report text, and especially `Lähteessä ei ole kuntoraporttia tälle ladulle`. Keep the indicator aligned with that bottom row even when no report timestamp exists; no overlap, awkward floating icon or extra clutter. Preserve accessible expansion state and keyboard operation.
@@ -58,7 +58,7 @@ Deployment evidence for issues 001–003, preserved account/device data and rema
 
 ## 006 — Add a compact favourites filter and ordering control
 
-- **Status:** Implemented locally — awaiting review; not deployed
+- **Status:** Deployed 6 December 2026 — merged in PR #5; installed iPhone verification pending
 - **Reported:** 5 December 2026
 - **Expected:** Add a funnel icon next to refresh for filtering or organizing the user's chosen trails. Keep the main view focused on essential ski information at a glance.
 - **Initial scope:** Manual ordering and nearest-first ordering. Consider only useful additional choices: recently groomed first, best reported condition first, and filters for skiing style or lighting. These additional choices are candidates to assess when designing the control, not a requirement to include every option.
@@ -69,9 +69,11 @@ Deployment evidence for issues 001–003, preserved account/device data and rema
 
 ## 007 — Clean up deployment leftovers and define backup retention
 
-- **Status:** Todo
+- **Status:** Completed 6 December 2026 — cleanup, retention and live verification recorded
 - **Reported:** 5 December 2026
-- **Observed:** Deployment records show dated frontend/backend rollback archives and extracted release staging directories outside the public root. These consume disk space and file entries as deployments accumulate; current hosting usage and the full remote inventory have not been measured. Inactive archives do not themselves run or slow application requests.
+- **Original observation:** Deployment records showed dated frontend/backend rollback archives and extracted release staging directories outside the public root. These consumed disk space and file entries as deployments accumulated; hosting usage and the full remote inventory had not yet been measured. Inactive archives do not themselves run or slow application requests.
 - **Expected:** Inventory remote release ZIPs, extracted staging folders, backups and obsolete deployment-only files, including their sizes, dates and any live references. Remove redundant upload/extraction copies after verifying a successful deployment. Keep a bounded, clearly labelled rollback set rather than every release indefinitely.
-- **Proposed retention:** Keep the two most recent verified rollback sets (frontend, backend and an appropriate private database backup), retaining a compatible pre-migration recovery set until the migration is verified and its recovery needs are reviewed. Keep a verified private copy off the hosting account before deleting its last remote copy. Git history can recover tracked source, but cannot replace private configuration, credentials or database backups.
+- **Retention:** Keep the two most recent verified rollback sets (frontend, backend and an appropriate private database backup), retaining a compatible pre-migration recovery set until the migration is verified and its recovery needs are reviewed. Keep a verified private copy off the hosting account before deleting its last remote copy. Git history can recover tracked source, but cannot replace private configuration, credentials or database backups.
 - **Acceptance:** Confirm live paths and cron references before removal. Preserve the active frontend/backend, configuration, credentials, VAPID keys, vendor dependencies, runtime storage and delivery history. Keep retained sensitive backups outside the public root with restricted permissions. Record the inventory, retained recovery sets and reclaimed space; recheck the app, APIs and a real cron heartbeat afterwards. Add the retention/cleanup steps to the deployment guide so future releases do not accumulate indefinitely.
+
+- **Completion:** Verified the live API/backend/configuration and cron paths, preserved private off-host snapshots and two remote recovery sets, then quarantined reviewed obsolete copies. After explicit approval, permanently removed the 34.23 MiB quarantine (1,261 file entries). Hostinger usage fell from 106.56 MiB / 3,211 entries to 74.38 MiB / 1,963 entries after the new backups and frontend release. Active PHP/config/vendor/storage and all database rows for accounts, devices, morning deliveries and change deliveries were preserved. Current and immediately previous frontend assets remain. The public APIs, deployed asset checksums, signed-in UI and a real 21:59:01 Helsinki cron heartbeat passed. See [cleanup and retention](deployment.md#backup-retention-and-release-cleanup) and [release evidence](deployment.md#favourites-cache-controls-and-hosting-cleanup-deployed-6-december-2026).
