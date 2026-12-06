@@ -1080,3 +1080,85 @@ fieldset:disabled {
     transition: none;
   }
 }
+
+/* Favourites view controls keep ordering separate from notification choices. */
+.section-header {
+  flex-wrap: wrap;
+}
+.section-actions {
+  margin-left: auto;
+}
+.dashboard-shell .section-actions .favourite-filter[data-active='true'] {
+  color: var(--accent);
+  background: var(--surface);
+  border-color: var(--accent);
+}
+.favourite-view-status {
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  margin-top: -0.75rem;
+  margin-bottom: 0.75rem;
+}
+.favourite-view-status .meta {
+  color: inherit;
+}
+.favourite-view-status .button {
+  color: var(--text);
+  background: var(--surface);
+}
+.favourite-location,
+.favourite-order-note {
+  padding: 0.65rem 0.75rem;
+  margin-bottom: 0.75rem;
+  border-radius: 0.75rem;
+  background: var(--surface);
+}
+.trail-distance {
+  margin-bottom: 0.3rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 0.4rem;
+  background: var(--surface);
+  width: fit-content;
+}
+.favourite-fields {
+  display: grid;
+  gap: 0.5rem;
+}
+.favourite-fields select {
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  font: inherit;
+}
+.manual-trail-order {
+  padding: 0;
+  list-style: none;
+}
+.manual-trail-order li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-block: 0.35rem;
+  border-bottom: 1px solid var(--border);
+}
+.manual-trail-order li > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.manual-trail-order li > div {
+  display: flex;
+  flex-shrink: 0;
+}
+.move-up svg {
+  transform: rotate(180deg);
+}

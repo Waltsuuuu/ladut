@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   catalogueRetrievedOn,
+  cityName,
   knownTrailIds,
+  locationsRetrievedOn,
   trailById,
 } from '../features/trails/catalogue';
 import {
@@ -18,6 +20,19 @@ import type { SavedTrail } from '../features/trails/model';
 import { TrailCard } from '../features/trails/TrailCard';
 import { RemovalNotice } from '../features/trails/RemovalNotice';
 import { TrailPicker } from '../features/trails/TrailPicker';
+import { FavouriteControls } from '../features/trails/FavouriteControls';
+import {
+  useFavouriteLocation,
+  useFavouriteView,
+} from '../features/trails/useFavouriteView';
+import {
+  currentLocation,
+  distanceKm,
+  moveTrail,
+  orderLabels,
+  visibleFavourites,
+} from '../features/trails/ordering';
+import type { FavouriteView } from '../features/trails/ordering';
 import { useDevicePreferences } from '../features/device/useDevicePreferences';
 import { DevicePanel } from '../features/device/DevicePanel';
 import { NotificationNotice } from '../features/device/NotificationNotice';
@@ -42,12 +57,27 @@ export function App() {
   } = useDevicePreferences();
   const [pickerOpen, setPickerOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [viewOpen, setViewOpen] = useState(false);
   const [removed, setRemoved] = useState<{
     trail: SavedTrail;
     index: number;
   } | null>(null);
   const [message, setMessage] = useState('');
   const signedIn = device?.signedIn === true;
+  const owner = device?.signedIn ? device.deviceId : null;
+  const favouriteView = useFavouriteView(owner);
+  const view = favouriteView.view;
+  const location = useFavouriteLocation(owner);
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const update = () => setNow(Date.now());
+    const timer = window.setInterval(update, 60_000);
+    document.addEventListener('visibilitychange', update);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', update);
+    };
+  }, []);
   const notifications = useNotificationStatus(device);
   const selectedIds = new Set(preferences.trails.map((trail) => trail.trailId));
   const { snapshot, loading, error, refresh } = useTrailReports(
@@ -57,6 +87,23 @@ export function App() {
     snapshot?.reports.map((report) => [report.id, report]),
   );
   const refreshFailed = Boolean(error || snapshot?.isFallback);
+  const position = currentLocation(location.location, now);
+  const visible = visibleFavourites(
+    preferences.trails,
+    trailById,
+    reportsById,
+    view,
+    position,
+    now,
+    refreshFailed,
+  );
+  function changeView(next: FavouriteView) {
+    favouriteView.save(next);
+    if (next.order !== view.order) {
+      if (next.order === 'nearest') location.request();
+      else location.clear();
+    }
+  }
 
   return (
     <main
@@ -153,15 +200,29 @@ export function App() {
               </h2>
               <div className="section-actions">
                 {preferences.trails.length > 0 && (
-                  <button
-                    type="button"
-                    className="button icon-button button-quiet"
-                    disabled={loading}
-                    onClick={refresh}
-                    aria-label="Päivitä latutiedot"
-                  >
-                    <Icon name="refresh" />
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      className="button icon-button button-quiet favourite-filter"
+                      data-active={
+                        view.order !== 'manual' || view.city !== 'all'
+                      }
+                      onClick={() => setViewOpen(true)}
+                      aria-label="Suodata ja järjestä omia latuja"
+                      aria-haspopup="dialog"
+                    >
+                      <Icon name="filter" />
+                    </button>
+                    <button
+                      type="button"
+                      className="button icon-button button-quiet"
+                      disabled={loading}
+                      onClick={refresh}
+                      aria-label="Päivitä latutiedot"
+                    >
+                      <Icon name="refresh" />
+                    </button>
+                  </>
                 )}
                 <button
                   type="button"
@@ -173,6 +234,63 @@ export function App() {
                 </button>
               </div>
             </div>
+            {preferences.trails.length > 0 && (
+              <div className="favourite-view-status">
+                <p className="meta">
+                  {orderLabels[view.order]}
+                  {view.city !== 'all'
+                    ? ` · ${cityName(view.city)} · ${visible.length}/${preferences.trails.length} latua`
+                    : ''}
+                </p>
+                {view.city !== 'all' && (
+                  <button
+                    type="button"
+                    className="button button-quiet button-small"
+                    onClick={() => changeView({ ...view, city: 'all' })}
+                  >
+                    Poista suodatus
+                  </button>
+                )}
+              </div>
+            )}
+            {favouriteView.warning && (
+              <p className="storage-warning" role="alert">
+                {favouriteView.warning}
+              </p>
+            )}
+            {view.order === 'nearest' && preferences.trails.length > 0 && (
+              <div className="favourite-location">
+                <p className="meta" role="status">
+                  {location.pending
+                    ? 'Haetaan sijaintia… Näytetään oma järjestys.'
+                    : position
+                      ? `Linnuntietä · sijainnin tarkkuus noin ${Math.max(1, Math.round(position.accuracy))} m.`
+                      : location.error ||
+                        (location.location
+                          ? 'Sijainti vanheni. Näytetään oma järjestys.'
+                          : 'Käytä sijaintiasi lähimpien latujen järjestämiseen. Näytetään oma järjestys.')}
+                </p>
+                <button
+                  type="button"
+                  className="button button-quiet button-small"
+                  disabled={location.pending}
+                  onClick={location.request}
+                >
+                  {position ? 'Päivitä sijainti' : 'Käytä sijaintia'}
+                </button>
+                <p className="meta">
+                  Ladun piste: Palvelukartta · {locationsRetrievedOn}.
+                  Tuntemattomat sijainnit lopussa.
+                </p>
+              </div>
+            )}
+            {(view.order === 'condition' || view.order === 'groomed') && (
+              <p className="meta favourite-order-note">
+                {refreshFailed
+                  ? 'Raporttien päivitys ei onnistunut. Näytetään oma järjestys.'
+                  : 'Vanhat, puuttuvat ja tuntemattomat tiedot näytetään lopussa. Järjestys perustuu lähderaportteihin.'}
+              </p>
+            )}
             <p className="sr-only" role="status">
               {loading ? 'Päivitetään latutietoja…' : message}
             </p>
@@ -220,33 +338,71 @@ export function App() {
               </div>
             ) : (
               <div className="trail-list">
-                {preferences.trails.map((saved, index) => {
+                {visible.map((saved) => {
                   const trail = trailById.get(saved.trailId);
                   if (!trail) return null;
                   return (
-                    <TrailCard
-                      key={trail.id}
-                      trail={trail}
-                      saved={saved}
-                      report={reportsById.get(trail.id)}
-                      loading={loading}
-                      hasSnapshot={snapshot !== null}
-                      refreshFailed={refreshFailed}
-                      onChange={(patch) => {
-                        save(updateNotifications(preferences, trail.id, patch));
-                        setMessage('Ilmoitusasetukset tallennettu.');
-                      }}
-                      onRemove={() => {
-                        save(removeTrail(preferences, trail.id));
-                        setRemoved({ trail: saved, index });
-                        setMessage('');
-                      }}
-                    />
+                    <div className="favourite-trail" key={trail.id}>
+                      {view.order === 'nearest' && position && (
+                        <p className="trail-distance meta">
+                          {trail.location
+                            ? `Noin ${new Intl.NumberFormat('fi-FI', { maximumFractionDigits: 1 }).format(distanceKm(position.point, trail.location))} km linnuntietä`
+                            : 'Ladun sijainti puuttuu'}
+                        </p>
+                      )}
+                      <TrailCard
+                        trail={trail}
+                        saved={saved}
+                        report={reportsById.get(trail.id)}
+                        loading={loading}
+                        hasSnapshot={snapshot !== null}
+                        refreshFailed={refreshFailed}
+                        onChange={(patch) => {
+                          save(
+                            updateNotifications(preferences, trail.id, patch),
+                          );
+                          setMessage('Ilmoitusasetukset tallennettu.');
+                        }}
+                        onRemove={() => {
+                          save(removeTrail(preferences, trail.id));
+                          setRemoved({
+                            trail: saved,
+                            index: preferences.trails.findIndex(
+                              (item) => item.trailId === saved.trailId,
+                            ),
+                          });
+                          setMessage('');
+                        }}
+                      />
+                    </div>
                   );
                 })}
               </div>
             )}
+            {preferences.trails.length > 0 && visible.length === 0 && (
+              <div className="empty-state">
+                <h3>Ei latuja tällä suodatuksella</h3>
+                <button
+                  type="button"
+                  className="button button-quiet"
+                  onClick={() => changeView({ ...view, city: 'all' })}
+                >
+                  Näytä kaikki omat ladut
+                </button>
+              </div>
+            )}
           </section>
+          {viewOpen && (
+            <FavouriteControls
+              view={view}
+              trails={preferences.trails}
+              onChange={changeView}
+              onMove={(id, direction) =>
+                save(moveTrail(preferences, id, direction))
+              }
+              onClose={() => setViewOpen(false)}
+            />
+          )}
           {settingsOpen && (
             <Dialog title="Asetukset" onClose={() => setSettingsOpen(false)}>
               {preferences.timeZone !== deviceTimeZone() && (
