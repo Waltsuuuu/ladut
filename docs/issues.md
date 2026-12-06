@@ -48,7 +48,7 @@ Deployment evidence for issues 001–003, preserved account/device data and rema
 
 ## 005 — Align the card expansion indicator with the report line
 
-- **Status:** Implemented locally — awaiting review; not deployed
+- **Status:** Merged in PR #4 on 6 December 2026; not deployed
 - **Reported:** 5 December 2026
 - **Expected:** Move the clickable/expandable card indicator to the far right of the bottom report row, aligned with the `Raportti:` text. Preserve whole-card opening/closing and scroll protection.
 - **Acceptance:** Check collapsed and expanded cards, long/wrapped report text, and especially `Lähteessä ei ole kuntoraporttia tälle ladulle`. Keep the indicator aligned with that bottom row even when no report timestamp exists; no overlap, awkward floating icon or extra clutter. Preserve accessible expansion state and keyboard operation.
@@ -58,11 +58,14 @@ Deployment evidence for issues 001–003, preserved account/device data and rema
 
 ## 006 — Add a compact favourites filter and ordering control
 
-- **Status:** Todo
+- **Status:** Implemented locally — awaiting review; not deployed
 - **Reported:** 5 December 2026
 - **Expected:** Add a funnel icon next to refresh for filtering or organizing the user's chosen trails. Keep the main view focused on essential ski information at a glance.
 - **Initial scope:** Manual ordering and nearest-first ordering. Consider only useful additional choices: recently groomed first, best reported condition first, and filters for skiing style or lighting. These additional choices are candidates to assess when designing the control, not a requirement to include every option.
 - **Acceptance:** Make the selected ordering clear, preserve the user's manual order when switching modes, and persist the choice. Request location only when nearest-first is selected; handle denial/unavailability without blocking the list. Clearly handle unknown location, missing reports and stale conditions instead of implying accuracy. Keep the control compact and accessible, with a clear way to reset filters; filtering must not remove favourites or change notification selections.
+
+- **Implementation:** Added a minimal funnel dialog beside refresh, manual touch-drag and up/down ordering, nearest-first, recent completed grooming and best current reported condition, plus a city filter and reset. Manual order uses existing account preference sync; the selected order/city view is stored separately in this browser, scoped to the signed-in device. View changes never change favourites or notification choices. Verified public Service Map points for all 219 existing trails on 6 December 2026; the catalogue updater now maintains that bundled location file. Nearest selection alone requests browser location, retained only in page memory for ten minutes; restored nearest views wait for an explicit location action. Missing, denied, unavailable or expired user location keeps the manual order. Distances are approximate straight-line distances to catalogue points, with accuracy shown. Old, future, expired and unknown report values sort last; report-fetch failure retains manual order. Skiing-style and lighting filters remain deferred because those details load per card.
+- **Checks:** Build, formatting and all 70 frontend tests passed, including eleven ordering/location/data/drag tests. Local headless Chrome checked manual-order persistence, mode switching, report sorts, filtering/reset and reload, notification-choice preservation, sorted remove/undo, account view isolation, denied/unavailable location and 320/390/430/900 px layouts using labelled sample data and location. Mobile touch emulation also verified cross-row dragging, save-on-release, cancellation rollback, keyboard arrows, long-list autoscroll and native name-area scrolling. Real-device touch/permission UX and physical distance accuracy have not been verified.
 
 ## 007 — Clean up deployment leftovers and define backup retention
 

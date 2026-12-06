@@ -2,6 +2,7 @@ export interface Trail {
   id: string;
   name: string;
   municipality: 'helsinki' | 'vantaa' | 'espoo';
+  location?: readonly [latitude: number, longitude: number] | null;
 }
 
 export interface TrailNotifications {
