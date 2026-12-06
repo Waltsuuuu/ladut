@@ -37,11 +37,14 @@ Deployment evidence for issues 001–003, preserved account/device data and rema
 
 ## 004 — Reuse weather details when reopening a trail card
 
-- **Status:** Todo
+- **Status:** Implemented locally — awaiting review; not deployed
 - **Reported:** 5 December 2026
 - **Observed:** Reopening a favourite card briefly shows loading. Code inspection confirms that closing unmounts the details panel, so reopening starts another request to the app's detail API. The backend already caches upstream data; this does not mean every tap requests Open-Meteo again.
 - **Expected:** Cache successful details per trail in the frontend so reopening promptly shows available data without a loading flash. Share in-flight requests, refresh expired data in the background, and retain source timestamps and stale-data warnings. Keep retries available after errors and ensure cached forecasts advance correctly as time passes.
 - **Acceptance:** Repeated close/open actions within the freshness window reuse data without another request or loading flash. Expired data refreshes without blanking usable content. Trail data stays isolated by ID; visibility changes do not cause unnecessary fresh-cache requests. Choose and document a bounded freshness window during implementation.
+
+- **Implementation:** Added a per-trail frontend memory cache with a 15-minute freshness window, shared in-flight requests and background refresh without clearing usable data. Closing a panel no longer aborts a shared request. Fresh-cache foreground checks skip requests; errors remain retryable. Source timestamps, stale-data warnings and clock-based forecast selection are preserved.
+- **Checks:** Build, formatting and all 59 frontend tests passed, including five new cache tests. A local headless Chrome check with clearly labelled sample data verified fresh reopen/foreground reuse, in-flight close/reopen, trail isolation, background refresh without blanking, failure warnings, retry and advancing forecast slots. This is not a production or iPhone delivery check.
 
 ## 005 — Align the card expansion indicator with the report line
 
