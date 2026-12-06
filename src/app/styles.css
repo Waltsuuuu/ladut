@@ -296,12 +296,22 @@ h1 {
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.trail-condition > .report-time {
+.trail-report-row {
   grid-area: report;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  min-width: 0;
   margin: 0;
   margin-top: 0.35rem;
   padding-top: 0.5rem;
   border-top: 1px solid var(--card-border);
+}
+.trail-report-row > p {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .condition-summary > .maintenance-report {
   margin: 0;
@@ -933,7 +943,7 @@ fieldset:disabled {
 .trail-card-toggle {
   display: block;
   width: 100%;
-  padding: 0 1.8rem 0 0;
+  padding: 0;
   border: 0;
   border-radius: 0.3rem;
   color: inherit;
@@ -944,9 +954,7 @@ fieldset:disabled {
   margin-block: -0.5rem;
 }
 .expand-chevron {
-  position: absolute;
-  right: 1.1rem;
-  bottom: 1.5rem;
+  flex: 0 0 22px;
   width: 22px;
   height: 22px;
   display: grid;
@@ -977,8 +985,7 @@ fieldset:disabled {
   border-top: 1px solid var(--card-border);
   margin-top: 0.5rem;
 }
-.trail-card-expandable .trail-condition > .report-time {
-  padding-right: 1.8rem;
+.trail-report-row > .report-time {
   font-size: 0.75rem;
 }
 .weather-label {

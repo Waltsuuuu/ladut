@@ -37,7 +37,7 @@ Deployment evidence for issues 001–003, preserved account/device data and rema
 
 ## 004 — Reuse weather details when reopening a trail card
 
-- **Status:** Implemented locally — awaiting review; not deployed
+- **Status:** Merged in PR #3 on 6 December 2026; not deployed
 - **Reported:** 5 December 2026
 - **Observed:** Reopening a favourite card briefly shows loading. Code inspection confirms that closing unmounts the details panel, so reopening starts another request to the app's detail API. The backend already caches upstream data; this does not mean every tap requests Open-Meteo again.
 - **Expected:** Cache successful details per trail in the frontend so reopening promptly shows available data without a loading flash. Share in-flight requests, refresh expired data in the background, and retain source timestamps and stale-data warnings. Keep retries available after errors and ensure cached forecasts advance correctly as time passes.
@@ -48,10 +48,13 @@ Deployment evidence for issues 001–003, preserved account/device data and rema
 
 ## 005 — Align the card expansion indicator with the report line
 
-- **Status:** Todo
+- **Status:** Implemented locally — awaiting review; not deployed
 - **Reported:** 5 December 2026
 - **Expected:** Move the clickable/expandable card indicator to the far right of the bottom report row, aligned with the `Raportti:` text. Preserve whole-card opening/closing and scroll protection.
 - **Acceptance:** Check collapsed and expanded cards, long/wrapped report text, and especially `Lähteessä ei ole kuntoraporttia tälle ladulle`. Keep the indicator aligned with that bottom row even when no report timestamp exists; no overlap, awkward floating icon or extra clutter. Preserve accessible expansion state and keyboard operation.
+
+- **Implementation:** The chevron now participates in the bottom report row layout instead of using absolute positioning. When there is no condition report, the existing missing/loading/unavailable message occupies that row without a duplicate message. The title still provides the keyboard-accessible expansion button; whole-card taps and drag/scroll protection are unchanged.
+- **Checks:** Build, formatting and all 59 frontend tests passed. Local headless Chrome checks at 320, 390, 430 and 900 pixels verified collapsed/expanded alignment for timestamp and wrapped missing-report rows (including enlarged timestamp text), keyboard Enter/Space activation, chevron taps, drag protection and independent settings controls. Installed iPhone touch/scroll behaviour remains unverified.
 
 ## 006 — Add a compact favourites filter and ordering control
 

@@ -16,6 +16,7 @@ interface Props {
   hasSnapshot: boolean;
   refreshFailed: boolean;
   expansion?: ReactNode;
+  expansionIndicator: ReactNode;
 }
 
 export function TrailCondition({
@@ -25,6 +26,7 @@ export function TrailCondition({
   hasSnapshot,
   refreshFailed,
   expansion,
+  expansionIndicator,
 }: Props) {
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
@@ -69,15 +71,7 @@ export function TrailCondition({
               </span>
             )}
           </p>
-        ) : (
-          <p className="condition-unavailable">
-            {loading && !hasSnapshot
-              ? 'Haetaan kuntotietoja…'
-              : !hasSnapshot
-                ? 'Kuntotietoja ei juuri nyt saada'
-                : 'Lähteessä ei ole kuntoraporttia tälle ladulle'}
-          </p>
-        )}
+        ) : null}
         {maintenance && (
           <p className="maintenance-report">
             {reportAge(maintenance, now) === 'future'
@@ -109,14 +103,25 @@ export function TrailCondition({
       {expansion && (
         <div className="trail-expansion-container">{expansion}</div>
       )}
-      {condition && (
-        <p className="report-time">
-          Raportti:{' '}
-          <time dateTime={condition.reportedAt}>
-            {formatReportTime(condition.reportedAt)}
-          </time>
-        </p>
-      )}
+      <div className="trail-report-row">
+        {condition ? (
+          <p className="report-time">
+            Raportti:{' '}
+            <time dateTime={condition.reportedAt}>
+              {formatReportTime(condition.reportedAt)}
+            </time>
+          </p>
+        ) : (
+          <p className="condition-unavailable">
+            {loading && !hasSnapshot
+              ? 'Haetaan kuntotietoja…'
+              : !hasSnapshot
+                ? 'Kuntotietoja ei juuri nyt saada'
+                : 'Lähteessä ei ole kuntoraporttia tälle ladulle'}
+          </p>
+        )}
+        {expansionIndicator}
+      </div>
       <button type="button" className="button map-button" onClick={onMap}>
         <Icon name="map" />
         Kartta
