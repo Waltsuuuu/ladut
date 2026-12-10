@@ -29,18 +29,16 @@ The CLI shares a 45-second work budget between morning and change delivery. Sour
 
 Deploy the frontend and updated private PHP source together. No new SQL migration, cron command or configuration flag is required. `quietStart` and `quietEnd` are validated `HH:mm` fields in the existing account preference JSON (version 1). Missing fields retain the previous 22:00–07:00 policy; malformed values are rejected. Saving settings persists the fields for all devices on that account. Test notifications remain user-triggered and are not delayed by quiet hours.
 
-The local implementation passes preference validation/round-trip and account isolation tests, custom overnight/daytime scheduling, disabled quiet hours, edits during pending work and source fetch, retry attempt preservation, TTL bounds, default/custom DST boundaries, and morning-summary independence. The compatible backend/frontend release was deployed on 4 December 2026, with a successful real heartbeat from both workers and existing preferences preserved. Actual phone delivery under custom hours remains unverified. See the [deployment record](deployment.md#espoo-and-interface-update-deployed-4-december-2026).
+The local implementation passes preference validation/round-trip and account isolation tests, custom overnight/daytime scheduling, disabled quiet hours, edits during pending work and source fetch, retry attempt preservation, TTL bounds, default/custom DST boundaries, and morning-summary independence. Automated checks do not establish phone delivery under custom hours. See the [deployment verification procedure](deployment.md#verification).
 
 ## Tests
 
 `npm run test:changes` exercises baseline seeding, exact changes, grooming timestamps, combined alerts, opt-outs, repeat suppression, shared-account phones, source failures/fallback, report freshness, out-of-order data, quiet hours/DST, morning suppression, retries, expired subscriptions and lease recovery. CI repeats these scenarios on isolated MySQL. The morning suite also runs the actual private CLI with both workers enabled in a temporary SQLite installation.
 
-## Production verification
+## Delivery verification
 
-Deployed on 3 December 2026 after a private database backup and migration 004. The existing cron produced a successful heartbeat at 16:41 Helsinki time with `counts.changes` and no worker failures. The database contained six initial tracking baselines and no change deliveries, confirming that activation did not enqueue historical reports. The deployed frontend assets matched the local build, the public trail API returned 154 reports, and private configuration and heartbeat paths returned 404 over the public website. The runtime config was restricted to mode 600.
-
-The first naturally occurring source change has not yet been verified end to end on iPhone. Earlier test pushes and morning summaries were confirmed on the device; they do not establish that a real change-triggered notification has been displayed.
+A real source change and an authorized test device are needed to verify change-triggered notification display. A successful heartbeat or an earlier test/morning push does not establish that result. Keep installation-specific evidence and delivery history in the private operational record.
 
 ## Account-local schedules
 
-The settings update saves a named account timezone when a user edits a schedule. Quiet intervals, DST boundaries, pending retries and provider TTL use that zone; morning-summary suppression uses the same local-day bounds. Older preferences retain `Europe/Helsinki` until edited. See [account timezone scheduling](morning-notifications.md#account-timezone-scheduling) for migration 005, settings behaviour and verification. Deployed on 5 December 2026; see the [release verification](deployment.md#weather-and-local-time-settings-deployed-5-december-2026).
+The settings update saves a named account timezone when a user edits a schedule. Quiet intervals, DST boundaries, pending retries and provider TTL use that zone; morning-summary suppression uses the same local-day bounds. Older preferences retain `Europe/Helsinki` until edited. See [account timezone scheduling](morning-notifications.md#account-timezone-scheduling) for migration 005, settings behaviour and verification. See the [deployment guide](deployment.md#updating-an-installation).

@@ -16,11 +16,11 @@ Easy ski-trail updates for anyone skiing in Helsinki, Vantaa and Espoo. Save you
 
 Your saved trails and notification choices follow your Google account across devices. Notification permission is enabled separately on each device. If notifications are off, a card directs you to the settings gear where you can enable trail updates and the daily summary. Dismiss the card with its X button or a sideways swipe; it stays hidden for the current browser session. The interface is in Finnish.
 
-### Favourites view (implemented in source; not deployed)
+### Favourites view
 
 The funnel beside refresh opens ordering and city filtering. Choose **Oma järjestys** and drag the grips or use the arrows to arrange all your favourites; that order follows your account. Other choices show the nearest trails, latest completed grooming or best current reported condition while preserving your manual order. The selected view stays in this browser. **Nollaa** returns to manual order and all cities without changing favourites or notification choices.
 
-Nearest-first asks for location only when you select it or press **Käytä sijaintia** / **Päivitä sijainti**. Reloading a saved nearest view waits for that action. Your position stays on the page, expires after ten minutes and is not sent to Ladut. Distances are approximate straight-line distances to city catalogue points. If location is unavailable, the list keeps your manual order. Old or missing reports follow current reports in the report-based modes. See [ordering and data details](docs/architecture.md#favourites-ordering-and-filtering-issue-006-not-deployed).
+Nearest-first asks for location only when you select it or press **Käytä sijaintia** / **Päivitä sijainti**. Reloading a saved nearest view waits for that action. Your position stays on the page, expires after ten minutes and is not sent to Ladut. Distances are approximate straight-line distances to city catalogue points. If location is unavailable, the list keeps your manual order. Old or missing reports follow current reports in the report-based modes. See [ordering and data details](docs/architecture.md#favourites-ordering-and-filtering).
 
 ### Notifications on iPhone
 
