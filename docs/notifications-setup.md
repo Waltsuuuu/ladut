@@ -1,6 +1,6 @@
 # Google sign-in and notification setup
 
-The Google account release replaces one-use pairing codes and is **deployed with its production OAuth client and migration 002 as of 2026-12-03**. The live login button reaches Google's account chooser. Google Auth Platform remains External / Testing with an initial test account; the current `openid email` request qualifies for Google’s [basic-identity exception](https://support.google.com/cloud/answer/15549945?hl=en), which permits sign-in outside the test list. A second-account sign-in has not yet been verified end to end. Successful iPhone Google login and receipt of a test push have been confirmed. Morning delivery is deployed with migration 003 and active cron, with actual iPhone receipt confirmed; see [morning setup](morning-notifications.md). Change alerts are deployed and active with migration 004; see [change setup](change-notifications.md).
+Set up server-side Google sign-in and per-device Web Push. Morning and change-alert activation are covered in the [morning setup](morning-notifications.md) and [change setup](change-notifications.md) guides.
 
 ## Account behaviour
 
@@ -15,11 +15,11 @@ The Google account release replaces one-use pairing codes and is **deployed with
 Use [Google Cloud Console](https://console.cloud.google.com/) with the website owner's Google account:
 
 1. Create/select a project for Ladut. Google Cloud hosting, a VPS and a production Node server are not required.
-2. In Google Auth Platform, configure Branding with the app name, support/developer contact and the authorized domain `wheino.com`. Prepare a public privacy policy describing the actual stored data and an account-data deletion/contact process before a public launch.
-3. Set Audience to **External**. For broader scopes, follow Google’s test-user and production publication requirements. This app requests only `openid email`, which qualifies for the linked basic-identity exception; do not assume that exception applies if scopes change. Review branding, privacy information and any publication checks before promoting the service.
+2. In Google Auth Platform, configure Branding with the app name, support/developer contact and the authorized domain for your installation. Prepare a public privacy policy describing the actual stored data and an account-data deletion/contact process before a public launch.
+3. Set Audience to **External**. For broader scopes, follow Google’s test-user and production publication requirements. This app requests only `openid email`, which qualifies for Google’s [basic-identity exception](https://support.google.com/cloud/answer/15549945?hl=en); do not assume that exception applies if scopes change. Review branding, privacy information and any publication checks before promoting the service.
 4. Create an OAuth client with type **Web application**. Set the authorized redirect URI to exactly:
 
-   `https://ladut.wheino.com/api/auth.php`
+   `https://YOUR_APP_HOST/api/auth.php`
 
    This is a server-side redirect flow, so a JavaScript origin is not needed. Do not use wildcard or shortened callback paths.
 
@@ -31,7 +31,7 @@ Google references: [OpenID Connect](https://developers.google.com/identity/openi
 
 The existing Hostinger database and credentials can be reused. Back up the database first. Apply `server/migrations/002_google_accounts.sql` **once**, after the existing `001_devices.sql` schema. The new migration creates accounts and adds a nullable account reference to devices; it preserves existing rows. Historical anonymous devices cannot authenticate through the new account query. The old code-registration endpoint and CLI code-generation commands are removed; historical pairing tables can remain unused.
 
-For a fresh full installation, apply 001, 002, 003 and 004 in order. Never run these migrations against an unrelated website database.
+For a fresh full installation, apply migrations 001–005 in order. Never run these migrations against an unrelated website database.
 
 Add to the existing private `config.local.php` alongside `origin`, `database` and `vapidSubject`:
 
@@ -42,9 +42,9 @@ Add to the existing private `config.local.php` alongside `origin`, `database` an
 ],
 ```
 
-The current private deployment reads the `web.client_id` and `web.client_secret` fields from ignored `storage/google-client.json` inside `config.local.php`; do not commit that download or include it in the generic release ZIP.
+If you use a downloaded OAuth credential file, keep it outside the public root and Git. Load its values through your private configuration; do not include it in the generic release ZIP.
 
-Preserve the existing database password and stable `storage/vapid.json`. These remain outside `public_html`. `origin` must be exactly `https://ladut.wheino.com` without a trailing slash. The PHP worker needs private write access to `storage/oauth-sessions/`; the app creates it with mode 700 for short-lived OAuth state/nonce/PKCE and initial preference storage. PHP session cleanup removes expired files; the application rejects pending logins after ten minutes regardless of file cleanup. Password and private push-key files use mode 600, and the private backend directory uses 700 on the verified Hostinger PHP account.
+Preserve the existing database password and stable `storage/vapid.json`. These remain outside `public_html`. `origin` must be your exact HTTPS origin without a trailing slash. The PHP worker needs private write access to `storage/oauth-sessions/`; the app creates it with mode 700 for short-lived OAuth state/nonce/PKCE and initial preference storage. PHP session cleanup removes expired files; the application rejects pending logins after ten minutes regardless of file cleanup. Use mode 600 for credential/key files and mode 700 for the private backend directory.
 
 ## 3. Package and deploy
 

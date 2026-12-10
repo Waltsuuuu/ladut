@@ -33,11 +33,11 @@ Items recorded for later work. Recording an issue does not change the app or dep
 - **Scope decision before implementation:** Inspect service 191 catalogue and observation responses for Espoo, Kirkkonummi and any other municipalities offered by the same feed. Confirm usable condition/grooming observations, original timestamps, stable IDs, attribution and request limits. Include additional cities only when they use the existing report contract and remain within a small, reviewable change. If other major cities or nationwide coverage need separate providers, authentication, scraping, different report mapping or substantial pagination/performance work, record a separate follow-up rather than expanding this issue. A national route catalogue alone is not evidence of condition updates.
 - **Acceptance:** Espoo trails are searchable by name and municipality, can be saved and restored across devices, and retain separate source condition/grooming timestamps, stale/missing-report warnings and map fallbacks. Existing Helsinki/Vantaa favourites and notification delivery remain intact. Newly covered trails work with daily summaries and change alerts without duplicate notifications. Refresh the catalogue and update coverage/attribution documentation only for verified municipalities; do not imply that every trail has recent reports or that nationwide updates are supported. Add meaningful mapping/validation regression tests, verify complete source retrieval within hosting limits, and run the relevant frontend/backend checks, including `npm run build` and `npm run format:check`, when implementing.
 
-Deployment evidence for issues 001–003, preserved account/device data and remaining device checks is recorded in the [deployment guide](deployment.md#espoo-and-interface-update-deployed-4-december-2026).
+Use the [deployment verification procedure](deployment.md#verification) for integration checks. Keep account-specific results and production inventories in the private operational record.
 
 ## 004 — Reuse weather details when reopening a trail card
 
-- **Status:** Merged in PR #3 on 6 December 2026; not deployed
+- **Status:** Implemented — installed iPhone verification pending
 - **Reported:** 5 December 2026
 - **Observed:** Reopening a favourite card briefly shows loading. Code inspection confirms that closing unmounts the details panel, so reopening starts another request to the app's detail API. The backend already caches upstream data; this does not mean every tap requests Open-Meteo again.
 - **Expected:** Cache successful details per trail in the frontend so reopening promptly shows available data without a loading flash. Share in-flight requests, refresh expired data in the background, and retain source timestamps and stale-data warnings. Keep retries available after errors and ensure cached forecasts advance correctly as time passes.
@@ -48,7 +48,7 @@ Deployment evidence for issues 001–003, preserved account/device data and rema
 
 ## 005 — Align the card expansion indicator with the report line
 
-- **Status:** Merged in PR #4 on 6 December 2026; not deployed
+- **Status:** Implemented — installed iPhone verification pending
 - **Reported:** 5 December 2026
 - **Expected:** Move the clickable/expandable card indicator to the far right of the bottom report row, aligned with the `Raportti:` text. Preserve whole-card opening/closing and scroll protection.
 - **Acceptance:** Check collapsed and expanded cards, long/wrapped report text, and especially `Lähteessä ei ole kuntoraporttia tälle ladulle`. Keep the indicator aligned with that bottom row even when no report timestamp exists; no overlap, awkward floating icon or extra clutter. Preserve accessible expansion state and keyboard operation.
@@ -58,7 +58,7 @@ Deployment evidence for issues 001–003, preserved account/device data and rema
 
 ## 006 — Add a compact favourites filter and ordering control
 
-- **Status:** Implemented locally — awaiting review; not deployed
+- **Status:** Implemented — real-device verification pending
 - **Reported:** 5 December 2026
 - **Expected:** Add a funnel icon next to refresh for filtering or organizing the user's chosen trails. Keep the main view focused on essential ski information at a glance.
 - **Initial scope:** Manual ordering and nearest-first ordering. Consider only useful additional choices: recently groomed first, best reported condition first, and filters for skiing style or lighting. These additional choices are candidates to assess when designing the control, not a requirement to include every option.
@@ -67,11 +67,8 @@ Deployment evidence for issues 001–003, preserved account/device data and rema
 - **Implementation:** Added a minimal funnel dialog beside refresh, manual touch-drag and up/down ordering, nearest-first, recent completed grooming and best current reported condition, plus a city filter and reset. Manual order uses existing account preference sync; the selected order/city view is stored separately in this browser, scoped to the signed-in device. View changes never change favourites or notification choices. Verified public Service Map points for all 219 existing trails on 6 December 2026; the catalogue updater now maintains that bundled location file. Nearest selection alone requests browser location, retained only in page memory for ten minutes; restored nearest views wait for an explicit location action. Missing, denied, unavailable or expired user location keeps the manual order. Distances are approximate straight-line distances to catalogue points, with accuracy shown. Old, future, expired and unknown report values sort last; report-fetch failure retains manual order. Skiing-style and lighting filters remain deferred because those details load per card.
 - **Checks:** Build, formatting and all 70 frontend tests passed, including eleven ordering/location/data/drag tests. Local headless Chrome checked manual-order persistence, mode switching, report sorts, filtering/reset and reload, notification-choice preservation, sorted remove/undo, account view isolation, denied/unavailable location and 320/390/430/900 px layouts using labelled sample data and location. Mobile touch emulation also verified cross-row dragging, save-on-release, cancellation rollback, keyboard arrows, long-list autoscroll and native name-area scrolling. Real-device touch/permission UX and physical distance accuracy have not been verified.
 
-## 007 — Clean up deployment leftovers and define backup retention
+## 007 — Maintain bounded deployment recovery copies
 
-- **Status:** Todo
-- **Reported:** 5 December 2026
-- **Observed:** Deployment records show dated frontend/backend rollback archives and extracted release staging directories outside the public root. These consume disk space and file entries as deployments accumulate; current hosting usage and the full remote inventory have not been measured. Inactive archives do not themselves run or slow application requests.
-- **Expected:** Inventory remote release ZIPs, extracted staging folders, backups and obsolete deployment-only files, including their sizes, dates and any live references. Remove redundant upload/extraction copies after verifying a successful deployment. Keep a bounded, clearly labelled rollback set rather than every release indefinitely.
-- **Proposed retention:** Keep the two most recent verified rollback sets (frontend, backend and an appropriate private database backup), retaining a compatible pre-migration recovery set until the migration is verified and its recovery needs are reviewed. Keep a verified private copy off the hosting account before deleting its last remote copy. Git history can recover tracked source, but cannot replace private configuration, credentials or database backups.
-- **Acceptance:** Confirm live paths and cron references before removal. Preserve the active frontend/backend, configuration, credentials, VAPID keys, vendor dependencies, runtime storage and delivery history. Keep retained sensitive backups outside the public root with restricted permissions. Record the inventory, retained recovery sets and reclaimed space; recheck the app, APIs and a real cron heartbeat afterwards. Add the retention/cleanup steps to the deployment guide so future releases do not accumulate indefinitely.
+- **Status:** Ongoing operational maintenance
+- **Expected:** Keep compatible recovery sets and remove redundant release/staging copies after verification. Preserve private configuration, stable keys, runtime data and unrelated websites.
+- **Procedure:** Follow [backup retention and rollback](deployment.md#backup-retention-and-rollback). Keep remote inventories, recovery filenames, quota readings and cleanup evidence in the private operational record.
