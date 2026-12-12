@@ -1088,34 +1088,10 @@ fieldset:disabled {
 .section-actions {
   margin-left: auto;
 }
-.dashboard-shell .section-actions .favourite-filter[data-active='true'] {
-  color: var(--accent);
-  background: var(--surface);
-  border-color: var(--accent);
-}
-.favourite-view-status {
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.25rem 0.5rem;
-  margin-top: -0.75rem;
-  margin-bottom: 0.75rem;
-}
-.favourite-view-status .meta {
-  color: inherit;
-}
-.favourite-view-status .button {
-  color: var(--text);
-  background: var(--surface);
-}
-.favourite-location,
-.favourite-order-note {
-  padding: 0.65rem 0.75rem;
-  margin-bottom: 0.75rem;
-  border-radius: 0.75rem;
-  background: var(--surface);
+.favourite-location {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
 }
 .trail-distance {
   margin-bottom: 0.3rem;

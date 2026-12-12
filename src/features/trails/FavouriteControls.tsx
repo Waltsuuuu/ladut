@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { ReactNode } from 'react';
 import { Dialog } from '../../app/Dialog';
 import { Icon } from '../../app/Icon';
 import { cityName, trailById } from './catalogue';
@@ -13,6 +14,7 @@ interface Props {
   onChange: (view: FavouriteView) => void;
   onMove: (id: string, direction: -1 | 1) => void;
   onReorder: (trails: SavedTrail[]) => void;
+  locationDetails: ReactNode;
   onClose: () => void;
 }
 
@@ -23,6 +25,7 @@ export function FavouriteControls({
   onMove,
   onReorder,
   onClose,
+  locationDetails,
 }: Props) {
   const [message, setMessage] = useState('');
   const reorder = useTrailReorder(trails, (ordered) => {
@@ -79,7 +82,12 @@ export function FavouriteControls({
           <Icon name="chevron" />
         </div>
         {view.order === 'nearest' && (
-          <p className="meta">Etäisyys linnuntietä. Sijaintia ei tallenneta.</p>
+          <>
+            <p className="meta">
+              Etäisyys linnuntietä. Sijaintia ei tallenneta.
+            </p>
+            {locationDetails}
+          </>
         )}
         {(view.order !== 'manual' || view.city !== 'all') && (
           <button

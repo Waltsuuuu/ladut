@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
   catalogueRetrievedOn,
-  cityName,
   knownTrailIds,
   locationsRetrievedOn,
   trailById,
@@ -29,7 +28,6 @@ import {
   currentLocation,
   distanceKm,
   moveTrail,
-  orderLabels,
   visibleFavourites,
 } from '../features/trails/ordering';
 import type { FavouriteView } from '../features/trails/ordering';
@@ -97,14 +95,6 @@ export function App() {
     now,
     refreshFailed,
   );
-  const viewLabel = [
-    view.order !== 'manual' ? orderLabels[view.order] : '',
-    view.city !== 'all'
-      ? `${cityName(view.city)} · ${visible.length}/${preferences.trails.length} latua`
-      : '',
-  ]
-    .filter(Boolean)
-    .join(' · ');
   function changeView(next: FavouriteView) {
     favouriteView.save(next);
     if (next.order !== view.order) {
@@ -212,9 +202,6 @@ export function App() {
                     <button
                       type="button"
                       className="button icon-button button-quiet favourite-filter"
-                      data-active={
-                        view.order !== 'manual' || view.city !== 'all'
-                      }
                       onClick={() => setViewOpen(true)}
                       aria-label="Suodata ja järjestä omia latuja"
                       aria-haspopup="dialog"
@@ -242,56 +229,9 @@ export function App() {
                 </button>
               </div>
             </div>
-            {preferences.trails.length > 0 && viewLabel && (
-              <div className="favourite-view-status">
-                <p className="meta">{viewLabel}</p>
-                {view.city !== 'all' && (
-                  <button
-                    type="button"
-                    className="button button-quiet button-small"
-                    onClick={() => changeView({ ...view, city: 'all' })}
-                  >
-                    Poista suodatus
-                  </button>
-                )}
-              </div>
-            )}
             {favouriteView.warning && (
               <p className="storage-warning" role="alert">
                 {favouriteView.warning}
-              </p>
-            )}
-            {view.order === 'nearest' && preferences.trails.length > 0 && (
-              <div className="favourite-location">
-                <p className="meta" role="status">
-                  {location.pending
-                    ? 'Haetaan sijaintia… Näytetään oma järjestys.'
-                    : position
-                      ? `Linnuntietä · sijainnin tarkkuus noin ${Math.max(1, Math.round(position.accuracy))} m.`
-                      : location.error ||
-                        (location.location
-                          ? 'Sijainti vanheni. Näytetään oma järjestys.'
-                          : 'Käytä sijaintiasi lähimpien latujen järjestämiseen. Näytetään oma järjestys.')}
-                </p>
-                <button
-                  type="button"
-                  className="button button-quiet button-small"
-                  disabled={location.pending}
-                  onClick={location.request}
-                >
-                  {position ? 'Päivitä sijainti' : 'Käytä sijaintia'}
-                </button>
-                <p className="meta">
-                  Ladun piste: Palvelukartta · {locationsRetrievedOn}.
-                  Tuntemattomat sijainnit lopussa.
-                </p>
-              </div>
-            )}
-            {(view.order === 'condition' || view.order === 'groomed') && (
-              <p className="meta favourite-order-note">
-                {refreshFailed
-                  ? 'Raporttien päivitys ei onnistunut. Näytetään oma järjestys.'
-                  : 'Vanhat, puuttuvat ja tuntemattomat tiedot näytetään lopussa. Järjestys perustuu lähderaportteihin.'}
               </p>
             )}
             <p className="sr-only" role="status">
@@ -404,6 +344,34 @@ export function App() {
                 save(moveTrail(preferences, id, direction))
               }
               onReorder={(trails) => save({ ...preferences, trails })}
+              locationDetails={
+                view.order === 'nearest' ? (
+                  <div className="favourite-location">
+                    <p className="meta" role="status">
+                      {location.pending
+                        ? 'Haetaan sijaintia… Näytetään oma järjestys.'
+                        : position
+                          ? `Linnuntietä · sijainnin tarkkuus noin ${Math.max(1, Math.round(position.accuracy))} m.`
+                          : location.error ||
+                            (location.location
+                              ? 'Sijainti vanheni. Näytetään oma järjestys.'
+                              : 'Käytä sijaintiasi lähimpien latujen järjestämiseen. Näytetään oma järjestys.')}
+                    </p>
+                    <button
+                      type="button"
+                      className="button button-quiet button-small"
+                      disabled={location.pending}
+                      onClick={location.request}
+                    >
+                      {position ? 'Päivitä sijainti' : 'Käytä sijaintia'}
+                    </button>
+                    <p className="meta">
+                      Ladun piste: Palvelukartta · {locationsRetrievedOn}.
+                      Tuntemattomat sijainnit lopussa.
+                    </p>
+                  </div>
+                ) : null
+              }
               onClose={() => setViewOpen(false)}
             />
           )}

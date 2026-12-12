@@ -72,3 +72,14 @@ Use the [deployment verification procedure](deployment.md#verification) for inte
 - **Status:** Ongoing operational maintenance
 - **Expected:** Keep compatible recovery sets and remove redundant release/staging copies after verification. Preserve private configuration, stable keys, runtime data and unrelated websites.
 - **Procedure:** Follow [backup retention and rollback](deployment.md#backup-retention-and-rollback). Keep remote inventories, recovery filenames, quota readings and cleanup evidence in the private operational record.
+
+## 008 — Remove filter explanation boxes from the home view
+
+- **Status:** Implemented locally — user review pending
+- **Reported:** 10 December 2026
+- **Observed:** Selecting `Viimeksi huollettu` leaves a persistent explanation box above the trail cards beginning `Vanhat, puuttuvat ja tuntemattomat tiedot…`. Similar explanation boxes appear for other filter/order choices and add clutter.
+- **Expected:** Filter and order the cards without adding explanation boxes or active-selection text to the home view. Selections remain available in the filter dialog.
+- **Acceptance:** Check every filter/order choice, including combined selections and reset. No filter explanation box, selection label or active-filter highlight appears on the home view. Preserve source-report timestamps and trail-specific data warnings.
+
+- **Implementation:** Removed persistent filter/order explanation panels, the selection text and the funnel's active-selection highlight. The existing funnel button opens the view controls for changes or reset. Location accuracy, source details and retry controls now live in that dialog. Trail-specific warnings and source timestamps remain.
+- **Checks:** Build and formatting passed for the final presentation change. All 70 frontend tests passed during implementation. Earlier local browser checks used sample data; the final removal of the selection text and highlight has not been browser-verified. Production and installed iPhone behaviour are not verified; nothing has been pushed or deployed.

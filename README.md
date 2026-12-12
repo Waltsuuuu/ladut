@@ -20,6 +20,8 @@ Your saved trails and notification choices follow your Google account across dev
 
 The funnel beside refresh opens ordering and city filtering. Choose **Oma järjestys** and drag the grips or use the arrows to arrange all your favourites; that order follows your account. Other choices show the nearest trails, latest completed grooming or best current reported condition while preserving your manual order. The selected view stays in this browser. **Nollaa** returns to manual order and all cities without changing favourites or notification choices.
 
+View selections and reset stay in the funnel dialog; the home view has no filter explanation panels, selection labels or active-filter highlight. Location status, accuracy and retry controls appear in the dialog when nearest-first is selected. Trail-specific warnings and source timestamps remain on the cards.
+
 Nearest-first asks for location only when you select it or press **Käytä sijaintia** / **Päivitä sijainti**. Reloading a saved nearest view waits for that action. Your position stays on the page, expires after ten minutes and is not sent to Ladut. Distances are approximate straight-line distances to city catalogue points. If location is unavailable, the list keeps your manual order. Old or missing reports follow current reports in the report-based modes. See [ordering and data details](docs/architecture.md#favourites-ordering-and-filtering).
 
 ### Notifications on iPhone
