@@ -1,18 +1,18 @@
 :root {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  color: #173a32;
-  background: #f3f6f4;
-  --surface: #fff;
-  --surface-soft: #eaf0ec;
-  --text: #173a32;
-  --muted: #52665d;
-  --border: #dce5df;
-  --accent: #214f40;
-  --on-accent: #fff;
+  color: #e0f0e8;
+  background: #12231e;
+  --surface: #1b3028;
+  --surface-soft: #223b30;
+  --text: #e0f0e8;
+  --muted: #b6cbbf;
+  --border: #3d574a;
+  --accent: #b0d7bf;
+  --on-accent: #173a2d;
   --app-width: 26rem;
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
-  color-scheme: light;
+  color-scheme: dark;
 }
 * {
   box-sizing: border-box;
@@ -189,28 +189,28 @@ h1 {
   gap: 1rem;
 }
 .trail-card {
-  --card-accent: #688779;
-  --card-border: #b7cfc0;
-  --card-control: #ffffffb3;
+  --card-accent: #8cae9c;
+  --card-border: #496757;
+  --card-control: #182f26b3;
   position: relative;
   isolation: isolate;
   padding: 0.95rem 1rem;
   border: 1px solid var(--card-border);
   border-radius: 1rem;
-  background: linear-gradient(145deg, #fff 5%, #f5f9f6 55%, #eaf2ed);
+  background: linear-gradient(145deg, #2b483b, #203b30 50%, #192e26);
   box-shadow:
-    0 12px 28px #10271f26,
-    0 2px 6px #10271f14,
-    inset 0 1px 0 #fff;
+    0 14px 32px #071a1440,
+    0 3px 8px #071a1426,
+    inset 0 1px 0 #ffffff14;
 }
 .trail-card:has(.condition-good) {
-  --card-accent: #368a5a;
+  --card-accent: #93cca9;
 }
 .trail-card:has(.condition-satisfactory) {
-  --card-accent: #ae7f2c;
+  --card-accent: #e0b56d;
 }
 .trail-card:has(.condition-unusable) {
-  --card-accent: #b25d50;
+  --card-accent: #e49b8e;
 }
 .trail-card::before {
   content: '';
@@ -359,16 +359,16 @@ h1 {
   background: currentColor;
 }
 .condition-good {
-  background: #e4f2e7;
-  color: #235d38;
+  background: #254a35;
+  color: #b6ebc6;
 }
 .condition-satisfactory {
-  background: #fff0cf;
-  color: #744f13;
+  background: #4a3b22;
+  color: #f6d79d;
 }
 .condition-unusable {
-  background: #f9e3df;
-  color: #8d3023;
+  background: #502e2b;
+  color: #f5bfb7;
 }
 .condition-unknown {
   background: var(--surface-soft);
@@ -401,10 +401,11 @@ h1 {
   padding: 0.55rem 0.65rem;
   border-left: 3px solid #aa771f;
   border-radius: 0.4rem;
-  background: #fff0cf;
-  color: #744f13;
+  background: #4a3b22;
+  color: #f6d79d;
   font-size: 0.875rem;
   line-height: 1.5;
+  border-left-color: #e0b05a;
 }
 .stale-report strong {
   font-weight: 650;
@@ -650,7 +651,7 @@ fieldset:disabled {
   cursor: default;
 }
 .button-danger {
-  color: #a0382b;
+  color: #f5bfb7;
   width: 100%;
 }
 .notification-notice-wrap {
@@ -804,59 +805,6 @@ fieldset:disabled {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    color: #e0f0e8;
-    background: #12231e;
-    --surface: #1b3028;
-    --surface-soft: #223b30;
-    --text: #e0f0e8;
-    --muted: #b6cbbf;
-    --border: #3d574a;
-    --accent: #b0d7bf;
-    --on-accent: #173a2d;
-  }
-  .condition-good {
-    background: #254a35;
-    color: #b6ebc6;
-  }
-  .trail-card {
-    --card-accent: #8cae9c;
-    --card-border: #496757;
-    --card-control: #182f26b3;
-    background: linear-gradient(145deg, #2b483b, #203b30 50%, #192e26);
-    box-shadow:
-      0 14px 32px #071a1440,
-      0 3px 8px #071a1426,
-      inset 0 1px 0 #ffffff14;
-  }
-  .trail-card:has(.condition-good) {
-    --card-accent: #93cca9;
-  }
-  .trail-card:has(.condition-satisfactory) {
-    --card-accent: #e0b56d;
-  }
-  .trail-card:has(.condition-unusable) {
-    --card-accent: #e49b8e;
-  }
-  .condition-satisfactory {
-    background: #4a3b22;
-    color: #f6d79d;
-  }
-  .stale-report {
-    background: #4a3b22;
-    color: #f6d79d;
-    border-left-color: #e0b05a;
-  }
-  .condition-unusable {
-    background: #502e2b;
-    color: #f5bfb7;
-  }
-  .button-danger {
-    color: #f5bfb7;
-  }
 }
 
 /* Paint the mobile page canvas too, including iOS rubber-band overscroll. */
