@@ -68,6 +68,10 @@ For rollback, pause scheduled work, restore compatible code/dependencies and the
 
 Local Git-ignored operational notes need their own protected backup; ignoring a file does not encrypt it or remove previously committed copies from Git history. Public documentation should describe reusable procedures and security controls. Keep production inventories, backup filenames, account/device counts, exact runtime evidence and incident chronology in the private operational record.
 
+## Pending deployment
+
+- **Use dark mode for everyone:** Prepared for a future frontend-only release; not deployed. The existing dark palette applies regardless of device appearance, including native form controls. No PHP, dependency, configuration, migration or cron changes are required. Deploy only after explicit release approval, following the frontend update and verification steps above.
+
 ## Release state: 12 December 2026
 
 Frontend revision `c3ed2a1` is deployed. The favourites home view no longer shows filter explanation panels, selection labels or an active-filter highlight. Ordering, city selection and reset remain in the funnel dialog; nearest-first location status, accuracy, attribution and retry controls now appear there. Source timestamps and trail-specific warnings remain on the cards.

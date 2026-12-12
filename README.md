@@ -14,7 +14,7 @@ Easy ski-trail updates for anyone skiing in Helsinki, Vantaa and Espoo. Save you
 6. Open a trail’s gear button to choose morning, grooming and condition-change notifications, pause its notifications or remove it.
 7. Open the header’s settings button to choose the morning delivery time and quiet hours, and enable notifications on your device.
 
-Your saved trails and notification choices follow your Google account across devices. Notification permission is enabled separately on each device. If notifications are off, a card directs you to the settings gear where you can enable trail updates and the daily summary. Dismiss the card with its X button or a sideways swipe; it stays hidden for the current browser session. The interface is in Finnish.
+Your saved trails and notification choices follow your Google account across devices. Notification permission is enabled separately on each device. If notifications are off, a card directs you to the settings gear where you can enable trail updates and the daily summary. Dismiss the card with its X button or a sideways swipe; it stays hidden for the current browser session. The interface is in Finnish and uses the same dark appearance regardless of your device’s light or dark setting.
 
 ### Favourites view
 
