@@ -67,3 +67,13 @@ Before cleaning up, inventory candidate files and check live references by name 
 For rollback, pause scheduled work, restore compatible code/dependencies and their lockfile, then recheck the application and a real scheduler heartbeat. Preserve current configuration, keys and runtime data. Restoring an older database over newer preferences/history requires a separate recovery decision.
 
 Local Git-ignored operational notes need their own protected backup; ignoring a file does not encrypt it or remove previously committed copies from Git history. Public documentation should describe reusable procedures and security controls. Keep production inventories, backup filenames, account/device counts, exact runtime evidence and incident chronology in the private operational record.
+
+## Release state: 12 December 2026
+
+Frontend revision `c3ed2a1` is deployed. The favourites home view no longer shows filter explanation panels, selection labels or an active-filter highlight. Ordering, city selection and reset remain in the funnel dialog; nearest-first location status, accuracy, attribution and retry controls now appear there. Source timestamps and trail-specific warnings remain on the cards.
+
+This frontend-only release installed new hashed assets before replacing the entry point. The previous entry point was copied to private rollback storage, and previous assets were retained. No PHP, dependency, configuration, database, migration or cron change was needed. Production retains the PHP security dependency update verified on 10 December; this release did not repeat that private dependency inspection.
+
+Validation passed: TypeScript/Vite build, formatting, all 70 frontend tests and local browser checks using labelled sample data for all four ordering modes, combined city filtering and reset. Public production HTML, both JavaScript chunks, both stylesheets, manifest and service worker matched the tested build byte for byte. The signed-out page rendered its Google sign-in button; the trail API returned 219 reports without fallback, and the signed-out account response exposed only readiness and sign-in status. Source-report age remains independent of API success.
+
+Signed-in production filter interactions, installed iPhone behaviour, physical location accuracy and actual notification receipt were not retested. Close and reopen an existing home-screen installation to load the update. Detailed checksums and operational recovery evidence stay in ignored local records outside public documentation.
