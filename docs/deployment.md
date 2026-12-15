@@ -70,7 +70,17 @@ Local Git-ignored operational notes need their own protected backup; ignoring a 
 
 ## Pending deployment
 
-- **Use dark mode for everyone:** Prepared for a future frontend-only release; not deployed. The existing dark palette applies regardless of device appearance, including native form controls. No PHP, dependency, configuration, migration or cron changes are required. Deploy only after explicit release approval, following the frontend update and verification steps above.
+No prepared updates are awaiting deployment. Issue 009 remains a todo; the iPhone refresh-button highlight has not been fixed.
+
+## Release state: 15 December 2026
+
+Frontend revision `4dc72ac` is deployed. The existing dark palette now applies regardless of device appearance, including native form controls.
+
+This frontend-only release saved the previous entry point to private rollback storage and a local recovery copy, uploaded and verified the three new hashed assets, then replaced `index.html`. Previous assets were retained. No PHP, dependency, configuration, database, migration or cron changes were needed.
+
+Validation passed: TypeScript/Vite build, formatting, all 70 frontend tests and a production dependency audit with no reported vulnerabilities. Public HTML, both JavaScript chunks, both stylesheets, manifest and service worker matched the tested build byte for byte. The live browser rendered trail cards and the filter dialog with dark controls; existing favourite selections were left unchanged. The public report API returned 218 reports without fallback, matching the current city source's complete set of IDs. The signed-out account response exposed only readiness and sign-in status.
+
+Installed iPhone appearance, notification receipt and authentication/subscription flows were not retested. Close and reopen an existing home-screen installation to load the update. Detailed checksums and operational recovery evidence stay in ignored local records outside public documentation.
 
 ## Release state: 12 December 2026
 
