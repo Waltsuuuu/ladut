@@ -83,3 +83,11 @@ Use the [deployment verification procedure](deployment.md#verification) for inte
 
 - **Implementation:** Removed persistent filter/order explanation panels, the selection text and the funnel's active-selection highlight. The existing funnel button opens the view controls for changes or reset. Location accuracy, source details and retry controls now live in that dialog. Trail-specific warnings and source timestamps remain.
 - **Checks:** Build, formatting and all 70 frontend tests passed. Local browser checks with labelled sample data covered all four ordering modes, combined city filtering and reset. Production HTML and assets match the tested build; signed-out rendering and public API responses passed. Signed-in production interactions, installed iPhone behaviour and physical location accuracy were not retested. See the [release record](deployment.md#release-state-12-december-2026).
+
+## 009 — Clear the refresh button highlight after tapping on iPhone
+
+- **Status:** Todo
+- **Reported:** 15 December 2026
+- **Observed:** On iPhone, tapping the refresh button next to the filter button leaves it highlighted. The normal colour returns only after tapping elsewhere.
+- **Expected:** After refresh finishes, the button returns to its normal appearance without requiring another tap.
+- **Acceptance:** Verify repeated refreshes on a real iPhone, including successful and failed requests. Preserve loading feedback, accessible keyboard focus indicators and normal filter-button behaviour. Investigate touch hover/focus styling before choosing a fix; the cause has not been confirmed.
